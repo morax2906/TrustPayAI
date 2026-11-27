@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     }
     // If the budget check itself fails, stay on heuristics rather than risk uncapped spend.
     const allowLlm = await haikuAllowed().catch(() => false);
-    const result = await analyze(parsed.data, { allowLlm });
+    const result = await analyze(parsed.data, { allowLlm, network: true });
     // History is best effort: a failed write must not hide the result from the user.
     await saveScan(userId, parsed.data, result).catch(() => undefined);
     return NextResponse.json(result);

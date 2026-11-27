@@ -130,9 +130,59 @@ function findBrandImpersonation(host: string): string | null {
   return null;
 }
 
+/** A signal plus the weight it adds to the score. Network detectors return these too. */
+export type WeightedSignal = Signal & { weight: number };
+
+/** True when `host` belongs to the official domains of any brand we know. */
+export function isOfficialBrandHost(host: string): boolean {
+  return Object.values(BRANDS).some((domains) => isOfficial(host, domains));
+}
+
+export { SHORTENERS };
+
 const URL_IN_TEXT = /(?:https?:\/\/|www\.)[^\s<>"')]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,10}(?:\/[^\s<>"')]*)?/gi;
 
-function extractUrls(req: AnalyzeRequest): string[] {
+function hostOf(raw: string): string | null {
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.hostname.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Sender mismatch. The API has no sender field, so we look for a message that presents itself as
+// coming from a known brand ("MoMo thong bao...", "[Vietcombank] ...") while its link points elsewhere.
+// A passing mention of a brand ("chuyen momo cho minh") does not count as a claim.
+const BRAND_NAMES = Object.keys(BRANDS).join("|");
+const BRAND_CLAIM = new RegExp(
+  `^\\W{0,5}(${BRAND_NAMES})\\b|\\[(${BRAND_NAMES})\\]|\\b(${BRAND_NAMES})\\b[^.\\n]{0,15}\\b(?:thong bao|tran trong|xin thong bao|canh bao|kinh gui)\\b|\\b(?:thong bao|canh bao) (?:tu|cua) (${BRAND_NAMES})\\b`
+);
+
+function brandLinkMismatch(text: string, map: number[], original: string, urls: string[]): WeightedSignal | null {
+  const m = BRAND_CLAIM.exec(text);
+  if (!m) return null;
+  const brand = m.slice(1).find((g) => g !== undefined);
+  const official = brand ? BRANDS[brand] : undefined;
+  if (!brand || !official) return null;
+  for (const url of urls) {
+    const host = hostOf(url);
+    // Look-alike domains are already reported as brand_impersonation, so skip them here.
+    if (!host || isOfficial(host, official) || findBrandImpersonation(host)) continue;
+    const start = map[m.index];
+    const end = map[Math.min(m.index + m[0].length - 1, map.length - 1)] + 1;
+    const claim = original.slice(start, end).trim().slice(0, 100);
+    return {
+      code: "brand_link_mismatch",
+      label: `Tin nhắn nhân danh "${brand}" nhưng liên kết dẫn tới tên miền khác`,
+      weight: 35,
+      evidence: `"${claim}" | liên kết trỏ tới ${host}`.slice(0, 500),
+    };
+  }
+  return null;
+}
+
+export function extractUrls(req: AnalyzeRequest): string[] {
   if (req.type === "url") return [req.content.trim()];
   const found = req.content.match(URL_IN_TEXT) ?? [];
   return Array.from(new Set(found.map((u) => u.replace(/[.,;:!?]+$/, "")))).slice(0, 20);
@@ -177,15 +227,20 @@ function recommendationFor(level: AnalyzeResponse["level"], preTransfer: boolean
   return "Chưa phát hiện dấu hiệu rõ ràng, nhưng công cụ này không thể đảm bảo an toàn tuyệt đối. Vẫn nên xác minh người nhận trước khi chuyển tiền.";
 }
 
-export function analyzeHeuristic(req: AnalyzeRequest): AnalyzeResponse {
-  const found: Array<Signal & { weight: number }> = [];
+/**
+ * `extra` carries signals from network detectors (RDAP, Safe Browsing). They are computed by the
+ * caller, so this function itself stays offline and deterministic.
+ */
+export function analyzeHeuristic(req: AnalyzeRequest, extra: WeightedSignal[] = []): AnalyzeResponse {
+  const found: WeightedSignal[] = [];
   const seen = new Set<string>();
-  const push = (s: Signal & { weight: number }) => {
+  const push = (s: WeightedSignal) => {
     if (seen.has(s.code)) return;
     seen.add(s.code);
     found.push(s);
   };
 
+  const urls = extractUrls(req);
   // URL scans only look at the URL itself; text rules apply to messages and pasted image text.
   if (req.type !== "url") {
     const { text, map } = fold(req.content);
@@ -197,8 +252,11 @@ export function analyzeHeuristic(req: AnalyzeRequest): AnalyzeResponse {
       const end = map[Math.min(m.index + m[0].length - 1, map.length - 1)] + 1;
       push({ code: rule.code, label: rule.label, weight: rule.weight, evidence: original.slice(start, end).slice(0, 500) });
     }
+    const mismatch = brandLinkMismatch(text, map, original, urls);
+    if (mismatch) push(mismatch);
   }
-  for (const url of extractUrls(req)) for (const s of urlSignals(url)) push(s);
+  for (const url of urls) for (const s of urlSignals(url)) push(s);
+  for (const s of extra) push(s);
 
   const preTransfer = req.context === "pre_transfer";
   if (preTransfer && found.length > 0) {

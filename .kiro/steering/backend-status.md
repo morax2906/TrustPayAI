@@ -16,6 +16,12 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 - Heuristic: OTP chỉ tính khi là yêu cầu (động từ gửi/cung cấp/đọc... gần "OTP"), không tính tin nhắn thông báo OTP hay lời cảnh báo "không chia sẻ". Prompt injection tự nó đủ lên `caution` (40). Bỏ ký tự zero-width trước khi so khớp. Quét tối đa 20 URL.
 - `eval/samples.json` (43 mẫu) + `npm run eval` + `src/lib/risk/eval.test.ts` (chạy trong `npm test`, làm cổng hồi quy). Mẫu do mình viết cùng lúc với rule nên số precision/recall chỉ là kiểm tra hồi quy, không phải độ chính xác thật.
 
+## Đã có (D4)
+- `src/lib/risk/network.ts`: detector có mạng, chỉ chạy khi `analyze(req, { network: true })` (route `/api/analyze` bật). Safe Browsing (cần `SAFE_BROWSING_API_KEY`, không có key thì bỏ qua; khớp thì +70 điểm, chỉ tin URL đã gửi đi) và tuổi tên miền qua RDAP (tra thẳng registry theo bảng bootstrap của IANA, cache 24 giờ; `rdap.org` trả 403 cho client tự động nên không dùng). Tên miền dưới 30 ngày +30 điểm, dưới 90 ngày +15. Tối đa 3 tên miền mỗi lần, bỏ qua IP, link rút gọn và tên miền chính thức của brand. TLD không có RDAP (ví dụ .vn), lỗi hoặc timeout (2 giây mỗi lần gọi) đều là unknown, không thành signal.
+- `brand_link_mismatch` trong `heuristic.ts` (+35 điểm): tin tự nhận từ brand ("MoMo thông báo", "[Vietcombank]") nhưng link trỏ tới tên miền không chính thức. API không có trường người gửi, nên đây là cách xấp xỉ sender mismatch dựa trên nội dung. Contract không đổi. `analyzeHeuristic(req, extra)` vẫn đồng bộ và offline; tín hiệu mạng được truyền vào qua `extra`.
+- Quyền riêng tư: URL trong nội dung được gửi tới Google Safe Browsing, tên miền gửi tới registry RDAP. Nội dung tin nhắn không gửi đi.
+- Eval: 68 mẫu (7 mẫu D4). Test mới: `network.test.ts`, `sender-mismatch.test.ts` (dùng fetch giả, không gọi mạng).
+
 ## Đã có (D2)
 - Phân loại giao dịch: luật từ khóa (`src/lib/transactions/categorize.ts`) tự chạy khi tạo hoặc import. `POST /api/transactions/categorize` phân loại lại các dòng còn `categoryId = null`; nếu Bedrock cấu hình thì Haiku xử lý các dòng chi tiêu chưa khớp (`categorize-llm.ts`, tối đa 2 lô × 40 dòng mỗi lần gọi, 10 lô/người/ngày qua `UsageKind.categorize`, tính chung vào `HAIKU_DAILY_CAP`). Đầu ra giới hạn trong danh sách danh mục cố định. Chưa thử với AWS thật.
 - Tài liệu: `docs/TECHNICAL_FAQ.md` (10 câu cho pitch, đã nói rõ các giới hạn).
@@ -26,7 +32,7 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 - `error.txt` (không commit): danh sách việc chưa làm được hoặc lỗi gặp phải.
 
 ## Chưa có
-Detector bổ sung: RDAP, Google Safe Browsing, sender mismatch (D4), dashboard API (D6), deploy và cron (D7), `POST /api/chat`.
+Dashboard API (D6), deploy và cron (D7), `POST /api/chat`.
 Đã kiểm thử với DB thật (Supabase dev) bằng `npm run smoke:api`. Smoke test Bedrock chưa chạy (cần `.env.local`, đang chờ AWS xác minh tài khoản). Lớp Haiku (analyze và categorize) mới được thử bằng client giả.
 
 ## Quyết định đã chốt
@@ -43,7 +49,7 @@ Detector bổ sung: RDAP, Google Safe Browsing, sender mismatch (D4), dashboard 
 - `/api/auth/register` chưa có giới hạn tốc độ theo IP, nên ai cũng tạo được nhiều tài khoản. Đã chặn phần chi phí Haiku bằng trần toàn hệ thống, nhưng chưa chặn spam đăng ký.
 - `contentHash` trong `ScanHistory` là sha256 không salt, có thể đối chiếu ngược với nội dung đoán được. Chấp nhận được cho MVP, ghi lại để biết.
 - Route `/api/analyze` chưa export `maxDuration`. Haiku timeout 5 giây cộng 3 lần gọi DB sát giới hạn 10 giây của Vercel Hobby, cần đo sau khi deploy.
-- Heuristic chưa có: RDAP, Google Safe Browsing, sender mismatch. Từ khóa tiếng Việt viết lách tắt hoặc teencode sẽ bị bỏ sót.
+- Heuristic chưa có: sender thật (API không có trường người gửi), RDAP cho .vn (không có dịch vụ RDAP). Safe Browsing chỉ chạy khi có key. Từ khóa tiếng Việt viết lách tắt hoặc teencode sẽ bị bỏ sót.
 - Việc thủ công còn lại: Supabase, migration, seed, Budget Alarm, IAM, smoke test (xem `docs/NHAN_SETUP_CHECKLIST.md`).
 
 ## Mẫu code cần giữ
