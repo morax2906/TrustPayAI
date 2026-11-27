@@ -18,13 +18,15 @@ export const createTransactionSchema = z.object({
 });
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
 
-export const listQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-  type: z.enum(["income", "expense"]).optional(),
-  from: z.iso.date().optional(),
-  to: z.iso.date().optional(),
-});
+export const listQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    type: z.enum(["income", "expense"]).optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, { path: ["from"] });
 export type ListQuery = z.infer<typeof listQuerySchema>;
 
 const select = {
