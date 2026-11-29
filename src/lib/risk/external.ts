@@ -51,7 +51,8 @@ type RdapEvent = { eventAction?: unknown; eventDate?: unknown };
 /** Registration date from RDAP, or null when the registry has no RDAP data (for example .vn). */
 export async function rdapRegistrationDate(domain: string, fetchFn: FetchFn, timeoutMs = TIMEOUT_MS): Promise<Date | null> {
   const res = await withTimeout(fetchFn, `https://rdap.org/domain/${encodeURIComponent(domain)}`, {
-    headers: { accept: "application/rdap+json" },
+    // rdap.org rejects requests without a User-Agent (HTTP 403).
+    headers: { accept: "application/rdap+json", "user-agent": "TrustPayAI/0.1 (scam-risk checker)" },
     redirect: "follow",
   }, timeoutMs);
   if (!res.ok) return null;
