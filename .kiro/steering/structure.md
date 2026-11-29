@@ -13,10 +13,14 @@ Path alias: `@/*` maps to `./src/*`.
 ```
 src/app/(marketing)/   Static pages: landing, how-to-try, about, privacy (Quynh)
 src/app/(app)/         Authenticated: scanner, report, dashboard, transactions, mock-momo
-src/app/api/           Route handlers: analyze, health, import, auth
+src/app/api/           Route handlers: analyze, chat, health, import, auth, transactions
+src/app/share/         Android share target (POST /share) and /share/receive
+src/app/manifest.ts    PWA manifest with share_target
 src/components/        UI (shadcn/ui in components/ui)
 src/lib/risk/          Risk engine: deterministic signals, LLM layer, schema, fallback
 src/lib/              db (Prisma client), auth, rate-limit, env
+src/lib/crypto/        Recipient account encryption (server only, node:crypto)
+src/lib/share/         Helpers for shared content (client-safe)
 prisma/                schema.prisma, seed
 eval/                  Ground-truth scam samples and precision/recall script
 ```
