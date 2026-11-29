@@ -62,3 +62,19 @@ test("'chuyển khoản tiền' does not trigger prize_bait (word boundary)", ()
   assert.ok(!codes(r).includes("prize_bait"));
   assert.equal(r.level, "safe");
 });
+
+test("brand named in text with a link elsewhere gives brand_link_mismatch; official and chat links do not", () => {
+  const bad = analyzeHeuristic({ type: "message", content: "Vietcombank: nhận hoàn phí tại https://hoanphi-khachhang.com/nhan" });
+  assert.ok(codes(bad).includes("brand_link_mismatch"));
+  const official = analyzeHeuristic({ type: "message", content: "Vietcombank: xem tại https://www.vietcombank.com.vn/vi-VN" });
+  assert.ok(!codes(official).includes("brand_link_mismatch"));
+  const chat = analyzeHeuristic({ type: "message", content: "Gửi tiền MoMo cho tớ, nhóm ở https://zalo.me/g/abc" });
+  assert.ok(!codes(chat).includes("brand_link_mismatch"));
+});
+
+test("Vietnamese scam scripts and teencode are recognized", () => {
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "TK bj khoa, ib 0tp cho admin" })).includes("otp_request"));
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "Em chuyển nhầm, chị chuyển lại giúp em" })).includes("wrong_transfer"));
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "Cam kết lợi nhuận 3%/ngày" })).includes("investment_scam"));
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "Việc nhẹ lương cao, làm nhiệm vụ online" })).includes("job_scam"));
+});
