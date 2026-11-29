@@ -22,12 +22,12 @@ function sanitizeCallbackUrl(raw?: string): string {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const callbackUrl = sanitizeCallbackUrl(searchParams?.callbackUrl);
   const session = await getServerSession(authOptions);
   if (session?.user?.id) {
-    redirect("/dashboard");
+    // Already signed in: continue where the user was going (for example the share flow to /scan).
+    redirect(callbackUrl);
   }
-
-  const callbackUrl = sanitizeCallbackUrl(searchParams?.callbackUrl);
   const registered = searchParams?.registered === "1";
 
   return (

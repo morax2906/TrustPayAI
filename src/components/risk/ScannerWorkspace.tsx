@@ -9,6 +9,7 @@ import {
   Loader2,
   MessageSquareWarning,
   ScanSearch,
+  Share2,
   Trash2,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/Alert";
@@ -28,6 +29,7 @@ import {
   type ScanType,
 } from "@/lib/risk/client";
 import type { AnalyzeResponse } from "@/lib/risk/schema";
+import { SHARED_STORAGE_KEY, parseSharedPayload } from "@/lib/share/shared-content";
 import { cn } from "@/lib/utils";
 
 const HISTORY_STORAGE_KEY = "trustpay_scan_history_v1";
@@ -62,6 +64,8 @@ export function ScannerWorkspace() {
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<AnalyzeResponse | null>(null);
   const [history, setHistory] = React.useState<ScanHistoryItem[]>([]);
+  const [fromShare, setFromShare] = React.useState(false);
+  const sharedHandled = React.useRef(false);
 
   React.useEffect(() => {
     try {
@@ -83,9 +87,37 @@ export function ScannerWorkspace() {
     }
   }
 
+  // Content shared from another app (Android share sheet, see src/app/share). Read once, then scanned.
+  React.useEffect(() => {
+    if (sharedHandled.current) return;
+    sharedHandled.current = true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("from") !== "share") return;
+    let raw: string | null = null;
+    try {
+      raw = window.sessionStorage.getItem(SHARED_STORAGE_KEY);
+      window.sessionStorage.removeItem(SHARED_STORAGE_KEY);
+    } catch {
+      // Storage unavailable: nothing to load.
+    }
+    window.history.replaceState(null, "", window.location.pathname);
+    const shared = parseSharedPayload(raw);
+    if (!shared) return;
+    setActiveType(shared.type);
+    setContent(shared.content);
+    setFromShare(true);
+    void runAnalyze(shared.type, shared.content);
+    // runAnalyze reads state through arguments only; this runs once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function handleAnalyze(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const trimmed = content.trim();
+    await runAnalyze(activeType, content);
+  }
+
+  async function runAnalyze(type: ScanType, text: string) {
+    const trimmed = text.trim();
     if (!trimmed) {
       setError("Vui lòng nhập nội dung hoặc đường dẫn cần kiểm tra.");
       return;
@@ -99,17 +131,25 @@ export function ScannerWorkspace() {
     setLoading(true);
     try {
       const data = await requestRiskAnalysis(
-        { type: activeType, content: trimmed },
+        { type, content: trimmed },
         "Không thể kết nối máy chủ phân tích. Vui lòng thử lại."
       );
       setResult(data);
       const entry: ScanHistoryItem = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         createdAt: new Date().toISOString(),
-        request: { type: activeType, content: trimmed },
+        request: { type, content: trimmed },
         response: data,
       };
-      persistHistory(appendScanHistory(history, entry, 10));
+      setHistory((prev) => {
+        const next = appendScanHistory(prev, entry, 10);
+        try {
+          window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage quota errors.
+        }
+        return next;
+      });
     } catch (error) {
       setError(
         error instanceof AnalyzeRequestError
@@ -131,6 +171,22 @@ export function ScannerWorkspace() {
           Dán tin nhắn, đường dẫn hoặc chữ trích từ ảnh chụp màn hình để kiểm tra dấu hiệu bất thường.
         </p>
       </div>
+
+      {fromShare ? (
+        <Alert variant="info">
+          <Share2 aria-hidden="true" className="size-4" />
+          <AlertTitle>Đã nhận nội dung bạn chia sẻ</AlertTitle>
+          <AlertDescription>
+            TrustPay chỉ quét nội dung bạn chủ động chia sẻ, không tự đọc tin nhắn trên máy của bạn.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+          <Share2 aria-hidden="true" className="mr-1.5 inline size-3.5 align-[-2px] text-primary" />
+          Trên Android: mở TrustPay bằng Chrome, chọn &ldquo;Thêm vào màn hình chính&rdquo;. Sau đó trong ứng dụng tin
+          nhắn, giữ vào tin đáng ngờ, chọn Chia sẻ rồi chọn TrustPay để quét ngay. Trên iPhone, hãy sao chép và dán vào ô bên dưới.
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-6">
