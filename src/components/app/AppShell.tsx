@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   ArrowLeftRight,
+  Inbox,
   LayoutDashboard,
   LogOut,
   ScanSearch,
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
 const APP_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", shortLabel: "Tổng quan", icon: LayoutDashboard },
   { href: "/scan", label: "Quét lừa đảo", shortLabel: "Quét rủi ro", icon: ScanSearch },
+  { href: "/inbox", label: "Hộp thư mô phỏng", shortLabel: "Hộp thư", icon: Inbox },
   { href: "/mock-momo", label: "Mô phỏng MoMo", shortLabel: "MoMo", icon: Smartphone },
   { href: "/transactions", label: "Giao dịch", shortLabel: "Giao dịch", icon: ArrowLeftRight },
 ] as const;
@@ -135,7 +137,7 @@ export function AppShell({ user, children }: AppShellProps) {
 
         <nav
           aria-label="Điều hướng di động"
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-card/95 backdrop-blur md:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur md:hidden"
         >
           {APP_NAV_ITEMS.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);

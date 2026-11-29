@@ -133,6 +133,11 @@ res: { answer: string, model: "haiku"|"heuristic" }
 - Giới hạn 100 câu hỏi mỗi người mỗi ngày. Trần Haiku cho chat dùng chung `HAIKU_DAILY_CAP`, đếm mọi câu hỏi trong ngày.
 - Lỗi: `400 invalid_json|invalid_input`, `401 unauthorized`, `404 not_found` (scan không có hoặc của người khác), `429 rate_limited`, `500 server_error`.
 
+## Chia sẻ vào TrustPay (Android) và hộp thư mô phỏng
+
+- **Chia sẻ vào TrustPay:** `src/app/manifest.ts` khai báo PWA với `share_target`. Sau khi cài TrustPay bằng Chrome Android ("Thêm vào màn hình chính"), TrustPay xuất hiện trong menu Chia sẻ của ứng dụng tin nhắn. `POST /share` nhận form (`title`, `text`, `url`), không lưu và không log nội dung, rồi chuyển tới `/share/receive` với nội dung trong phần `#` của URL (trình duyệt không gửi phần này lên server). Trang đó cất nội dung vào `sessionStorage` của tab, xóa khỏi thanh địa chỉ, rồi mở `/scan?from=share` (chưa đăng nhập thì qua `/login` trước). `/scan` tự quét nội dung một lần. iOS Safari không hỗ trợ share target, nên iPhone vẫn dán tay.
+- **Hộp thư mô phỏng (`/inbox`):** 10 tin mẫu (3 tin an toàn) trong `src/lib/risk/inbox-sim.ts`. Khi mở trang, mọi tin được quét nhanh bằng heuristic trên server (không tốn lượt Haiku, không tính vào giới hạn 30 lượt/ngày). Bấm "Phân tích chi tiết bằng AI" mới gọi `/api/analyze` và tính 1 lượt. Trang ghi rõ: "Hộp thư mô phỏng. TrustPay không đọc tin nhắn thật của bạn."
+
 ## API đã có
 
 Mọi endpoint ngoài `/api/health` và `/api/auth/*` yêu cầu đăng nhập (cookie session NextAuth). Lỗi trả `{ "error": "<mã>" }`, không kèm stack trace.

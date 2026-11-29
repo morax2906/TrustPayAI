@@ -27,8 +27,12 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 - `POST /api/chat` (`src/lib/risk/chat.ts`): hỏi một lượt về scan đã lưu, Haiku chỉ thấy level/score/code/label, fallback mẫu soạn sẵn. 100 câu/ngày/người, trần Haiku chung `HAIKU_DAILY_CAP`.
 - UI: MoMo mô phỏng có ô số tài khoản, báo cáo có khối "So với thói quen chi tiêu" và khung hỏi đáp (`ScanChat.tsx`), sổ giao dịch có cột người nhận.
 
+- Chia sẻ vào TrustPay (Android PWA share target): `src/app/manifest.ts`, `src/app/share/route.ts` (POST form, chuyển nội dung qua fragment `#`, không lưu), `src/app/share/receive`, `src/lib/share/shared-content.ts`. `/scan?from=share` tự quét một lần. Icon PWA sinh ở `/pwa-icon/[size]` (edge runtime, vì next/og lỗi prerender trên Windows ở Node runtime). Không có service worker (Chrome Android từ bản 108 không cần để cài).
+- Hộp thư mô phỏng `/inbox`: `src/lib/risk/inbox-sim.ts` (10 tin, 3 an toàn, test khóa kết quả), quét nhanh bằng heuristic trên server, phân tích chi tiết mới gọi `/api/analyze`.
+- Login: đã đăng nhập mà vào `/login?callbackUrl=...` thì đi tới callbackUrl thay vì `/dashboard`.
+
 ## Chưa có
-Dashboard API (D6), deploy và cron (D7). Chia sẻ vào TrustPay (PWA Web Share Target) và hộp thư mô phỏng: chờ câu trả lời trong `questions.txt`.
+Dashboard API (D6), deploy và cron (D7). Luồng chia sẻ chưa thử trên điện thoại Android thật (cần HTTPS, tức là sau khi deploy).
 Chưa kiểm thử với DB thật. Smoke test Bedrock chưa chạy (cần `.env.local`, đang chờ AWS xác minh tài khoản). Lớp Haiku mới được thử bằng client giả.
 
 ## Quyết định đã chốt
