@@ -17,7 +17,7 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 - `eval/samples.json` (43 mẫu) + `npm run eval` + `src/lib/risk/eval.test.ts` (chạy trong `npm test`, làm cổng hồi quy). Mẫu do mình viết cùng lúc với rule nên số precision/recall chỉ là kiểm tra hồi quy, không phải độ chính xác thật.
 
 ## Đã có (D4)
-- `src/lib/risk/network.ts`: detector có mạng, chỉ chạy khi `analyze(req, { network: true })` (route `/api/analyze` bật). Safe Browsing (cần `SAFE_BROWSING_API_KEY`, không có key thì bỏ qua; khớp thì +70 điểm, chỉ tin URL đã gửi đi) và tuổi tên miền qua RDAP (tra thẳng registry theo bảng bootstrap của IANA, cache 24 giờ; `rdap.org` trả 403 cho client tự động nên không dùng). Tên miền dưới 30 ngày +30 điểm, dưới 90 ngày +15. Tối đa 3 tên miền mỗi lần, bỏ qua IP, link rút gọn và tên miền chính thức của brand. TLD không có RDAP (ví dụ .vn), lỗi hoặc timeout (2 giây mỗi lần gọi) đều là unknown, không thành signal.
+- `src/lib/risk/network.ts`: detector có mạng, `/api/analyze` gọi qua `pipeline.ts` (song song với tra lịch sử chi tiêu); `analyze(req, { network: true })` vẫn dùng được. Safe Browsing (cần `SAFE_BROWSING_API_KEY`, không có key thì bỏ qua; khớp thì +70 điểm, chỉ tin URL đã gửi đi; chỉ gửi scheme, host, path, bỏ query và fragment) và tuổi tên miền qua RDAP (tra thẳng registry theo bảng bootstrap của IANA, cache 24 giờ; `rdap.org` trả 403 cho client tự động nên không dùng). Tên miền dưới 30 ngày +30 điểm, dưới 90 ngày +15. Tối đa 3 tên miền mỗi lần, bỏ qua IP, link rút gọn và tên miền chính thức của brand. TLD không có RDAP (ví dụ .vn), lỗi hoặc timeout (2 giây mỗi lần gọi) đều là unknown, không thành signal.
 - `brand_link_mismatch` trong `heuristic.ts` (+35 điểm): tin tự nhận từ brand ("MoMo thông báo", "[Vietcombank]") nhưng link trỏ tới tên miền không chính thức. API không có trường người gửi, nên đây là cách xấp xỉ sender mismatch dựa trên nội dung. Contract không đổi. `analyzeHeuristic(req, extra)` vẫn đồng bộ và offline; tín hiệu mạng được truyền vào qua `extra`.
 - Quyền riêng tư: URL trong nội dung được gửi tới Google Safe Browsing, tên miền gửi tới registry RDAP. Nội dung tin nhắn không gửi đi.
 - Eval: 68 mẫu (7 mẫu D4). Test mới: `network.test.ts`, `sender-mismatch.test.ts` (dùng fetch giả, không gọi mạng).
@@ -31,9 +31,20 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 - `npm run smoke:api` (`scripts/smoke-api.mjs`): đăng nhập demo rồi kiểm tra health, transactions, analyze, categorize. Đã chạy qua 10/10 với engine heuristic.
 - `error.txt` (không commit): danh sách việc chưa làm được hoặc lỗi gặp phải.
 
+## Đã có (29/11, nhánh `nhan-trust-context`)
+- So với thói quen chi tiêu: `/api/analyze` nhận thêm `amount`, `recipient {name, account}` (tùy chọn), trả thêm `spending`, `scanId` (tùy chọn). `src/lib/risk/spending.ts` (90 ngày, trung vị, p90; dưới 10 khoản chi thì nửa trọng số, confidence tối đa 0.6, recommendation ghi rõ). `src/lib/risk/pipeline.ts` chạy song song lịch sử chi tiêu và tra cứu URL rồi mới gọi engine.
+- `Transaction` có `recipientName`, `recipientAccountEnc` (AES-256-GCM, khóa riêng từng user bằng HKDF từ `ACCOUNT_ENCRYPTION_KEY` + userId), `recipientAccountHash` (HMAC để tra), `recipientAccountLast4`. Migration `20261129100000_transaction_recipient` chưa chạy trên Supabase. CSV bắt buộc header `recipient_name`, `recipient_account` (ô được trống).
+- Heuristic mới: `delivery_scam`, `job_scam`, `wrong_transfer`, `investment_scam`, `brand_link_mismatch` (thay cho sender mismatch vì API không có trường sender), teencode (0tp, bj khoa, ck, ib), yêu cầu ảnh CCCD. Eval 63 mẫu.
+- `POST /api/chat` (`src/lib/risk/chat.ts`): hỏi một lượt về scan đã lưu, Haiku chỉ thấy level/score/code/label, fallback mẫu soạn sẵn. 100 câu/ngày/người, trần Haiku chung `HAIKU_DAILY_CAP`.
+- UI: MoMo mô phỏng có ô số tài khoản, báo cáo có khối "So với thói quen chi tiêu" và khung hỏi đáp (`ScanChat.tsx`), sổ giao dịch có cột người nhận.
+
+- Chia sẻ vào TrustPay (Android PWA share target): `src/app/manifest.ts`, `src/app/share/route.ts` (POST form, chuyển nội dung qua fragment `#`, không lưu), `src/app/share/receive`, `src/lib/share/shared-content.ts`. `/scan?from=share` tự quét một lần. Icon PWA sinh ở `/pwa-icon/[size]` (edge runtime, vì next/og lỗi prerender trên Windows ở Node runtime). Không có service worker (Chrome Android từ bản 108 không cần để cài).
+- Hộp thư mô phỏng `/inbox`: `src/lib/risk/inbox-sim.ts` (10 tin, 3 an toàn, test khóa kết quả), quét nhanh bằng heuristic trên server, phân tích chi tiết mới gọi `/api/analyze`.
+- Login: đã đăng nhập mà vào `/login?callbackUrl=...` thì đi tới callbackUrl thay vì `/dashboard`.
+
 ## Chưa có
-Dashboard API (D6), deploy và cron (D7), `POST /api/chat`.
-Đã kiểm thử với DB thật (Supabase dev) bằng `npm run smoke:api`. Smoke test Bedrock chưa chạy (cần `.env.local`, đang chờ AWS xác minh tài khoản). Lớp Haiku (analyze và categorize) mới được thử bằng client giả.
+Dashboard API (D6), deploy và cron (D7). Luồng chia sẻ chưa thử trên điện thoại Android thật (cần HTTPS, tức là sau khi deploy).
+Đã kiểm thử với DB thật (Supabase dev) bằng `npm run smoke:api`, nhưng trước khi có migration `transaction_recipient` và `/api/chat`. Smoke test Bedrock chưa chạy (cần `.env.local`, đang chờ AWS xác minh tài khoản). Lớp Haiku (analyze, categorize, chat) mới được thử bằng client giả.
 
 ## Quyết định đã chốt
 - Model: Haiku `anthropic.claude-haiku-5-5` (Bedrock, cross-region inference). Nếu ID trần bị `ValidationException`, dùng inference profile ID có tiền tố vùng. Chưa biết giá, chưa biết model có nhận `temperature` hay không (code hiện không gửi `temperature`).
@@ -49,7 +60,7 @@ Dashboard API (D6), deploy và cron (D7), `POST /api/chat`.
 - `/api/auth/register` chưa có giới hạn tốc độ theo IP, nên ai cũng tạo được nhiều tài khoản. Đã chặn phần chi phí Haiku bằng trần toàn hệ thống, nhưng chưa chặn spam đăng ký.
 - `contentHash` trong `ScanHistory` là sha256 không salt, có thể đối chiếu ngược với nội dung đoán được. Chấp nhận được cho MVP, ghi lại để biết.
 - Route `/api/analyze` chưa export `maxDuration`. Haiku timeout 5 giây cộng 3 lần gọi DB sát giới hạn 10 giây của Vercel Hobby, cần đo sau khi deploy.
-- Heuristic chưa có: sender thật (API không có trường người gửi), RDAP cho .vn (không có dịch vụ RDAP). Safe Browsing chỉ chạy khi có key. Từ khóa tiếng Việt viết lách tắt hoặc teencode sẽ bị bỏ sót.
+- Heuristic chưa có: sender thật (API không có trường người gửi), RDAP cho .vn (không có dịch vụ RDAP). Safe Browsing chỉ chạy khi có key. Teencode mới phủ một phần (0tp, bj khoa, ck, ib). Nguồn chỉ dẫn báo cáo lừa đảo trong chat (`canhbao.ncsc.gov.vn`) cần kiểm tra lại trước khi nộp.
 - Việc thủ công còn lại: Supabase, migration, seed, Budget Alarm, IAM, smoke test (xem `docs/NHAN_SETUP_CHECKLIST.md`).
 
 ## Mẫu code cần giữ

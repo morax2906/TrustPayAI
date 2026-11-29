@@ -110,6 +110,20 @@ test("Safe Browsing: a match adds a high-weight signal that cites the threat and
   assert.ok(sbCall?.body?.includes("bad.example.net"));
 });
 
+test("Safe Browsing: query string and fragment are not sent", async () => {
+  const sb = { matches: [{ threatType: "SOCIAL_ENGINEERING", threat: { url: "https://bad.example.net/login" } }] };
+  const { f, calls } = fakeFetch({ sb });
+  const s = await networkSignals(url("https://bad.example.net/login?session=abc123&otp=999#frag"), {
+    fetchImpl: f,
+    now: NOW,
+    safeBrowsingKey: "k",
+  });
+  assert.ok(s.some((x) => x.code === "safe_browsing_match"));
+  const body = calls.find((c) => c.url.includes("safebrowsing"))?.body ?? "";
+  assert.ok(body.includes("https://bad.example.net/login"));
+  assert.ok(!body.includes("abc123") && !body.includes("otp=") && !body.includes("frag"));
+});
+
 test("Safe Browsing: no key means no call; empty reply, error and unsent URL produce no signal", async () => {
   const none = fakeFetch({});
   assert.deepEqual(await networkSignals(url("https://a.example.net"), { fetchImpl: none.f, now: NOW, safeBrowsingKey: "" }).then((s) => s.filter((x) => x.code === "safe_browsing_match")), []);

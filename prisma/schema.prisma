@@ -22,14 +22,14 @@ enum UsageKind {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String    @id @default(cuid())
+  email        String    @unique
   name         String?
   passwordHash String
-  isDemo       Boolean  @default(false)
+  isDemo       Boolean   @default(false)
   // Explicit consent to data processing (Nghi dinh 13/2023).
   consentAt    DateTime?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime  @default(now())
 
   transactions Transaction[]
   scans        ScanHistory[]
@@ -45,23 +45,30 @@ model Category {
 }
 
 model Transaction {
-  id          String   @id @default(cuid())
-  userId      String
-  date        DateTime
+  id                    String   @id @default(cuid())
+  userId                String
+  date                  DateTime
   // Amount in VND, always positive. Direction is given by `type`.
-  amount      Int
-  type        TxType
-  description String
-  categoryId  String?
+  amount                Int
+  type                  TxType
+  description           String
+  categoryId            String?
   // Hash of date + amount + normalized description, used to dedup imports.
-  dedupHash   String
-  createdAt   DateTime @default(now())
+  dedupHash             String
+  // Counterparty. The name is plain text. The account number is encrypted per user (AES-256-GCM),
+  // with a keyed hash for "paid this account before?" lookups and the last 4 digits for display.
+  recipientName         String?
+  recipientAccountEnc   String?
+  recipientAccountHash  String?
+  recipientAccountLast4 String?
+  createdAt             DateTime @default(now())
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   category Category? @relation(fields: [categoryId], references: [id])
 
   @@unique([userId, dedupHash])
   @@index([userId, date])
+  @@index([userId, recipientAccountHash])
 }
 
 model ScanHistory {

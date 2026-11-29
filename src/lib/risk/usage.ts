@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 
 export const SCAN_DAILY_LIMIT = 30;
+export const CHAT_DAILY_LIMIT = 100;
 /** Max Haiku categorization batches per user per day. */
 export const CATEGORIZE_DAILY_BATCHES = 10;
 
@@ -33,6 +34,11 @@ export function consumeScan(userId: string): Promise<boolean> {
   return consumeUsage(userId, "scan", SCAN_DAILY_LIMIT);
 }
 
+/** Counts one chat question for the user. Returns false when the daily limit is exceeded. */
+export function consumeChat(userId: string): Promise<boolean> {
+  return consumeUsage(userId, "chat", CHAT_DAILY_LIMIT);
+}
+
 const DEFAULT_HAIKU_DAILY_CAP = 300;
 
 /**
@@ -48,4 +54,14 @@ export async function haikuAllowed(): Promise<boolean> {
     db.apiUsage.aggregate({ where: { day, kind: "categorize" }, _sum: { count: true } }),
   ]);
   return scans + (batches._sum.count ?? 0) < cap;
+}
+
+/**
+ * Global cost guard for chat. Counts every chat question today (Haiku or not) across all users,
+ * so it is stricter than needed, and compares with the same HAIKU_DAILY_CAP.
+ */
+export async function chatHaikuAllowed(): Promise<boolean> {
+  const cap = getEnv().HAIKU_DAILY_CAP ?? DEFAULT_HAIKU_DAILY_CAP;
+  const agg = await db.apiUsage.aggregate({ _sum: { count: true }, where: { kind: "chat", day: today() } });
+  return (agg._sum.count ?? 0) <= cap;
 }

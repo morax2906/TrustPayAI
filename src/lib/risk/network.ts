@@ -9,7 +9,8 @@ import type { AnalyzeRequest } from "./schema";
  * RDAP goes straight to the TLD registry found through the IANA bootstrap file. The public proxy
  * rdap.org is not used because it answers 403 to automated clients.
  *
- * Privacy: Safe Browsing receives the URLs found in the content, RDAP receives only the domain.
+ * Privacy: Safe Browsing receives the URLs found in the content without query or fragment,
+ * RDAP receives only the domain.
  * The message text itself is never sent.
  */
 
@@ -183,6 +184,20 @@ async function safeBrowsingSignal(
   return null;
 }
 
+/**
+ * URL sent to Safe Browsing: scheme, host and path only. The query string and fragment often hold
+ * tokens or session ids that belong to the user, so they are dropped. Google still matches the
+ * host and path expressions it checks for every URL.
+ */
+export function stripForSafeBrowsing(href: string): string {
+  try {
+    const u = new URL(href);
+    return `${u.protocol}//${u.host}${u.pathname}`;
+  } catch {
+    return href;
+  }
+}
+
 /** Runs the network detectors for the URLs in `req`. Never throws. */
 export async function networkSignals(req: AnalyzeRequest, opts: NetworkOptions = {}): Promise<WeightedSignal[]> {
   const f = opts.fetchImpl ?? fetch;
@@ -199,7 +214,7 @@ export async function networkSignals(req: AnalyzeRequest, opts: NetworkOptions =
     const d = registrableDomain(host);
     if (d && !domains.includes(d)) domains.push(d);
   }
-  const sbUrls = Array.from(new Set(targets.map((t) => t.url))).slice(0, MAX_SB_URLS);
+  const sbUrls = Array.from(new Set(targets.map((t) => stripForSafeBrowsing(t.url)))).slice(0, MAX_SB_URLS);
 
   const tasks: Array<Promise<WeightedSignal | null>> = [];
   if (domains.length > 0) tasks.push(domainAgeSignal(domains.slice(0, MAX_RDAP_DOMAINS), f, timeoutMs, now));

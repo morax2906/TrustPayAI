@@ -1,10 +1,25 @@
 import { z } from "zod";
+import { normalizeAccount } from "@/lib/account-number";
 
-/** Request body of POST /api/analyze. */
+/** Request body of POST /api/analyze. `amount` and `recipient` are optional additions (pre-transfer check). */
 export const analyzeRequestSchema = z.object({
   type: z.enum(["message", "url", "image_text"]),
   content: z.string().trim().min(1).max(5000),
   context: z.literal("pre_transfer").optional(),
+  // Amount the user is about to send, in VND. Compared with the user's own spending history.
+  amount: z.number().int().positive().max(2_000_000_000).optional(),
+  recipient: z
+    .object({
+      name: z.string().trim().max(100).optional(),
+      // Used only to look up past transfers. Never stored and never sent to the LLM.
+      account: z
+        .string()
+        .trim()
+        .max(30)
+        .optional()
+        .refine((v) => !v || normalizeAccount(v) !== null, "invalid_account"),
+    })
+    .optional(),
 });
 export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;
 
@@ -19,7 +34,22 @@ export type Signal = z.infer<typeof signalSchema>;
 export const levelSchema = z.enum(["safe", "caution", "high"]);
 export type Level = z.infer<typeof levelSchema>;
 
-/** Response body of POST /api/analyze. Frozen contract, see README. */
+/** How the requested amount compares with the user's own expenses. Present only when `amount` was sent. */
+export const spendingContextSchema = z.object({
+  // Expenses in the comparison window (last 90 days).
+  historyCount: z.number().int().min(0),
+  medianExpense: z.number().int().min(0).nullable(),
+  maxExpense: z.number().int().min(0).nullable(),
+  // amount / medianExpense, one decimal. Null without history.
+  ratio: z.number().min(0).nullable(),
+  // true = paid this recipient before, false = never, null = no recipient given.
+  recipientSeen: z.boolean().nullable(),
+  // Fewer than MIN_HISTORY expenses: the comparison is shown but not reliable.
+  limitedHistory: z.boolean(),
+});
+export type SpendingContext = z.infer<typeof spendingContextSchema>;
+
+/** Response body of POST /api/analyze. See README. `spending` and `scanId` are optional additions. */
 export const analyzeResponseSchema = z.object({
   score: z.number().int().min(0).max(100),
   level: levelSchema,
@@ -27,12 +57,18 @@ export const analyzeResponseSchema = z.object({
   recommendation: z.string().min(1).max(1000),
   confidence: z.number().min(0).max(1),
   model: z.enum(["haiku", "heuristic"]),
+  spending: spendingContextSchema.optional(),
+  // Id of the saved scan, used by POST /api/chat. Missing when saving failed.
+  scanId: z.string().optional(),
 });
 export type AnalyzeResponse = z.infer<typeof analyzeResponseSchema>;
 
+/** Signal with its weight, as produced by the deterministic layer. */
+export type WeightedSignal = Signal & { weight: number };
+
 /** Shape the LLM layer must return. `evidence` lists quotes used; `model` is added by the server. */
 export const llmOutputSchema = analyzeResponseSchema
-  .omit({ model: true })
+  .omit({ model: true, spending: true, scanId: true })
   .extend({ evidence: z.array(z.string().max(500)).max(20) })
   .strict();
 export type LlmOutput = z.infer<typeof llmOutputSchema>;

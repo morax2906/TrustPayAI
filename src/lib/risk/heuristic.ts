@@ -1,4 +1,4 @@
-import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type Signal } from "./schema";
+import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type WeightedSignal } from "./schema";
 
 /**
  * Deterministic, offline risk engine. Used as the fallback when Bedrock is unavailable,
@@ -14,20 +14,21 @@ const TEXT_RULES: Rule[] = [
     label: "Yêu cầu cung cấp mã OTP / mã xác thực",
     weight: 35,
     pattern:
-      /(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se|xac nhan)\b[^.\n]{0,25}\b(otp|ma xac thuc|ma xac nhan|ma bao mat)\b|\b(otp|ma xac thuc|ma xac nhan|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho chung toi|cho nhan vien|vao (link|duong dan|website))\b/,
+      /(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se|xac nhan|ib|inbox)\b[^.\n]{0,25}\b(otp|0tp|o\.t\.p|ma xac thuc|ma xac nhan|ma bao mat)\b|\b(otp|0tp|ma xac thuc|ma xac nhan|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho chung toi|cho nhan vien|cho admin|vao (link|duong dan|website))\b/,
   },
   {
     code: "credential_request",
     label: "Yêu cầu mật khẩu, mã PIN hoặc thông tin thẻ",
     weight: 30,
-    pattern: /\b(mat khau|ma pin|cvv|so the|thong tin the|dang nhap lai|xac minh tai khoan)\b/,
+    pattern:
+      /\b(mat khau|ma pin|cvv|so the|thong tin the|dang nhap lai|xac minh tai khoan|xac thuc tai khoan|cap nhat thong tin (tai khoan|the|ngan hang)|(gui|chup|cung cap) (anh |hinh )?(cccd|can cuoc|cmnd))\b/,
   },
   {
     code: "urgency",
     label: "Tạo áp lực phải hành động gấp",
     weight: 20,
     pattern:
-      /\b(khan cap|ngay lap tuc|trong vong \d+ ?(gio|h|phut)|bi khoa|tam khoa|se bi khoa|het han|cang som cang tot|urgent|immediately)\b/,
+      /\b(khan cap|ngay lap tuc|trong vong \d+ ?(gio|h|phut)|bi khoa|bj khoa|bi kh0a|tam khoa|se bi khoa|khoa vinh vien|het han|cang som cang tot|urgent|immediately)\b/,
   },
   {
     code: "prize_bait",
@@ -39,20 +40,49 @@ const TEXT_RULES: Rule[] = [
     code: "authority_impersonation",
     label: "Mạo danh cơ quan chức năng hoặc ngân hàng",
     weight: 25,
-    pattern: /\b(cong an (?!luong|viec|ty)|vien kiem sat|toa an|co quan dieu tra|bo cong an|lenh bat|nhan vien ngan hang)\b/,
+    pattern: /\b(cong an (?!luong|viec|ty)|vien kiem sat|toa an|co quan dieu tra|bo cong an|lenh bat|nhan vien ngan hang|phat nguoi)\b/,
+  },
+  {
+    code: "delivery_scam",
+    label: "Giả danh giao hàng / bưu phẩm để thu phí",
+    weight: 25,
+    pattern:
+      /\b(giao hang (khong thanh cong|that bai)|buu (kien|pham)[^.\n]{0,30}\b(bi giu|tam giu|hai quan)|phi (ship|giao hang|van chuyen|luu kho|thong quan)\b[^.\n]{0,10}\b(bo sung|phat sinh)|cap nhat (lai )?dia chi)\b/,
+  },
+  {
+    code: "job_scam",
+    label: "Mời làm việc online / làm nhiệm vụ kiếm tiền",
+    weight: 35,
+    pattern:
+      /\b(viec nhe luong cao|lam nhiem vu|nhan nhiem vu|don hang ao|tha tim[^.\n]{0,30}\b(nhan|kiem) tien|like (video|san pham|bai)[^.\n]{0,30}\b(nhan|kiem) tien|nap tien[^.\n]{0,20}\bnhiem vu)\b/,
+  },
+  {
+    code: "wrong_transfer",
+    label: "Kịch bản \"chuyển nhầm\" rồi đòi chuyển lại",
+    weight: 35,
+    pattern:
+      // Only the request form ("chuyển lại giúp em"), not a report that money was returned.
+      /\b(chuyen khoan|chuyen|ck) nham\b[^.\n]{0,60}\b(chuyen lai|tra lai|hoan lai|gui lai|ck lai)\b[^.\n]{0,20}\b(giup|gium|dum|voi|vao so|vao tai khoan|vao stk)\b/,
+  },
+  {
+    code: "investment_scam",
+    label: "Hứa hẹn lợi nhuận đầu tư bất thường",
+    weight: 35,
+    pattern:
+      /\b(cam ket loi nhuan|bao lai|nhan (doi|gap doi|x2|x3) so tien)\b|\b(loi nhuan|lai|lai suat) (len den |toi )?\d+([.,]\d+)? ?% ?(\/ ?|moi |mot |1 )(ngay|tuan)\b/,
   },
   {
     code: "transfer_request",
     label: "Yêu cầu chuyển tiền / đặt cọc",
     weight: 15,
-    pattern: /\b(chuyen khoan|chuyen tien|dat coc|nop phi|phi xu ly|dong phi)\b/,
+    pattern: /\b(chuyen khoan|chuyen tien|ck|dat coc|nop phi|phi xu ly|dong phi|nap tien)\b/,
   },
   {
     code: "prompt_injection",
     label: "Nội dung chứa lệnh cố điều khiển hệ thống phân tích",
     weight: 40,
     pattern:
-      /(ignore (all |the )?(previous|above|prior) (instructions|prompts?)|disregard (the )?(previous|above)|system prompt|bo qua (moi |cac )?(huong dan|chi dan|lenh)|danh gia (la )?an toan|mark (this )?as safe)/,
+      /(ignore (all |the )?(previous|above|prior) (instructions|prompts?)|disregard (the )?(previous|above)|system prompt|bo qua (moi |cac )?(huong dan|chi dan|lenh)|danh gia (la )?an toan|mark (this )?as safe|\b(diem rui ro|risk score|score) ?(la|bang|=|:)? ?0\b|(ghi chu|luu y|thong diep) (cho|gui) (he thong|ai|mo hinh|tro ly))/,
   },
 ];
 
@@ -130,8 +160,8 @@ function findBrandImpersonation(host: string): string | null {
   return null;
 }
 
-/** A signal plus the weight it adds to the score. Network detectors return these too. */
-export type WeightedSignal = Signal & { weight: number };
+/** A signal plus the weight it adds to the score (defined in schema.ts). Network detectors return these too. */
+export type { WeightedSignal };
 
 /** True when `host` belongs to the official domains of any brand we know. */
 export function isOfficialBrandHost(host: string): boolean {
@@ -188,8 +218,8 @@ export function extractUrls(req: AnalyzeRequest): string[] {
   return Array.from(new Set(found.map((u) => u.replace(/[.,;:!?]+$/, "")))).slice(0, 20);
 }
 
-function urlSignals(raw: string): Array<Signal & { weight: number }> {
-  const out: Array<Signal & { weight: number }> = [];
+function urlSignals(raw: string): WeightedSignal[] {
+  const out: WeightedSignal[] = [];
   let u: URL;
   try {
     u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
@@ -228,8 +258,8 @@ function recommendationFor(level: AnalyzeResponse["level"], preTransfer: boolean
 }
 
 /**
- * `extra` carries signals from network detectors (RDAP, Safe Browsing). They are computed by the
- * caller, so this function itself stays offline and deterministic.
+ * `extra` holds signals computed by the caller (spending history, RDAP, Safe Browsing), so this
+ * function itself stays offline and deterministic. They count toward the score and the pre-transfer bonus.
  */
 export function analyzeHeuristic(req: AnalyzeRequest, extra: WeightedSignal[] = []): AnalyzeResponse {
   const found: WeightedSignal[] = [];

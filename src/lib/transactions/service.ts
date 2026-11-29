@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { normalizeAccount, protectAccount } from "@/lib/crypto/account";
 import { db } from "@/lib/db";
 import { isBedrockConfigured } from "@/lib/env";
 import { bedrockSend, breakerOpen, recordResult } from "@/lib/risk/llm";
@@ -15,6 +16,14 @@ export const createTransactionSchema = z.object({
   type: z.enum(["income", "expense"]),
   amount: z.number().int().positive().max(MAX_AMOUNT_VND),
   description: z.string().transform(cleanDescription).pipe(z.string().min(1)),
+  recipientName: z.string().trim().max(100).optional(),
+  recipientAccount: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .refine((v) => !v || normalizeAccount(v) !== null, "invalid_account")
+    .transform((v) => (v ? (normalizeAccount(v) ?? undefined) : undefined)),
 });
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
 
@@ -35,6 +44,8 @@ const select = {
   amount: true,
   type: true,
   description: true,
+  recipientName: true,
+  recipientAccountLast4: true,
   category: { select: { slug: true, name: true } },
 } satisfies Prisma.TransactionSelect;
 
@@ -68,6 +79,17 @@ export type CreateResult =
   | { ok: true; id: string }
   | { ok: false; reason: "duplicate" };
 
+/** Columns stored for a recipient. The account number itself is never stored in clear. */
+function recipientColumns(userId: string, name: string | undefined, account: string | undefined) {
+  const p = account ? protectAccount(userId, account) : null;
+  return {
+    recipientName: name || null,
+    recipientAccountEnc: p?.enc ?? null,
+    recipientAccountHash: p?.hash ?? null,
+    recipientAccountLast4: p?.last4 ?? null,
+  };
+}
+
 /** Map of category slug to id. */
 async function loadCategoryIds(): Promise<Map<string, string>> {
   const rows = await db.category.findMany({ select: { id: true, slug: true } });
@@ -81,9 +103,10 @@ export async function createTransaction(
   const [dedupHash] = buildDedupHashes([input]);
   const slug = categorizeByRules(input.description, input.type);
   const categoryId = slug ? (await loadCategoryIds()).get(slug) : undefined;
+  const { recipientName, recipientAccount, ...fields } = input;
   try {
     const tx = await db.transaction.create({
-      data: { userId, ...input, dedupHash, categoryId },
+      data: { userId, ...fields, ...recipientColumns(userId, recipientName, recipientAccount), dedupHash, categoryId },
       select: { id: true },
     });
     return { ok: true, id: tx.id };
@@ -122,6 +145,7 @@ export async function importCsv(userId: string, text: string): Promise<ImportSum
         type: r.type,
         amount: r.amount,
         description: r.description,
+        ...recipientColumns(userId, r.recipientName, r.recipientAccount),
         dedupHash: hashes[i],
         categoryId: categoryIds.get(categorizeByRules(r.description, r.type) ?? ""),
       })),

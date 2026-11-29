@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { getUserId } from "@/lib/session";
-import { analyze } from "@/lib/risk/analyze";
-import { saveScan } from "@/lib/risk/history";
+import { runScan } from "@/lib/risk/pipeline";
 import { analyzeRequestSchema } from "@/lib/risk/schema";
 import { consumeScan, haikuAllowed } from "@/lib/risk/usage";
 
 export const dynamic = "force-dynamic";
+// Haiku timeout (5s) plus URL lookups (2.5s, in parallel with the DB) plus DB calls.
+export const maxDuration = 10;
 
 export async function POST(req: Request) {
   const userId = await getUserId();
@@ -26,10 +27,7 @@ export async function POST(req: Request) {
     }
     // If the budget check itself fails, stay on heuristics rather than risk uncapped spend.
     const allowLlm = await haikuAllowed().catch(() => false);
-    const result = await analyze(parsed.data, { allowLlm, network: true });
-    // History is best effort: a failed write must not hide the result from the user.
-    await saveScan(userId, parsed.data, result).catch(() => undefined);
-    return NextResponse.json(result);
+    return NextResponse.json(await runScan(userId, parsed.data, { allowLlm }));
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }

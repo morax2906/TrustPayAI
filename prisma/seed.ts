@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { protectAccount } from "../src/lib/crypto/account";
 import { buildDedupHashes, type HashInput } from "../src/lib/transactions/dedup";
 
 const prisma = new PrismaClient();
@@ -20,7 +21,12 @@ const CATEGORIES = [
   { slug: "other", name: "Khác" },
 ] as const;
 
-type Tpl = { desc: string; amount: number; cat: string; type: "income" | "expense" };
+type Recipient = { name: string; account: string };
+type Tpl = { desc: string; amount: number; cat: string; type: "income" | "expense"; to?: Recipient };
+
+// Known recipients of the demo account. "Trần Minh Khôi" matches the safe scenario of the mock MoMo screen.
+const MOM: Recipient = { name: "Nguyễn Thị Hoa", account: "0123456789" };
+const FRIEND: Recipient = { name: "Trần Minh Khôi", account: "0912345678" };
 
 const EXPENSES: Tpl[] = [
   { desc: "Cà phê Highlands", amount: 45000, cat: "food", type: "expense" },
@@ -37,19 +43,22 @@ const EXPENSES: Tpl[] = [
   { desc: "Vé xem phim CGV", amount: 190000, cat: "entertainment", type: "expense" },
   { desc: "Nhà thuốc Long Châu", amount: 135000, cat: "health", type: "expense" },
   { desc: "Khóa học online", amount: 399000, cat: "education", type: "expense" },
-  { desc: "Chuyển tiền cho mẹ", amount: 1000000, cat: "transfer", type: "expense" },
+  { desc: "Chuyển tiền cho mẹ", amount: 1000000, cat: "transfer", type: "expense", to: MOM },
+  { desc: "Chuyển tiền ăn trưa", amount: 120000, cat: "transfer", type: "expense", to: FRIEND },
 ];
 
-function buildDemoRows(): (HashInput & { cat: string })[] {
+type DemoRow = HashInput & { cat: string; to?: Recipient };
+
+function buildDemoRows(): DemoRow[] {
   const today = new Date();
   const base = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   const day = (offset: number) => new Date(base - offset * 86_400_000);
-  const rows: (HashInput & { cat: string })[] = [];
+  const rows: DemoRow[] = [];
 
   // 47 expenses spread over ~60 days, deterministic.
   for (let i = 0; i < 47; i++) {
     const t = EXPENSES[(i * 7) % EXPENSES.length];
-    rows.push({ date: day(1 + ((i * 5) % 58)), type: t.type, amount: t.amount, description: t.desc, cat: t.cat });
+    rows.push({ date: day(1 + ((i * 5) % 58)), type: t.type, amount: t.amount, description: t.desc, cat: t.cat, to: t.to });
   }
   // 3 income rows.
   rows.push({ date: day(30), type: "income", amount: 18_000_000, description: "Lương tháng", cat: "income" });
@@ -76,15 +85,23 @@ async function main() {
   const hashes = buildDedupHashes(rows);
   await prisma.transaction.deleteMany({ where: { userId: user.id } });
   const res = await prisma.transaction.createMany({
-    data: rows.map((r, i) => ({
-      userId: user.id,
-      date: r.date,
-      type: r.type,
-      amount: r.amount,
-      description: r.description,
-      categoryId: categories.get(r.cat),
-      dedupHash: hashes[i],
-    })),
+    data: rows.map((r, i) => {
+      // Without ACCOUNT_ENCRYPTION_KEY only the last 4 digits are stored; lookups then match by name.
+      const p = r.to ? protectAccount(user.id, r.to.account) : null;
+      return {
+        userId: user.id,
+        date: r.date,
+        type: r.type,
+        amount: r.amount,
+        description: r.description,
+        categoryId: categories.get(r.cat),
+        dedupHash: hashes[i],
+        recipientName: r.to?.name ?? null,
+        recipientAccountEnc: p?.enc ?? null,
+        recipientAccountHash: p?.hash ?? null,
+        recipientAccountLast4: p?.last4 ?? null,
+      };
+    }),
     skipDuplicates: true,
   });
   console.log(`Seeded ${categories.size} categories, demo user ${DEMO_EMAIL}, ${res.count} transactions.`);
