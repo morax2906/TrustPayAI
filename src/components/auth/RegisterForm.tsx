@@ -162,7 +162,7 @@ export function RegisterForm() {
               />
               <span>
                 Tôi đồng ý cho TrustPay AI xử lý dữ liệu cá nhân (tham chiếu Nghị định 13/2023/NĐ-CP) theo{" "}
-                <Link href="/privacy" className="font-semibold text-primary underline underline-offset-2">
+                <Link href="/privacy-policy" className="font-semibold text-primary underline underline-offset-2">
                   Chính sách quyền riêng tư
                 </Link>
                 .
