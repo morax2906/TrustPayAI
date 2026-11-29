@@ -19,8 +19,16 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 ## Đã có (D2 một phần)
 - Phân loại giao dịch bằng luật từ khóa (`src/lib/transactions/categorize.ts`), tự chạy khi tạo hoặc import; `POST /api/transactions/categorize` phân loại lại các dòng còn `categoryId = null`. Dòng không khớp luật giữ null, không đoán. Chưa có bước Haiku cho dòng chưa khớp (chờ AWS).
 
+## Đã có (29/11, nhánh `nhan-trust-context`)
+- So với thói quen chi tiêu: `/api/analyze` nhận thêm `amount`, `recipient {name, account}` (tùy chọn), trả thêm `spending`, `scanId` (tùy chọn). `src/lib/risk/spending.ts` (90 ngày, trung vị, p90; dưới 10 khoản chi thì nửa trọng số, confidence tối đa 0.6, recommendation ghi rõ). `src/lib/risk/pipeline.ts` chạy song song lịch sử chi tiêu và tra cứu URL rồi mới gọi engine.
+- `Transaction` có `recipientName`, `recipientAccountEnc` (AES-256-GCM, khóa riêng từng user bằng HKDF từ `ACCOUNT_ENCRYPTION_KEY` + userId), `recipientAccountHash` (HMAC để tra), `recipientAccountLast4`. Migration `20261129100000_transaction_recipient` chưa chạy trên Supabase. CSV bắt buộc header `recipient_name`, `recipient_account` (ô được trống).
+- `src/lib/risk/external.ts`: RDAP qua rdap.org (cần User-Agent, nếu không bị 403; `.vn` không có RDAP), Safe Browsing v4 (bỏ query trước khi gửi). Timeout 2,5 giây, lỗi thì bỏ qua.
+- Heuristic mới: `delivery_scam`, `job_scam`, `wrong_transfer`, `investment_scam`, `brand_link_mismatch` (thay cho sender mismatch vì API không có trường sender), teencode (0tp, bj khoa, ck, ib), yêu cầu ảnh CCCD. Eval 63 mẫu.
+- `POST /api/chat` (`src/lib/risk/chat.ts`): hỏi một lượt về scan đã lưu, Haiku chỉ thấy level/score/code/label, fallback mẫu soạn sẵn. 100 câu/ngày/người, trần Haiku chung `HAIKU_DAILY_CAP`.
+- UI: MoMo mô phỏng có ô số tài khoản, báo cáo có khối "So với thói quen chi tiêu" và khung hỏi đáp (`ScanChat.tsx`), sổ giao dịch có cột người nhận.
+
 ## Chưa có
-Detector bổ sung: RDAP, Google Safe Browsing, sender mismatch (D4), dashboard API (D6), deploy và cron (D7), `POST /api/chat`.
+Dashboard API (D6), deploy và cron (D7). Chia sẻ vào TrustPay (PWA Web Share Target) và hộp thư mô phỏng: chờ câu trả lời trong `questions.txt`.
 Chưa kiểm thử với DB thật. Smoke test Bedrock chưa chạy (cần `.env.local`, đang chờ AWS xác minh tài khoản). Lớp Haiku mới được thử bằng client giả.
 
 ## Quyết định đã chốt
@@ -37,7 +45,7 @@ Chưa kiểm thử với DB thật. Smoke test Bedrock chưa chạy (cần `.env
 - `/api/auth/register` chưa có giới hạn tốc độ theo IP, nên ai cũng tạo được nhiều tài khoản. Đã chặn phần chi phí Haiku bằng trần toàn hệ thống, nhưng chưa chặn spam đăng ký.
 - `contentHash` trong `ScanHistory` là sha256 không salt, có thể đối chiếu ngược với nội dung đoán được. Chấp nhận được cho MVP, ghi lại để biết.
 - Route `/api/analyze` chưa export `maxDuration`. Haiku timeout 5 giây cộng 3 lần gọi DB sát giới hạn 10 giây của Vercel Hobby, cần đo sau khi deploy.
-- Heuristic chưa có: RDAP, Google Safe Browsing, sender mismatch. Từ khóa tiếng Việt viết lách tắt hoặc teencode sẽ bị bỏ sót.
+- Teencode mới phủ một phần (0tp, bj khoa, ck, ib). Nguồn chỉ dẫn báo cáo lừa đảo trong chat (`canhbao.ncsc.gov.vn`) cần kiểm tra lại trước khi nộp.
 - Việc thủ công còn lại: Supabase, migration, seed, Budget Alarm, IAM, smoke test (xem `docs/NHAN_SETUP_CHECKLIST.md`).
 
 ## Mẫu code cần giữ

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizeAccount } from "@/lib/crypto/account";
+import { normalizeAccount } from "@/lib/account-number";
 
 /** Request body of POST /api/analyze. `amount` and `recipient` are optional additions (pre-transfer check). */
 export const analyzeRequestSchema = z.object({

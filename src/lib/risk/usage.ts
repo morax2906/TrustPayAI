@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 
 export const SCAN_DAILY_LIMIT = 30;
+export const CHAT_DAILY_LIMIT = 100;
 
 /** Calendar day in Vietnam time, as a UTC-midnight Date for the @db.Date column. */
 function today(): Date {
@@ -9,15 +10,24 @@ function today(): Date {
   return new Date(`${ymd}T00:00:00Z`);
 }
 
-/** Atomically counts one scan for the user. Returns false when the daily limit is exceeded. */
-export async function consumeScan(userId: string): Promise<boolean> {
+async function consume(userId: string, kind: "scan" | "chat", limit: number): Promise<boolean> {
   const row = await db.apiUsage.upsert({
-    where: { userId_day_kind: { userId, day: today(), kind: "scan" } },
-    create: { userId, day: today(), kind: "scan", count: 1 },
+    where: { userId_day_kind: { userId, day: today(), kind } },
+    create: { userId, day: today(), kind, count: 1 },
     update: { count: { increment: 1 } },
     select: { count: true },
   });
-  return row.count <= SCAN_DAILY_LIMIT;
+  return row.count <= limit;
+}
+
+/** Atomically counts one scan for the user. Returns false when the daily limit is exceeded. */
+export function consumeScan(userId: string): Promise<boolean> {
+  return consume(userId, "scan", SCAN_DAILY_LIMIT);
+}
+
+/** Atomically counts one chat question for the user. Returns false when the daily limit is exceeded. */
+export function consumeChat(userId: string): Promise<boolean> {
+  return consume(userId, "chat", CHAT_DAILY_LIMIT);
 }
 
 const DEFAULT_HAIKU_DAILY_CAP = 300;
@@ -31,4 +41,14 @@ export async function haikuAllowed(): Promise<boolean> {
   const since = new Date(`${today().toISOString().slice(0, 10)}T00:00:00+07:00`);
   const used = await db.scanHistory.count({ where: { model: "haiku", createdAt: { gte: since } } });
   return used < cap;
+}
+
+/**
+ * Global cost guard for chat. Counts every chat question today (Haiku or not) across all users,
+ * so it is stricter than needed, and compares with the same HAIKU_DAILY_CAP.
+ */
+export async function chatHaikuAllowed(): Promise<boolean> {
+  const cap = getEnv().HAIKU_DAILY_CAP ?? DEFAULT_HAIKU_DAILY_CAP;
+  const agg = await db.apiUsage.aggregate({ _sum: { count: true }, where: { kind: "chat", day: today() } });
+  return (agg._sum.count ?? 0) <= cap;
 }

@@ -10,12 +10,9 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } f
  * - `last4` is kept in clear for display.
  */
 
-const VERSION = "v1";
+export { normalizeAccount } from "@/lib/account-number";
 
-export function normalizeAccount(raw: string): string | null {
-  const digits = raw.replace(/[\s.\-]/g, "");
-  return /^\d{6,20}$/.test(digits) ? digits : null;
-}
+const VERSION = "v1";
 
 function masterKey(): Buffer | null {
   const raw = process.env.ACCOUNT_ENCRYPTION_KEY;

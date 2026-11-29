@@ -1,4 +1,4 @@
-import { normalizeAccount } from "@/lib/crypto/account";
+import { normalizeAccount } from "@/lib/account-number";
 import { parseCsvText } from "./csv";
 import {
   MAX_AMOUNT_VND,

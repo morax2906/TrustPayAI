@@ -1,4 +1,4 @@
-import { normalizeAccount } from "@/lib/crypto/account";
+import { normalizeAccount } from "@/lib/account-number";
 import type { AnalyzeRequest } from "./schema";
 
 export type PreTransferFormRaw = {

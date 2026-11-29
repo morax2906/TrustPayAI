@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, Cpu, History, Info, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { ScanChat } from "@/components/risk/ScanChat";
 import { getLevelPresentation } from "@/lib/risk/client";
 import { formatVnd } from "@/lib/risk/momo-sim";
 import type { AnalyzeResponse, SpendingContext } from "@/lib/risk/schema";
@@ -124,6 +125,8 @@ export function ExplainableReport({
           </h4>
           <p className="mt-1.5 text-sm leading-relaxed text-foreground">{result.recommendation}</p>
         </div>
+
+        {result.scanId && <ScanChat scanId={result.scanId} />}
       </CardContent>
     </Card>
   );
