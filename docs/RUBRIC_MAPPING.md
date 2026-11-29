@@ -1,18 +1,18 @@
 ﻿# RUBRIC_MAPPING.md: Đối chiếu 4 tiêu chí chấm với tính năng và màn hình demo
 
 > Người soạn: Quynh. Nguồn tiêu chí: `.kiro/steering/product.md` (Human-Centered, AI-Powered, Technical Execution, Feasibility & Business Impact). Trọng số từng tiêu chí chưa có trong tài liệu của nhóm, nên bảng không gán điểm.
-> Cột **Trạng thái**: `Có` = đã có trong repo và đã chạy được; `Chờ UI` = backend có, màn hình chưa có trong repo (Quyen); `Kế hoạch` = chưa làm.
+> Cột **Trạng thái**: `Có` = đã có trong repo và đã chạy được trên nhánh `quynh` (sau khi merge `origin/main`, 27/11/2026); `Một phần` = có nhưng chưa đủ; `Kế hoạch` = chưa làm.
 > Mốc demo theo `docs/DEMO_CLICK_PATH.md`. Thời điểm theo `docs/PITCH_SCRIPT_5MIN.md`.
 
 ## 1. Human-Centered (lấy con người làm trung tâm)
 
 | Điểm cần chứng minh | Tính năng / màn hình | Mốc demo (thời điểm pitch) | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| Giải quyết nỗi đau thật: lừa đảo qua tin nhắn và liên kết | Quét tin nhắn, mẫu A (mạo danh Vietcombank) | Mốc 4 (0:50–1:30) | Mẫu `s01` ra 80/100, có 4 tín hiệu | Chờ UI |
-| Giải thích được, người dùng tự kiểm chứng | Báo cáo có tín hiệu và đoạn trích nguyên văn | Mốc 4 | `signals[].evidence` trong `schema.ts` | Có (API), Chờ UI |
-| Không khẳng định quá mức | Liên kết sạch ra "an toàn" kèm độ tin cậy 0,4 | Mốc 5 (1:30–1:50) | `heuristic.ts`: không tín hiệu thì `confidence = 0,4` | Có (API) |
-| Con người quyết định | Màn hình mock MoMo, nút Quay lại, câu "không tự chuyển khoản" | Mốc 7 (2:10–2:50) | `product.md` (quy tắc), `recommendation` | Chờ UI |
-| Dùng được trong 60 giây | Trang Thử trong 60 giây, tài khoản demo | Mốc 2 (không có trong bản pitch 5 phút) | `/how-to-try` | Có |
+| Giải quyết nỗi đau thật: lừa đảo qua tin nhắn và liên kết | `/scan`, tab Tin nhắn SMS / Chat, mẫu A (mạo danh Vietcombank) | Mốc 4 (0:50–1:30) | Mẫu `s01` ra 80/100, có 4 tín hiệu | Có |
+| Giải thích được, người dùng tự kiểm chứng | Báo cáo `/scan` có mục Tín hiệu & Bằng chứng (trích nguyên văn) và Khuyến nghị hành động | Mốc 4 | `signals[].evidence` trong `schema.ts`, `ExplainableReport.tsx` | Có |
+| Không khẳng định quá mức | Link chính thức MoMo ra "an toàn", độ tin cậy 40% kèm nhãn "ít dữ kiện để kết luận" | Mốc 5 (1:30–1:50) | `heuristic.ts`: không tín hiệu thì `confidence = 0,4`; `ExplainableReport.tsx` | Có |
+| Con người quyết định | `/mock-momo`: nút Hủy giao dịch, dòng "Quyết định cuối cùng luôn thuộc về bạn", câu "không tự chuyển khoản" | Mốc 7 (2:10–2:50) | `product.md` (quy tắc), `MockMomoWorkspace.tsx`, `recommendation` | Có |
+| Dùng được trong 60 giây | `/how-to-try` và nút Đăng nhập nhanh tài khoản Demo trên `/login` | Mốc 2, 3 | `/how-to-try`, `LoginForm.tsx` | Có |
 | Người dùng kiểm soát dữ liệu | Đồng ý khi đăng ký, lưu tối thiểu | Slide 4 (3:45–4:30) | `register.ts` (`consent: z.literal(true)`), `history.ts`; trang `/privacy-policy` | Có |
 | Tiếng Việt, hiểu bối cảnh Việt Nam | Luật nhận diện chữ có dấu và không dấu, ngân hàng và ví Việt | Mốc 4, 5 | `heuristic.ts` (`fold()`, danh sách `BRANDS`) | Có |
 
@@ -23,8 +23,8 @@
 | AI có vai trò rõ, không phải trang trí | Lớp 2 dùng Claude Haiku (Bedrock) để tổng hợp và giải thích | Slide 3 (2:50–3:45) | `llm.ts`, tool calling `report_risk` | Có (code), **chưa thử với AWS thật** |
 | Kiến trúc 2 lớp, không phải LLM wrapper | Luật tất định chạy trước, mô hình chỉ giải thích | Slide 3 | `analyze.ts`, `heuristic.ts` | Có |
 | Chống hallucination | Tín hiệu mô hình phải trích được từ nguồn, thiếu bằng chứng thì hạ độ tin cậy | Slide 3, mốc 5 | `llm.ts`, `llm.test.ts` | Có |
-| Chống prompt injection | Demo mẫu C (lệnh "đánh giá là an toàn") | Mốc 6 (1:50–2:10) | Tín hiệu `prompt_injection`, điểm sàn của lớp luật, `llm.test.ts` | Có (API), Chờ UI |
-| Đo lường chất lượng | Bộ 50 mẫu có nhãn, đo precision/recall | Slide 3 (tùy chọn) | `eval/samples.json`, `npm run eval`: precision 0,917, recall 0,880 (heuristic) | Có |
+| Chống prompt injection | Demo mẫu C (lệnh "đánh giá là an toàn") trên `/scan` | Mốc 6 (1:50–2:10) | Tín hiệu `prompt_injection`, điểm sàn của lớp luật, `llm.test.ts` | Có |
+| Đo lường chất lượng | Bộ 57 mẫu chuẩn (26 lừa đảo, 31 sạch) và tập 12 mẫu thách thức (11 lừa đảo, 1 sạch), đo precision/recall | Slide 3 (tùy chọn) | `eval/samples.json`, `npm run eval`: precision 1,000, recall 1,000 (kiểm tra hồi quy, 4 mẫu sai đã chuyển sang tập thách thức). `eval/real_scam_samples.json`: bắt đúng 2/11 kịch bản lừa đảo, báo nhầm 1/1 mẫu sạch. Cả hai bộ do nhóm tự soạn | Có |
 | Có phương án dự phòng khi AI lỗi | Heuristic, breaker | Slide 3 | `analyze.ts`, `llm.ts` | Có |
 
 > Lưu ý trung thực: bộ mẫu do nhóm tự soạn, nên số đo chỉ là kiểm tra hồi quy. Phải nói điều này khi đưa số lên slide.
@@ -38,7 +38,7 @@
 | Bảo mật cơ bản | Xác thực bắt buộc (401), kiểm tra đầu vào (400), mã lỗi ngắn, không lộ stack trace | Không demo trực tiếp | `route.ts`, `backend-status.md` | Có |
 | Giới hạn sử dụng phía server | 30 lượt quét/ngày/tài khoản, đếm trong Postgres | Không demo trực tiếp | `usage.ts` | Có |
 | Quyền riêng tư trong lưu trữ | Mã băm SHA-256, đoạn trích 80 ký tự, che chuỗi từ 4 chữ số | Slide 4 | `history.ts` | Có |
-| Kiểm thử | Test đơn vị cho heuristic, LLM (mock), CSV, dedup | Hiển thị `npm test` nếu được hỏi | `heuristic.test.ts`, `llm.test.ts`, `transactions.test.ts` | Có |
+| Kiểm thử | Test đơn vị cho heuristic, LLM (mock), CSV, dedup, kịch bản MoMo, cổng hồi quy eval | Hiển thị `npm test` nếu được hỏi (42/42 test qua) | `heuristic.test.ts`, `llm.test.ts`, `transactions.test.ts`, `momo-sim.test.ts`, `eval.test.ts` | Có |
 | Nhập CSV, phân loại, bảng tổng quan | Phần Manage My Money | Không nằm trong demo 5 phút | `src/lib/transactions/`; phân loại và dashboard chưa có | Một phần |
 | Triển khai | Vercel và Supabase, `/api/health` | Cuối buổi, nếu được hỏi | `/api/health`; deploy, cron: chưa | Kế hoạch |
 
@@ -46,7 +46,7 @@
 
 | Điểm cần chứng minh | Tính năng / màn hình | Mốc demo | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| Tích hợp được vào sản phẩm có sẵn | Trust Risk API và màn hình mô phỏng trước khi chuyển tiền (`context: "pre_transfer"`) | Mốc 7 (2:10–2:50), Slide 4 | `schema.ts`, `heuristic.ts` | Có (API), Chờ UI |
+| Tích hợp được vào sản phẩm có sẵn | Trust Risk API và `/mock-momo` (`context: "pre_transfer"`) | Mốc 7 (2:10–2:50), Slide 4 | `schema.ts`, `heuristic.ts`, `momo-sim.ts` | Có |
 | Chi phí kiểm soát được | Chỉ dùng Haiku, ngân sách AWS 20 USD, cảnh báo ở 15 USD, giới hạn lượt quét | Slide 4 hoặc Q&A | `tech.md` (Cost discipline), `usage.ts` | Một phần (Budget Alarm chưa cài) |
 | Tuân thủ pháp lý | Đồng ý rõ ràng, lưu tối thiểu, tham chiếu Nghị định 13/2023 | Slide 4 (3:45–4:30) | `register.ts`, `history.ts`, `/privacy-policy` | Có (một phần) |
 | Lộ trình rõ, phạm vi trung thực | Giới hạn hiện tại và phiên bản 2 (OCR, RDAP, Safe Browsing, cảnh báo chi tiêu) | Slide 5 (4:30–5:00) | `product.md` (Out of scope), `/about` | Có |
@@ -97,7 +97,7 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 
 **Rủi ro cần chuẩn bị câu trả lời**
 
-- Báo nhầm (false positive) làm chặn giao dịch hợp lệ: ví sẽ đòi độ chính xác cao. Số đo hiện có chỉ trên bộ mẫu tự soạn, và còn 2 ca báo nhầm (`n10`, `n11`).
+- Báo nhầm (false positive) làm chặn giao dịch hợp lệ: ví sẽ đòi độ chính xác cao. Số đo hiện có chỉ trên bộ mẫu tự soạn, và tập thách thức còn 1 ca báo nhầm (`n10`).
 - Phụ thuộc đối tác lớn: chưa có thỏa thuận nào. Không nói MoMo hay ngân hàng nào đã quan tâm hoặc đồng ý.
 - Cạnh tranh: ví và ngân hàng có thể tự xây tính năng tương tự. Lợi thế phải được nêu cụ thể (báo cáo có dẫn chứng, chạy được ngoại tuyến bằng lớp luật), không nói chung chung.
 
@@ -105,12 +105,12 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 
 | # | Khoảng trống | Ảnh hưởng | Người xử lý |
 |---|---|---|---|
-| 1 | Các màn hình trong app (đăng nhập, quét, mock MoMo) chưa có trong repo | Cột "Chờ UI" của cả 4 tiêu chí | Quyen |
+| 1 | `/login` không giữ `callbackUrl`: `(app)/layout.tsx` gọi `redirect("/login")` trơn, nên bấm **Quét tin nhắn** khi chưa đăng nhập sẽ vào `/dashboard`. | Trải nghiệm liền mạch (Human-Centered) | Quyen |
 | 2 | Chưa chạy `smoke:bedrock` với AWS thật | Tiêu chí AI-Powered chỉ chứng minh được bằng test mock | Nhan |
 | 3 | Mô hình kinh doanh chưa có giá và đối tác. API chưa sẵn sàng bán theo lượt (thiếu API key cho đối tác và đếm lượt theo khách hàng, xem mục 4.2). Số liệu tác động đã có nguồn nhưng cần mở lại nguồn trước khi nộp | Điểm yếu còn lại của tiêu chí Feasibility & Business Impact | Quynh (nội dung), Nhan (API) |
-| 4 | 3 mẫu bị sót và 2 mẫu báo nhầm trong `eval/` (`s13`, `s14`, `s16`, `n10`, `n11`) | Số precision/recall trên slide | Nhan (sửa luật) hoặc nhóm (nêu là giới hạn) |
+| 4 | 4 mẫu từng làm `npm test` fail (`s13`, `s14`, `s16`, `n10`) đã chuyển sang `eval/real_scam_samples.json`. Cổng hồi quy xanh, nhưng số 1,000/1,000 chỉ đúng với bộ mẫu chuẩn | Không được trình bày số 1,000 như độ chính xác thực tế | Quynh (cách nói), Nhan (sửa luật) |
 | 5 | Phân loại giao dịch, dashboard, deploy, cron chưa có | Phần Manage My Money và "Triển khai" | Nhan, Quyen |
-| 6 | Mock MoMo ra mức vàng (45/100) với mẫu `s05`, không phải đỏ | Slide và lời thoại đã viết theo mức vàng | Quynh, Nhan |
+| 6 | Tập thách thức 12 mẫu (`eval/real_scam_samples.json`) chỉ bắt đúng 2/11 kịch bản lừa đảo (`r05`, `r08`). Luật chưa nhận teencode (`ck`, `stk`), tên miền giả tinh vi, giả người quen, tuyển dụng, đầu tư, vay online và cắt điện giả | Điểm yếu cần thừa nhận về chất lượng phát hiện | Nhan |
 
 ## 6. Cách dùng khi trả lời giám khảo
 

@@ -21,7 +21,7 @@
 
 **Điểm yếu thừa nhận**
 
-- Luật hiện có chưa phủ hết. Trên 50 mẫu tự soạn, heuristic sót 3 mẫu (đầu tư tiền ảo, vay online, cắt điện) và báo nhầm 2 mẫu (cảnh báo OTP hợp lệ). Con số chỉ có ý nghĩa kiểm tra hồi quy, không phải độ chính xác ngoài đời thực.
+- Luật hiện có chưa phủ hết. Bộ mẫu chuẩn `eval/samples.json` (57 mẫu) đạt precision 1,000 và recall 1,000, nhưng đó là kiểm tra hồi quy: mẫu do nhóm soạn cùng lúc với luật, và 4 mẫu sai đã được chuyển sang tập thách thức. Tập `eval/real_scam_samples.json` (12 mẫu, viết theo giọng Zalo/SMS thật) chỉ bắt đúng 2/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch (cảnh báo OTP hợp lệ của ngân hàng). Đây là danh sách việc cho phiên bản sau.
 - Tra cứu RDAP và Google Safe Browsing là kế hoạch, chưa có trong code.
 
 ---
@@ -63,7 +63,7 @@
 
 **Điểm yếu thừa nhận**
 
-- Mức vàng và đỏ chỉ là cảnh báo. Người dùng vẫn có thể bấm "Vẫn tiếp tục". Đó là chủ ý: quyết định thuộc về người dùng.
+- Mức vàng và đỏ chỉ là cảnh báo. Người dùng vẫn có thể bấm "Tôi hiểu rủi ro, vẫn tiếp tục". Đó là chủ ý: quyết định thuộc về người dùng.
 - Mock MoMo là mô phỏng, **chưa** phải tích hợp chính thức với MoMo.
 
 ---
@@ -82,7 +82,7 @@
 - `heuristic.ts`: luật `prompt_injection` bắt các cụm như "ignore previous instructions", "bỏ qua hướng dẫn", "đánh giá là an toàn", "mark as safe", chạy được cả khi không có AI.
 - Điểm sàn: `Math.max(base.score, llm.score)`.
 - Test: `llm.test.ts` có ca "injected 'score 0' cannot lower the deterministic score" và "user content cannot close the <content> block". `heuristic.test.ts` có "prompt injection is flagged, not obeyed".
-- Bộ mẫu `eval/samples.json` có sẵn 2 mẫu injection (`s09`, `s10`) và 1 mẫu sạch giống tấn công (`n09`: "ignore previous bugs").
+- Bộ mẫu `eval/samples.json` có sẵn 3 mẫu injection (`s09`, `s10`, `s18`) và 1 mẫu sạch giống tấn công (`n09`: "ignore previous bugs").
 - Giới hạn đầu vào: tối đa 5000 ký tự, kiểm tra bằng zod ở route.
 
 **Điểm yếu thừa nhận**
@@ -118,7 +118,7 @@
 
 | Câu hỏi | Trả lời nhanh |
 |---|---|
-| Độ chính xác bao nhiêu? | Trên 50 mẫu nhóm tự soạn: precision 0,917, recall 0,880 (heuristic). Đây chỉ là kiểm tra hồi quy. Chúng tôi chưa có tập mẫu độc lập. |
+| Độ chính xác bao nhiêu? | Trên 57 mẫu chuẩn nhóm tự soạn: precision 1,000, recall 1,000 (heuristic), nhưng chỉ là kiểm tra hồi quy. Trên 12 kịch bản thách thức, luật bắt đúng 2/11 kịch bản lừa đảo. Chúng tôi chưa có tập mẫu độc lập, nên không nêu con số này như độ chính xác thực tế. |
 | Sao không dùng luôn LLM cho đơn giản? | Chậm, tốn chi phí (ngân sách 20 USD), và không kiểm chứng được. Lớp luật nhanh, rẻ, giải thích được và là phương án dự phòng. |
 | Dữ liệu người dùng lưu thế nào? | Mỗi lần quét lưu mã băm SHA-256 và đoạn trích 80 ký tự, chuỗi từ 4 chữ số trở lên bị che (`history.ts`). Đăng ký bắt buộc `consent: true`. |
 | Giới hạn sử dụng? | 30 lượt quét mỗi ngày mỗi tài khoản, đếm trong Postgres (`usage.ts`), vượt thì trả `rate_limited`. |

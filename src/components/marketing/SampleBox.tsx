@@ -8,12 +8,12 @@ type SampleBoxProps = {
 
 export default function SampleBox({ kind, expected, text }: SampleBoxProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="rounded-xl border border-border bg-card p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">{kind}</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{kind}</span>
         <RiskBadge level={expected} />
       </div>
-      <p className="break-words rounded-lg bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700 sm:text-sm">
+      <p className="break-words rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed text-foreground sm:text-sm">
         {text}
       </p>
     </div>
