@@ -115,7 +115,7 @@ export function CsvImportPanel({ onImported }: CsvImportPanelProps) {
           setError(
             body?.message
               ? `Sai định dạng CSV: ${body.message}`
-              : "File CSV thiếu cột bắt buộc (ngày, nội dung, số tiền)."
+              : "File CSV thiếu cột bắt buộc (ngày, nội dung, số tiền, recipient_name, recipient_account)."
           );
         } else if (res.status === 401) {
           setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
@@ -144,7 +144,9 @@ export function CsvImportPanel({ onImported }: CsvImportPanelProps) {
             Import sao kê CSV
           </CardTitle>
           <CardDescription>
-            Hỗ trợ dấu phẩy (,), chấm phẩy (;), tab và UTF-8 BOM. Tối đa 1 MB / 2.000 dòng.
+            Hỗ trợ dấu phẩy (,), chấm phẩy (;), tab và UTF-8 BOM. Tối đa 1 MB / 2.000 dòng. Bắt buộc có cột
+            recipient_name và recipient_account (được để trống ở dòng không có người nhận). Số tài khoản được mã hóa
+            trước khi lưu.
           </CardDescription>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={downloadSampleCsv}>

@@ -7,9 +7,9 @@ export function makeExcerpt(content: string): string {
   return content.replace(/\d(?:[ .-]?\d){3,}/g, (m) => "•".repeat(m.length)).slice(0, 80);
 }
 
-/** Stores a hash plus a short excerpt, never the full content. */
-export async function saveScan(userId: string, req: AnalyzeRequest, res: AnalyzeResponse): Promise<void> {
-  await db.scanHistory.create({
+/** Stores a hash plus a short excerpt, never the full content. Returns the scan id. */
+export async function saveScan(userId: string, req: AnalyzeRequest, res: AnalyzeResponse): Promise<string> {
+  const row = await db.scanHistory.create({
     data: {
       userId,
       type: req.type,
@@ -27,5 +27,7 @@ export async function saveScan(userId: string, req: AnalyzeRequest, res: Analyze
         signals: res.signals.map(({ code, label }) => ({ code, label })),
       },
     },
+    select: { id: true },
   });
+  return row.id;
 }

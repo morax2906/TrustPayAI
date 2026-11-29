@@ -1,4 +1,4 @@
-import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type Signal } from "./schema";
+import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type WeightedSignal } from "./schema";
 
 /**
  * Deterministic, offline risk engine. Used as the fallback when Bedrock is unavailable,
@@ -132,14 +132,14 @@ function findBrandImpersonation(host: string): string | null {
 
 const URL_IN_TEXT = /(?:https?:\/\/|www\.)[^\s<>"')]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,10}(?:\/[^\s<>"')]*)?/gi;
 
-function extractUrls(req: AnalyzeRequest): string[] {
+export function extractUrls(req: AnalyzeRequest): string[] {
   if (req.type === "url") return [req.content.trim()];
   const found = req.content.match(URL_IN_TEXT) ?? [];
   return Array.from(new Set(found.map((u) => u.replace(/[.,;:!?]+$/, "")))).slice(0, 20);
 }
 
-function urlSignals(raw: string): Array<Signal & { weight: number }> {
-  const out: Array<Signal & { weight: number }> = [];
+function urlSignals(raw: string): WeightedSignal[] {
+  const out: WeightedSignal[] = [];
   let u: URL;
   try {
     u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
@@ -177,10 +177,14 @@ function recommendationFor(level: AnalyzeResponse["level"], preTransfer: boolean
   return "Chưa phát hiện dấu hiệu rõ ràng, nhưng công cụ này không thể đảm bảo an toàn tuyệt đối. Vẫn nên xác minh người nhận trước khi chuyển tiền.";
 }
 
-export function analyzeHeuristic(req: AnalyzeRequest): AnalyzeResponse {
-  const found: Array<Signal & { weight: number }> = [];
+/**
+ * `extra` holds signals computed outside this pure function (spending history, RDAP, Safe Browsing).
+ * They are merged before scoring, so they count toward the score and the pre-transfer bonus.
+ */
+export function analyzeHeuristic(req: AnalyzeRequest, extra: WeightedSignal[] = []): AnalyzeResponse {
+  const found: WeightedSignal[] = [];
   const seen = new Set<string>();
-  const push = (s: Signal & { weight: number }) => {
+  const push = (s: WeightedSignal) => {
     if (seen.has(s.code)) return;
     seen.add(s.code);
     found.push(s);
@@ -199,6 +203,7 @@ export function analyzeHeuristic(req: AnalyzeRequest): AnalyzeResponse {
     }
   }
   for (const url of extractUrls(req)) for (const s of urlSignals(url)) push(s);
+  for (const s of extra) push(s);
 
   const preTransfer = req.context === "pre_transfer";
   if (preTransfer && found.length > 0) {

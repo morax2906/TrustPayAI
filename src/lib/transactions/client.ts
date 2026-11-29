@@ -11,6 +11,8 @@ export type TransactionItem = {
   amount: number;
   type: TxType;
   description: string;
+  recipientName: string | null;
+  recipientAccountLast4: string | null;
   category: CategoryInfo | null;
 };
 
@@ -57,10 +59,11 @@ export type CsvPreview = {
 
 export function buildSampleCsv(): string {
   return [
-    "\uFEFFNgày,Số tiền,Nội dung",
-    "2026-11-25,-45000,Cà phê Highlands",
-    "2026-11-26,-125000,GrabFood bữa trưa",
-    "2026-11-27,5000000,Thưởng dự án tháng 11",
+    "\uFEFFNgày,Số tiền,Nội dung,recipient_name,recipient_account",
+    "2026-11-25,-45000,Cà phê Highlands,,",
+    "2026-11-26,-125000,GrabFood bữa trưa,,",
+    "2026-11-26,-300000,Chuyển tiền góp quỹ lớp,Trần Minh Khôi,0912345678",
+    "2026-11-27,5000000,Thưởng dự án tháng 11,,",
   ].join("\n");
 }
 

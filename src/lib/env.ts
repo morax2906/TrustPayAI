@@ -13,6 +13,11 @@ const schema = z.object({
   CRON_SECRET: z.string().min(1).optional(),
   // Max Haiku calls per day across all users. Beyond it the engine stays on heuristics.
   HAIKU_DAILY_CAP: z.coerce.number().int().positive().optional(),
+  // 32 random bytes, base64. Encrypts recipient account numbers. Without it only the last 4 digits are stored.
+  ACCOUNT_ENCRYPTION_KEY: z
+    .string()
+    .refine((v) => Buffer.from(v, "base64").length === 32, "must be 32 bytes, base64")
+    .optional(),
 });
 
 export type Env = z.infer<typeof schema>;

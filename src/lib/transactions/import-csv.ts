@@ -1,3 +1,4 @@
+import { normalizeAccount } from "@/lib/crypto/account";
 import { parseCsvText } from "./csv";
 import {
   MAX_AMOUNT_VND,
@@ -16,6 +17,9 @@ export type ParsedRow = {
   type: "income" | "expense";
   amount: number;
   description: string;
+  recipientName?: string;
+  /** Normalized digits. Encrypted before it is stored. */
+  recipientAccount?: string;
 };
 export type RowError = { line: number; reason: string };
 export type ParseResult = { rows: ParsedRow[]; errors: RowError[]; totalRows: number };
@@ -28,9 +32,22 @@ const ALIASES = {
   amount: ["amount", "so tien", "so tien giao dich"],
   debit: ["debit", "ghi no", "no", "rut ra", "chi", "so tien ghi no"],
   credit: ["credit", "ghi co", "co", "gui vao", "thu", "so tien ghi co"],
+  recipientName: ["recipient name", "ten nguoi nhan", "nguoi nhan", "ten doi tac", "doi tac", "counterparty"],
+  recipientAccount: ["recipient account", "so tai khoan", "so tai khoan nhan", "tai khoan nhan", "stk", "account number"],
 } as const;
 
-type ColumnMap = { date: number; description: number; amount?: number; debit?: number; credit?: number };
+type ColumnMap = {
+  date: number;
+  description: number;
+  amount?: number;
+  debit?: number;
+  credit?: number;
+  recipientName: number;
+  recipientAccount: number;
+};
+
+const MISSING_COLUMNS =
+  "Không nhận diện được cột. Cần các cột: ngày, nội dung, số tiền (hoặc ghi nợ/ghi có), recipient_name và recipient_account.";
 
 function findColumn(headers: string[], names: readonly string[]): number | undefined {
   const i = headers.findIndex((h) => names.includes(h));
@@ -44,9 +61,13 @@ function mapHeader(cells: string[]): ColumnMap | null {
   const amount = findColumn(headers, ALIASES.amount);
   const debit = findColumn(headers, ALIASES.debit);
   const credit = findColumn(headers, ALIASES.credit);
+  const recipientName = findColumn(headers, ALIASES.recipientName);
+  const recipientAccount = findColumn(headers, ALIASES.recipientAccount);
   if (date === undefined || description === undefined) return null;
   if (amount === undefined && (debit === undefined || credit === undefined)) return null;
-  return { date, description, amount, debit, credit };
+  // Both recipient columns must exist in the header. Cells may be empty (salary, card payments).
+  if (recipientName === undefined || recipientAccount === undefined) return null;
+  return { date, description, amount, debit, credit, recipientName, recipientAccount };
 }
 
 export function parseTransactionsCsv(text: string): ParseResult {
@@ -63,9 +84,7 @@ export function parseTransactionsCsv(text: string): ParseResult {
     }
   }
   if (!map) {
-    throw new ImportFormatError(
-      "Không nhận diện được cột. Cần các cột: ngày, nội dung, và số tiền (hoặc ghi nợ/ghi có)."
-    );
+    throw new ImportFormatError(MISSING_COLUMNS);
   }
 
   const cols: ColumnMap = map;
@@ -109,12 +128,21 @@ export function parseTransactionsCsv(text: string): ParseResult {
       return void errors.push({ line, reason: "Số tiền vượt quá giới hạn" });
     }
 
+    const recipientName = cleanDescription(cells[cols.recipientName] ?? "").slice(0, 100);
+    const rawAccount = (cells[cols.recipientAccount] ?? "").trim();
+    const recipientAccount = rawAccount ? normalizeAccount(rawAccount) : null;
+    if (rawAccount && !recipientAccount) {
+      return void errors.push({ line, reason: "Số tài khoản không hợp lệ (cần 6 đến 20 chữ số)" });
+    }
+
     rows.push({
       line,
       date,
       type: signed > 0 ? "income" : "expense",
       amount: Math.abs(signed),
       description,
+      ...(recipientName ? { recipientName } : {}),
+      ...(recipientAccount ? { recipientAccount } : {}),
     });
   });
 

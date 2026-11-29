@@ -1,8 +1,9 @@
-import { AlertTriangle, CheckCircle2, Cpu, Info, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Cpu, History, Info, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getLevelPresentation } from "@/lib/risk/client";
-import type { AnalyzeResponse } from "@/lib/risk/schema";
+import { formatVnd } from "@/lib/risk/momo-sim";
+import type { AnalyzeResponse, SpendingContext } from "@/lib/risk/schema";
 import { cn } from "@/lib/utils";
 
 type ExplainableReportProps = {
@@ -115,6 +116,8 @@ export function ExplainableReport({
           )}
         </div>
 
+        {result.spending && <SpendingComparison spending={result.spending} />}
+
         <div className="rounded-xl border border-primary/25 bg-accent/50 p-4">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-accent-foreground">
             Khuyến nghị hành động
@@ -123,5 +126,52 @@ export function ExplainableReport({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function SpendingComparison({ spending }: { spending: SpendingContext }) {
+  const recipientText =
+    spending.recipientSeen === null
+      ? "Chưa nhập thông tin người nhận"
+      : spending.recipientSeen
+        ? "Đã từng giao dịch với người nhận này"
+        : "Chưa từng giao dịch với người nhận này";
+
+  return (
+    <div className="space-y-2.5 rounded-xl border border-border bg-muted/30 p-4">
+      <h4 className="flex items-center gap-2 text-sm font-semibold text-navy">
+        <History aria-hidden="true" className="size-4 text-primary" />
+        So với thói quen chi tiêu của bạn
+      </h4>
+      {spending.historyCount === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Chưa có khoản chi nào trong sổ giao dịch để so sánh. Hãy import sao kê CSV để TrustPay hiểu thói quen của bạn.
+        </p>
+      ) : (
+        <dl className="grid gap-2 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-xs text-muted-foreground">Mức chi thường ngày (trung vị)</dt>
+            <dd className="font-mono font-semibold text-foreground">
+              {spending.medianExpense !== null ? formatVnd(spending.medianExpense) : "-"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Số tiền lần này so với thường ngày</dt>
+            <dd className="font-mono font-semibold text-foreground">
+              {spending.ratio !== null ? `gấp ${spending.ratio} lần` : "-"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Người nhận</dt>
+            <dd className="font-medium text-foreground">{recipientText}</dd>
+          </div>
+        </dl>
+      )}
+      {spending.limitedHistory && spending.historyCount > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Mới có {spending.historyCount} khoản chi trong 90 ngày, nên phần so sánh này chỉ mang tính tham khảo.
+        </p>
+      )}
+    </div>
   );
 }

@@ -41,3 +41,6 @@ next-env.d.ts
 # env files
 .env
 .env.local
+
+# Pending questions (local only)
+questions.txt
