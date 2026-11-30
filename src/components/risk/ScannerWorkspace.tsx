@@ -28,6 +28,7 @@ import {
   type ScanHistoryItem,
   type ScanType,
 } from "@/lib/risk/client";
+import { deleteSelectedScanHistory } from "@/lib/risk/scan-history";
 import type { AnalyzeResponse } from "@/lib/risk/schema";
 import { SHARED_STORAGE_KEY, parseSharedPayload } from "@/lib/share/shared-content";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ const HISTORY_STORAGE_KEY = "trustpay_scan_history_v1";
 const MAX_CONTENT_LEN = 5000;
 
 const TABS: Array<{ type: ScanType; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { type: "message", label: "Tin nhắn SMS / Chat", icon: MessageSquareWarning },
+  { type: "message", label: "Tin nhắn SMS/Chat", icon: MessageSquareWarning },
   { type: "url", label: "Đường dẫn URL", icon: Link2 },
   { type: "image_text", label: "Văn bản từ ảnh", icon: FileImage },
 ];
@@ -64,6 +65,10 @@ export function ScannerWorkspace() {
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<AnalyzeResponse | null>(null);
   const [history, setHistory] = React.useState<ScanHistoryItem[]>([]);
+  const [displayedHistoryId, setDisplayedHistoryId] = React.useState<string | null>(null);
+  const [selectingHistory, setSelectingHistory] = React.useState(false);
+  const [selectedHistoryIds, setSelectedHistoryIds] = React.useState<Set<string>>(new Set());
+  const [confirmClearHistory, setConfirmClearHistory] = React.useState(false);
   const [fromShare, setFromShare] = React.useState(false);
   const sharedHandled = React.useRef(false);
 
@@ -85,6 +90,42 @@ export function ScannerWorkspace() {
     } catch {
       // Ignore storage quota errors.
     }
+  }
+
+  function toggleHistorySelection(id: string) {
+    setSelectedHistoryIds((selected) => {
+      const next = new Set(selected);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function cancelHistorySelection() {
+    setSelectingHistory(false);
+    setSelectedHistoryIds(new Set());
+  }
+
+  function handleDeleteSelectedHistory() {
+    const deletion = deleteSelectedScanHistory(history, selectedHistoryIds, displayedHistoryId);
+    persistHistory(deletion.items);
+    if (deletion.clearsDisplayedResult) {
+      setContent("");
+      setResult(null);
+      setDisplayedHistoryId(null);
+      setError(null);
+    }
+    cancelHistorySelection();
+  }
+
+  function handleDeleteAllHistory() {
+    persistHistory([]);
+    setContent("");
+    setResult(null);
+    setDisplayedHistoryId(null);
+    setError(null);
+    setConfirmClearHistory(false);
+    cancelHistorySelection();
   }
 
   // Content shared from another app (Android share sheet, see src/app/share). Read once, then scanned.
@@ -141,6 +182,7 @@ export function ScannerWorkspace() {
         request: { type, content: trimmed },
         response: data,
       };
+      setDisplayedHistoryId(entry.id);
       setHistory((prev) => {
         const next = appendScanHistory(prev, entry, 10);
         try {
@@ -220,7 +262,9 @@ export function ScannerWorkspace() {
                       )}
                     >
                       <Icon className="size-4 shrink-0" />
-                      <span>{tab.label}</span>
+                      <span className={tab.type === "message" ? "whitespace-nowrap text-[11px]" : undefined}>
+                        {tab.label}
+                      </span>
                     </button>
                   );
                 })}
@@ -329,27 +373,103 @@ export function ScannerWorkspace() {
           </Card>
 
           <Card className="border-border shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader
+              className={cn(
+                "flex flex-col gap-3 pb-3",
+                selectingHistory
+                  ? "lg:flex-row lg:items-center lg:justify-between"
+                  : "sm:flex-row sm:items-center sm:justify-between"
+              )}
+            >
               <div className="flex items-center gap-2">
                 <Clock aria-hidden="true" className="size-4 text-muted-foreground" />
                 <CardTitle className="text-sm font-semibold text-navy">
-                  Lịch sử quét gần đây (trình duyệt)
+                  Lịch sử quét gần đây
                 </CardTitle>
               </div>
               {history.length > 0 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => persistHistory([])}
-                  aria-label="Xóa lịch sử quét"
-                >
-                  <Trash2 aria-hidden="true" className="size-3.5" />
-                  Xóa
-                </Button>
+                selectingHistory ? (
+                  <div className="flex flex-nowrap items-center gap-1 sm:gap-2">
+                    <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground" aria-live="polite">
+                      Đã chọn {selectedHistoryIds.size} mục
+                    </span>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      className="shrink-0 px-1.5 sm:px-3"
+                      disabled={selectedHistoryIds.size === 0}
+                      onClick={handleDeleteSelectedHistory}
+                    >
+                      <Trash2 aria-hidden="true" className="size-3.5" />
+                      Xóa đã chọn
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0 px-1.5 sm:px-3"
+                      onClick={cancelHistorySelection}
+                    >
+                      Hủy
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectingHistory(true);
+                        setSelectedHistoryIds(new Set());
+                        setConfirmClearHistory(false);
+                      }}
+                    >
+                      Chọn mục xóa
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setConfirmClearHistory(true)}
+                      aria-label="Xóa tất cả lịch sử quét"
+                    >
+                      <Trash2 aria-hidden="true" className="size-3.5" />
+                      Xóa tất cả
+                    </Button>
+                  </div>
+                )
               )}
             </CardHeader>
             <CardContent>
+              {confirmClearHistory && (
+                <div
+                  className="mb-4 rounded-lg border border-risk-high/30 bg-risk-high-bg p-3"
+                  role="group"
+                  aria-labelledby="clear-scan-history-title"
+                >
+                  <p id="clear-scan-history-title" className="text-sm font-medium text-foreground">
+                    Xóa toàn bộ lịch sử quét trong trình duyệt?
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Nội dung và báo cáo đang mở cũng sẽ được xóa.
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <Button type="button" variant="destructive" size="sm" onClick={handleDeleteAllHistory}>
+                      Xóa tất cả
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setConfirmClearHistory(false)}
+                    >
+                      Hủy
+                    </Button>
+                  </div>
+                </div>
+              )}
               {history.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   Chưa có lượt quét nào trong phiên trình duyệt này.
@@ -360,23 +480,50 @@ export function ScannerWorkspace() {
                     const p = getLevelPresentation(item.response.level);
                     return (
                       <li key={item.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveType(item.request.type);
-                            setContent(item.request.content);
-                            setResult(item.response);
-                            setError(null);
-                          }}
-                          className="flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left text-xs transition hover:bg-muted/60"
-                        >
-                          <span className="truncate font-medium text-foreground">
-                            {item.request.content}
-                          </span>
-                          <Badge variant={p.variant} className="shrink-0">
-                            {item.response.score}
-                          </Badge>
-                        </button>
+                        {selectingHistory ? (
+                          <label
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-xs transition-colors",
+                              selectedHistoryIds.has(item.id)
+                                ? "border-primary bg-accent/50"
+                                : "border-border bg-card hover:bg-muted/60"
+                            )}
+                          >
+                            <span className="flex min-w-0 flex-1 items-center gap-3">
+                              <input
+                                type="checkbox"
+                                checked={selectedHistoryIds.has(item.id)}
+                                onChange={() => toggleHistorySelection(item.id)}
+                                className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              />
+                              <span className="truncate font-medium text-foreground">
+                                {item.request.content}
+                              </span>
+                            </span>
+                            <Badge variant={p.variant} className="shrink-0">
+                              {item.response.score}
+                            </Badge>
+                          </label>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveType(item.request.type);
+                              setContent(item.request.content);
+                              setResult(item.response);
+                              setDisplayedHistoryId(item.id);
+                              setError(null);
+                            }}
+                            className="flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left text-xs transition hover:bg-muted/60"
+                          >
+                            <span className="truncate font-medium text-foreground">
+                              {item.request.content}
+                            </span>
+                            <Badge variant={p.variant} className="shrink-0">
+                              {item.response.score}
+                            </Badge>
+                          </button>
+                        )}
                       </li>
                     );
                   })}
