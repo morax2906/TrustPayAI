@@ -20,7 +20,7 @@ const API_EXAMPLE = `POST /api/analyze
     "signals": [{ "code", "label", "evidence" }],
     "recommendation": "...",
     "confidence": 0-1,
-    "model": "haiku" | "heuristic" }`;
+    "model": "nova" | "heuristic" }`;
 
 export default function AboutPage() {
   return (

@@ -146,7 +146,7 @@ export function appendScanHistory(
   return [item, ...existing].slice(0, maxItems);
 }
 
-export type ScanChatAnswer = { answer: string; model: "haiku" | "heuristic" };
+export type ScanChatAnswer = { answer: string; model: "nova" | "heuristic" };
 
 export const CHAT_SUGGESTIONS = [
   "Vì sao bị đánh giá như vậy?",

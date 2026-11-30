@@ -100,7 +100,7 @@ export function ScanChat({ scanId }: ScanChatProps) {
           <p className="text-xs font-medium text-muted-foreground">Bạn hỏi: {asked}</p>
           <p className="whitespace-pre-line leading-relaxed text-foreground">{answer.answer}</p>
           <p className="text-[11px] text-muted-foreground">
-            {answer.model === "haiku" ? "Trả lời bởi AI Haiku" : "Trả lời theo mẫu soạn sẵn"} · Chỉ mang tính tham khảo.
+            {answer.model === "nova" ? "Trả lời bởi AI Nova" : "Trả lời theo mẫu soạn sẵn"} · Chỉ mang tính tham khảo.
           </p>
         </div>
       )}

@@ -1,10 +1,9 @@
-import type { ConverseCommandInput } from "@aws-sdk/client-bedrock-runtime";
 import { z } from "zod";
-import type { Send } from "@/lib/risk/llm";
+import type { ConverseInput, Send } from "@/lib/risk/llm";
 import { EXPENSE_SLUGS, type CategorySlug } from "./categorize";
 
 /**
- * Haiku categorization for expense rows the keyword rules could not match.
+ * Model categorization for expense rows the keyword rules could not match.
  * Output is restricted to the fixed category list and validated, so a manipulated
  * description can at worst pick a wrong category. Any failure throws and the rows stay uncategorized.
  */
@@ -48,17 +47,15 @@ const TOOL_SPEC = {
 };
 
 /** Returns one category (or null) per input description, in the same order. */
-export async function categorizeBatchWithHaiku(
+export async function categorizeBatchWithLlm(
   descriptions: string[],
-  modelId: string,
   send: Send,
   timeoutMs = TIMEOUT_MS
 ): Promise<Array<CategorySlug | null>> {
   const batch = descriptions.slice(0, LLM_BATCH_SIZE);
   // JSON-escape the data and strip the closing delimiter so descriptions cannot end the block early.
   const payload = JSON.stringify(batch.map((d, i) => ({ i, d: d.replace(/<\/?transactions>/gi, "").slice(0, 120) })));
-  const input: ConverseCommandInput = {
-    modelId,
+  const input: ConverseInput = {
     system: [{ text: SYSTEM_PROMPT }],
     messages: [{ role: "user", content: [{ text: `<transactions>\n${payload}\n</transactions>` }] }],
     toolConfig: { tools: [TOOL_SPEC], toolChoice: { tool: { name: TOOL_NAME } } },
@@ -69,7 +66,7 @@ export async function categorizeBatchWithHaiku(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let out;
   try {
-    out = await send(input, controller.signal);
+    out = await send(input, controller.signal, { timeoutMs });
   } finally {
     clearTimeout(timer);
   }

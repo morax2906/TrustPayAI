@@ -1,9 +1,4 @@
-import {
-  BedrockRuntimeClient,
-  ConverseCommand,
-  type ConverseCommandInput,
-  type ConverseCommandOutput,
-} from "@aws-sdk/client-bedrock-runtime";
+import type { ConverseCommandInput, ConverseCommandOutput } from "@aws-sdk/client-bedrock-runtime";
 import {
   levelFromScore,
   llmOutputSchema,
@@ -13,12 +8,22 @@ import {
 } from "./schema";
 
 /**
- * LLM layer (Haiku via Bedrock Converse). It only aggregates and explains: the deterministic
- * result is always kept as a floor, and anything the model cites must exist in the source text.
+ * LLM layer (Nova Lite, reached through the AI proxy, see proxy.ts). It only aggregates and explains: the
+ * deterministic result is always kept as a floor, and anything the model cites must exist in the source text.
  * Any failure throws, and the caller falls back to the heuristic result.
  */
 
-export type Send = (input: ConverseCommandInput, signal: AbortSignal) => Promise<ConverseCommandOutput>;
+/**
+ * Converse request without a model ID: the app never chooses the model. The proxy (Lambda) owns the
+ * Bedrock model ID, so none is sent.
+ */
+export type ConverseInput = Omit<ConverseCommandInput, "modelId">;
+export type SendOptions = {
+  /** Deadline of this call. The proxy uses it to stop the model call at the same time as the app. */
+  timeoutMs?: number;
+};
+/** Transport to the model. `proxySend` (proxy.ts) in production, a fake in tests. */
+export type Send = (input: ConverseInput, signal: AbortSignal, options?: SendOptions) => Promise<ConverseCommandOutput>;
 
 const TOOL_NAME = "report_risk";
 const TIMEOUT_MS = 5000;
@@ -77,11 +82,10 @@ function normalize(s: string): string {
   return s.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-/** Calls Haiku and merges its output with the deterministic result `base`. Throws on any failure. */
-export async function analyzeWithHaiku(
+/** Calls the model and merges its output with the deterministic result `base`. Throws on any failure. */
+export async function analyzeWithLlm(
   req: AnalyzeRequest,
   base: AnalyzeResponse,
-  modelId: string,
   send: Send,
   timeoutMs = TIMEOUT_MS
 ): Promise<AnalyzeResponse> {
@@ -91,13 +95,13 @@ export async function analyzeWithHaiku(
   try {
     out = await send(
       {
-        modelId,
         system: [{ text: SYSTEM_PROMPT }],
         messages: [{ role: "user", content: [{ text: buildUserMessage(req, base) }] }],
         toolConfig: { tools: [TOOL_SPEC], toolChoice: { tool: { name: TOOL_NAME } } },
         inferenceConfig: { maxTokens: 800 },
       },
-      controller.signal
+      controller.signal,
+      { timeoutMs }
     );
   } finally {
     clearTimeout(timer);
@@ -135,19 +139,11 @@ export async function analyzeWithHaiku(
     // The model text is used only when it agrees with the final level.
     recommendation: llm.level === level && extra.length > 0 ? llm.recommendation : base.recommendation,
     confidence,
-    model: "haiku",
+    model: "nova",
   };
 }
 
-let client: BedrockRuntimeClient | undefined;
-
-/** Real Bedrock sender. Credentials come from AWS_* env vars. */
-export const bedrockSend: Send = (input, signal) => {
-  client ??= new BedrockRuntimeClient({ region: process.env.AWS_REGION });
-  return client.send(new ConverseCommand(input), { abortSignal: signal });
-};
-
-// Circuit breaker: after 3 consecutive failures, skip Bedrock for 60s so requests stay fast.
+// Circuit breaker: after 3 consecutive failures, skip the model for 60s so requests stay fast.
 let failures = 0;
 let openUntil = 0;
 

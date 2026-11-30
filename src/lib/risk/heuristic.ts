@@ -2,7 +2,7 @@ import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type Weighte
 
 /**
  * Deterministic, offline risk engine. Used as the fallback when Bedrock is unavailable,
- * and as the only engine until the Haiku layer is added. Never calls the network.
+ * and as the only engine until the model layer is added. Never calls the network.
  */
 
 type Rule = { code: string; label: string; weight: number; pattern: RegExp };

@@ -4,7 +4,7 @@ import { getEnv } from "@/lib/env";
 
 export const SCAN_DAILY_LIMIT = 30;
 export const CHAT_DAILY_LIMIT = 100;
-/** Max Haiku categorization batches per user per day. */
+/** Max model categorization batches per user per day. */
 export const CATEGORIZE_DAILY_BATCHES = 10;
 
 /** Calendar day in Vietnam time, as a UTC-midnight Date for the @db.Date column. */
@@ -39,29 +39,34 @@ export function consumeChat(userId: string): Promise<boolean> {
   return consumeUsage(userId, "chat", CHAT_DAILY_LIMIT);
 }
 
-const DEFAULT_HAIKU_DAILY_CAP = 300;
+const DEFAULT_AI_DAILY_CAP = 300;
+
+/** Daily cap of model calls across all users. AI_DAILY_CAP, or the old HAIKU_DAILY_CAP name, or the default. */
+export function dailyAiCap(env: { AI_DAILY_CAP?: number; HAIKU_DAILY_CAP?: number } = getEnv()): number {
+  return env.AI_DAILY_CAP ?? env.HAIKU_DAILY_CAP ?? DEFAULT_AI_DAILY_CAP;
+}
 
 /**
- * Global cost guard. Registration is open, so the per-user limit alone does not bound Bedrock spend.
- * Counts today's Haiku scans (Vietnam time) plus categorization batches, and compares with HAIKU_DAILY_CAP.
+ * Global cost guard. Registration is open, so the per-user limit alone does not bound model spend.
+ * Counts today's model scans (Vietnam time) plus categorization batches, and compares with the daily cap.
  */
-export async function haikuAllowed(): Promise<boolean> {
-  const cap = getEnv().HAIKU_DAILY_CAP ?? DEFAULT_HAIKU_DAILY_CAP;
+export async function llmAllowed(): Promise<boolean> {
+  const cap = dailyAiCap();
   const day = today();
   const since = new Date(`${day.toISOString().slice(0, 10)}T00:00:00+07:00`);
   const [scans, batches] = await Promise.all([
-    db.scanHistory.count({ where: { model: "haiku", createdAt: { gte: since } } }),
+    db.scanHistory.count({ where: { model: "nova", createdAt: { gte: since } } }),
     db.apiUsage.aggregate({ where: { day, kind: "categorize" }, _sum: { count: true } }),
   ]);
   return scans + (batches._sum.count ?? 0) < cap;
 }
 
 /**
- * Global cost guard for chat. Counts every chat question today (Haiku or not) across all users,
- * so it is stricter than needed, and compares with the same HAIKU_DAILY_CAP.
+ * Global cost guard for chat. Counts every chat question today (model or not) across all users,
+ * so it is stricter than needed, and compares with the same daily cap.
  */
-export async function chatHaikuAllowed(): Promise<boolean> {
-  const cap = getEnv().HAIKU_DAILY_CAP ?? DEFAULT_HAIKU_DAILY_CAP;
+export async function chatLlmAllowed(): Promise<boolean> {
+  const cap = dailyAiCap();
   const agg = await db.apiUsage.aggregate({ _sum: { count: true }, where: { kind: "chat", day: today() } });
   return (agg._sum.count ?? 0) <= cap;
 }

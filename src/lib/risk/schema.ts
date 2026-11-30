@@ -56,7 +56,7 @@ export const analyzeResponseSchema = z.object({
   signals: z.array(signalSchema).max(20),
   recommendation: z.string().min(1).max(1000),
   confidence: z.number().min(0).max(1),
-  model: z.enum(["haiku", "heuristic"]),
+  model: z.enum(["nova", "heuristic"]),
   spending: spendingContextSchema.optional(),
   // Id of the saved scan, used by POST /api/chat. Missing when saving failed.
   scanId: z.string().optional(),
