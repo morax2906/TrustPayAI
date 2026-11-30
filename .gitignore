@@ -47,3 +47,10 @@ questions.txt
 
 # Hard eval samples (local only, kept out of the repo)
 /eval/hard_samples.json
+
+phase_0_audit.txt
+phase1.2.txt
+
+# Lambda proxy build output and dependencies
+/lambda/node_modules
+/lambda/dist
