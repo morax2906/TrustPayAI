@@ -142,7 +142,13 @@ test("a failing network never leaks the API key into signals", async () => {
 
 test("a slow endpoint is cut off by the timeout", async () => {
   const slow = ((_i: string | URL | Request, init?: RequestInit) =>
-    new Promise((_res, rej) => init?.signal?.addEventListener("abort", () => rej(new Error("aborted"))))) as typeof fetch;
+    new Promise((_res, rej) => {
+      const keepAlive = setTimeout(() => {}, 1000);
+      init?.signal?.addEventListener("abort", () => {
+        clearTimeout(keepAlive);
+        rej(new Error("aborted"));
+      });
+    })) as typeof fetch;
   const t0 = Date.now();
   const s = await networkSignals(url("https://slow.example.net"), { fetchImpl: slow, now: NOW, safeBrowsingKey: "k", timeoutMs: 50 });
   assert.deepEqual(s, []);

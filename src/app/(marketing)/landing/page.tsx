@@ -6,7 +6,7 @@ import ReportPreview from "@/components/marketing/ReportPreview";
 import Section from "@/components/marketing/Section";
 
 export const metadata: Metadata = {
-  title: "TrustPay AI – Người bảo vệ tài chính cá nhân",
+  title: { absolute: "TrustPay AI – Người bảo vệ tài chính cá nhân" },
   description:
     "Quét tin nhắn và liên kết đáng ngờ trước khi bạn tin hoặc chuyển tiền. Báo cáo rủi ro giải thích được, có dẫn chứng.",
 };
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <>
-      <div className="bg-gradient-to-br from-pink-600 via-fuchsia-600 to-purple-700 text-white">
+      <div className="bg-gradient-to-br from-navy via-navy to-primary text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2">
           <div>
             <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
@@ -25,17 +25,17 @@ export default function LandingPage() {
               <br />
               Nghĩ kỹ trước khi chuyển tiền.
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-pink-50">
+            <p className="mt-4 max-w-xl text-lg text-white/90">
               Dán một tin nhắn hoặc liên kết đáng ngờ. TrustPay AI cho bạn điểm rủi ro, nêu rõ tín hiệu nào và trích
               đúng đoạn nào khiến nó đáng ngờ.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/how-to-try">Thử trong 60 giây</ButtonLink>
-              <ButtonLink href="/about" variant="secondary">
-                Cách hoạt động
+              <ButtonLink href="/login">Dùng thử ngay</ButtonLink>
+              <ButtonLink href="/how-to-try" variant="secondary">
+                Thử trong 60 giây
               </ButtonLink>
             </div>
-            <p className="mt-6 text-sm italic text-pink-100">Think Before You Trust. Think Before You Pay.</p>
+            <p className="mt-6 text-sm italic text-white/80">Think Before You Trust. Think Before You Pay.</p>
           </div>
           <ReportPreview />
         </div>
@@ -76,17 +76,17 @@ export default function LandingPage() {
 
       <Section eyebrow="Mức rủi ro" title="Kết quả luôn rõ ràng, không mơ hồ">
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-green-200 bg-green-50 p-5">
-            <p className="font-bold text-green-800">An toàn</p>
-            <p className="mt-1 text-sm text-green-900">Không thấy tín hiệu đáng ngờ trong nội dung đã quét.</p>
+          <div className="rounded-2xl border border-risk-safe/30 bg-risk-safe-bg p-5">
+            <p className="font-bold text-risk-safe">An toàn</p>
+            <p className="mt-1 text-sm text-foreground">Không thấy tín hiệu đáng ngờ trong nội dung đã quét.</p>
           </div>
-          <div className="rounded-2xl border border-yellow-300 bg-yellow-50 p-5">
-            <p className="font-bold text-yellow-800">Cần thận trọng</p>
-            <p className="mt-1 text-sm text-yellow-900">Có tín hiệu cần kiểm tra thêm trước khi hành động.</p>
+          <div className="rounded-2xl border border-risk-caution/30 bg-risk-caution-bg p-5">
+            <p className="font-bold text-risk-caution">Cần thận trọng</p>
+            <p className="mt-1 text-sm text-foreground">Có tín hiệu cần kiểm tra thêm trước khi hành động.</p>
           </div>
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
-            <p className="font-bold text-red-800">Rủi ro cao</p>
-            <p className="mt-1 text-sm text-red-900">Nhiều tín hiệu lừa đảo. Không bấm, không chuyển tiền.</p>
+          <div className="rounded-2xl border border-risk-high/30 bg-risk-high-bg p-5">
+            <p className="font-bold text-risk-high">Rủi ro cao</p>
+            <p className="mt-1 text-sm text-foreground">Nhiều tín hiệu lừa đảo. Không bấm, không chuyển tiền.</p>
           </div>
         </div>
       </Section>
@@ -104,8 +104,14 @@ export default function LandingPage() {
           </Callout>
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href="/scan" variant="ghost">
+            Quét tin nhắn ngay
+          </ButtonLink>
           <ButtonLink href="/how-to-try" variant="ghost">
             Xem cách thử trong 60 giây
+          </ButtonLink>
+          <ButtonLink href="/about" variant="ghost">
+            Cách hoạt động
           </ButtonLink>
           <ButtonLink href="/privacy-policy" variant="ghost">
             Chính sách dữ liệu

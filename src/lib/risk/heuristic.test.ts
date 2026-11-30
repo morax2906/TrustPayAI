@@ -21,7 +21,7 @@ test("phishing SMS with fake brand domain is high risk and cites evidence", () =
 test("typosquat and punycode URLs", () => {
   assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://m0m0.vn.xyz/login" })).includes("brand_impersonation"));
   assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://vietcombamk.com/" })).includes("brand_impersonation"));
-  assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://xn--momo-abc.com" })).includes("punycode_domain"));
+  assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://xn--mm-fmcb.com" })).includes("punycode_domain"));
 });
 
 test("official domains are not flagged", () => {

@@ -4,7 +4,7 @@ import PageHeader from "@/components/marketing/PageHeader";
 import Section from "@/components/marketing/Section";
 
 export const metadata: Metadata = {
-  title: "Chính sách dữ liệu – TrustPay AI",
+  title: "Chính sách dữ liệu",
   description: "Cách TrustPay AI thu thập, lưu trữ và bảo vệ dữ liệu cá nhân theo Nghị định 13/2023.",
 };
 
@@ -47,25 +47,25 @@ export default function PrivacyPage() {
       <Section eyebrow="Nguyên tắc" title="Sáu cam kết chính">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {PRINCIPLES.map((p) => (
-            <div key={p.title} className="rounded-2xl border border-fuchsia-100 bg-white p-5 shadow-sm">
-              <h3 className="font-bold text-fuchsia-800">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{p.body}</p>
+            <div key={p.title} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <h3 className="font-bold text-accent-foreground">{p.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
             </div>
           ))}
         </div>
       </Section>
 
       <Section tone="soft" eyebrow="Chi tiết" title="Chúng tôi xử lý những dữ liệu nào">
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
           <table className="w-full min-w-[32rem] text-left text-sm">
-            <thead className="bg-fuchsia-50 text-fuchsia-900">
+            <thead className="bg-accent text-accent-foreground">
               <tr>
                 <th scope="col" className="px-4 py-3">Dữ liệu</th>
                 <th scope="col" className="px-4 py-3">Mục đích</th>
                 <th scope="col" className="px-4 py-3">Cách lưu</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-border text-foreground">
               <tr>
                 <td className="px-4 py-3">Email, tên hiển thị</td>
                 <td className="px-4 py-3">Đăng nhập và nhận diện tài khoản</td>
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
             vụ không khả dụng, hệ thống dùng luật chạy cục bộ.
           </Callout>
         </div>
-        <p className="mt-6 text-sm text-slate-500">
+        <p className="mt-6 text-sm text-muted-foreground">
           Đây là chính sách của sản phẩm dự thi, không phải tư vấn pháp lý.
         </p>
       </Section>

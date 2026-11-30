@@ -7,9 +7,9 @@ type CalloutProps = {
 };
 
 const TONES = {
-  info: "border-purple-200 bg-purple-50 text-purple-900",
-  warning: "border-yellow-300 bg-yellow-50 text-yellow-900",
-  safe: "border-green-200 bg-green-50 text-green-900",
+  info: "border-primary/25 bg-accent text-accent-foreground",
+  warning: "border-risk-caution/30 bg-risk-caution-bg text-foreground",
+  safe: "border-risk-safe/30 bg-risk-safe-bg text-foreground",
 } as const;
 
 export default function Callout({ tone = "info", title, children }: CalloutProps) {

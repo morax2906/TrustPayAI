@@ -23,9 +23,8 @@
 
 **Điểm yếu thừa nhận**
 
-- Luật hiện có chưa phủ hết. Trên 50 mẫu tự soạn, heuristic sót 3 mẫu (đầu tư tiền ảo, vay online, cắt điện) và báo nhầm 2 mẫu (cảnh báo OTP hợp lệ). Con số chỉ có ý nghĩa kiểm tra hồi quy, không phải độ chính xác ngoài đời thực.
-- Số đo hiện tại trên bộ mẫu đã gộp (61 mẫu trong `eval/samples.json`, chạy `npm run eval`): precision 0,963 và recall 0,897. Còn sót 3 mẫu (`s13q` cắt điện, `s14q` đầu tư tiền ảo, `s16q` vay online) và báo nhầm 1 mẫu (`n10q`, lời cảnh báo OTP của ngân hàng). Riêng 43 mẫu do Nhan soạn đạt 1,00 cả hai chỉ số, vì luật được chỉnh theo chính các mẫu đó.
-- Tra cứu RDAP và Google Safe Browsing là kế hoạch, chưa có trong code.
+- Luật hiện có chưa phủ hết. Bộ mẫu chuẩn `eval/samples.json` (57 mẫu) đạt precision và recall 1,000, nhưng đó là kiểm tra hồi quy: mẫu do nhóm soạn cùng lúc với luật. Tập `eval/real_scam_samples.json` (12 mẫu, viết theo giọng Zalo/SMS thật) bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch (cảnh báo OTP hợp lệ của ngân hàng). Đây là danh sách việc cho phiên bản sau.
+- RDAP và Google Safe Browsing đã có kiểm tra tùy chọn trong lớp network; Safe Browsing cần API key.
 
 ---
 
@@ -67,7 +66,7 @@
 
 **Điểm yếu thừa nhận**
 
-- Mức vàng và đỏ chỉ là cảnh báo. Người dùng vẫn có thể bấm "Vẫn tiếp tục". Đó là chủ ý: quyết định thuộc về người dùng.
+- Mức vàng và đỏ chỉ là cảnh báo. Người dùng vẫn có thể bấm "Tôi hiểu rủi ro, vẫn tiếp tục". Đó là chủ ý: quyết định thuộc về người dùng.
 - Mock MoMo là mô phỏng, **chưa** phải tích hợp chính thức với MoMo.
 
 ---
@@ -86,7 +85,7 @@
 - `heuristic.ts`: luật `prompt_injection` bắt các cụm như "ignore previous instructions", "bỏ qua hướng dẫn", "đánh giá là an toàn", "mark as safe", chạy được cả khi không có AI. Nội dung chứa lệnh chèn tự nó đủ nâng kết quả lên mức `caution` (40 điểm), kể cả khi không có tín hiệu nào khác. Ký tự zero-width bị bỏ trước khi so khớp để không né được luật.
 - Điểm sàn: `Math.max(base.score, llm.score)`.
 - Test: `llm.test.ts` có ca "injected 'score 0' cannot lower the deterministic score" và "user content cannot close the <content> block". `heuristic.test.ts` có "prompt injection is flagged, not obeyed".
-- Bộ mẫu `eval/samples.json` có các mẫu injection (`s09`, `s10`, `s13`) và 1 mẫu sạch giống tấn công (`n09`: "ignore previous bugs").
+- Bộ mẫu `eval/samples.json` có sẵn 3 mẫu injection (`s09`, `s10`, `s18`) và 1 mẫu sạch giống tấn công (`n09`: "ignore previous bugs").
 - Giới hạn đầu vào: tối đa 5000 ký tự, kiểm tra bằng zod ở route.
 
 **Điểm yếu thừa nhận**
@@ -182,7 +181,7 @@
 
 | Câu hỏi | Trả lời nhanh |
 |---|---|
-| Độ chính xác bao nhiêu? | Trên bộ 61 mẫu nhóm tự soạn (gộp của Quynh và Nhan): precision 0,963, recall 0,897 (heuristic, đo bằng `npm run eval`). Trước khi gộp, Quynh ghi 0,917 và 0,880 trên 50 mẫu của mình, còn 43 mẫu của Nhan đạt 1,00. Đây chỉ là kiểm tra hồi quy. Chúng tôi chưa có tập mẫu độc lập. |
+| Độ chính xác bao nhiêu? | Trên 57 mẫu chuẩn nhóm tự soạn: precision 1,000, recall 1,000 (heuristic), nhưng chỉ là kiểm tra hồi quy. Trên 12 kịch bản thách thức, luật bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch. Chúng tôi chưa có tập mẫu độc lập, nên không nêu con số này như độ chính xác thực tế. |
 | Sao không dùng luôn LLM cho đơn giản? | Chậm, tốn chi phí (ngân sách 20 USD), và không kiểm chứng được. Lớp luật nhanh, rẻ, giải thích được và là phương án dự phòng. |
 | Dữ liệu người dùng lưu thế nào? | Mỗi lần quét lưu mã băm SHA-256 và đoạn trích 80 ký tự, chuỗi từ 4 chữ số trở lên bị che (`history.ts`). Đăng ký bắt buộc `consent: true`. Xem thêm mục 6. |
 | Giới hạn sử dụng? | 30 lượt quét mỗi ngày mỗi tài khoản, đếm trong Postgres (`usage.ts`), vượt thì trả `rate_limited`. Thêm trần Haiku toàn hệ thống mỗi ngày. Xem thêm mục 7. |
@@ -194,7 +193,7 @@
 ## Giới hạn đã biết (nên nói thật nếu được hỏi)
 
 - Lớp Haiku (quét tin nhắn và phân loại giao dịch) mới được kiểm thử bằng client giả, chưa chạy với AWS thật.
-- Chưa có kiểm tra tuổi tên miền (RDAP), Google Safe Browsing và so khớp người gửi.
+- RDAP và Google Safe Browsing phụ thuộc vào mạng; Safe Browsing cần API key, còn RDAP không trả dữ liệu cho một số tên miền.
 - Luật từ khóa chưa xử lý tốt teencode hay viết tắt.
 - Chưa quét ảnh. Người dùng tự dán chữ từ ảnh chụp màn hình (OCR nằm trong roadmap v2).
-- `src/lib/risk/eval.test.ts` là cổng hồi quy: mỗi mẫu trong `eval/samples.json` phải ra đúng nhãn. Sau khi gộp bộ mẫu của Quynh, 4 mẫu (`s13q`, `s14q`, `s16q`, `n10q`) chưa đạt, nên test này đang thất bại cho đến khi luật được bổ sung hoặc các mẫu được xem lại.
+- `src/lib/risk/eval.test.ts` là cổng hồi quy cho các mẫu trong `eval/samples.json`; các kịch bản khó hơn được theo dõi riêng trong `eval/real_scam_samples.json`.

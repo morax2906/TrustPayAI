@@ -6,7 +6,7 @@ import PageHeader from "@/components/marketing/PageHeader";
 import Section from "@/components/marketing/Section";
 
 export const metadata: Metadata = {
-  title: "Giới thiệu – TrustPay AI",
+  title: "Giới thiệu",
   description: "TrustPay AI hoạt động thế nào: hai lớp đánh giá, báo cáo giải thích được, con người luôn quyết định.",
 };
 
@@ -30,11 +30,14 @@ export default function AboutPage() {
         title="Lớp tin cậy cho mọi lần bạn sắp tin và sắp trả tiền"
         description="Lừa đảo qua tin nhắn và liên kết giả ngày càng tinh vi. TrustPay AI giúp bạn dừng lại một nhịp, với lý do rõ ràng để quyết định."
       >
-        <ButtonLink href="/how-to-try">Thử trong 60 giây</ButtonLink>
+        <ButtonLink href="/login">Dùng thử ngay</ButtonLink>
+        <ButtonLink href="/how-to-try" variant="secondary">
+          Thử trong 60 giây
+        </ButtonLink>
       </PageHeader>
 
       <Section eyebrow="Vấn đề" title="Người dùng cần lý do, không chỉ cảnh báo">
-        <p className="max-w-3xl leading-relaxed text-slate-600">
+        <p className="max-w-3xl leading-relaxed text-muted-foreground">
           Một cảnh báo chung chung dễ bị bỏ qua. TrustPay AI chỉ ra tín hiệu cụ thể và trích đúng đoạn văn bản
           liên quan, để bạn tự kiểm chứng và quyết định.
         </p>
@@ -90,10 +93,10 @@ export default function AboutPage() {
       </Section>
 
       <Section eyebrow="Tích hợp" title="Trust Risk API" intro="Một điểm gọi duy nhất, có thể gắn vào bước trước khi chuyển tiền.">
-        <pre className="overflow-x-auto rounded-2xl bg-slate-900 p-5 text-xs leading-relaxed text-slate-100 sm:text-sm">
+        <pre className="overflow-x-auto rounded-2xl bg-navy p-5 text-xs leading-relaxed text-navy-foreground sm:text-sm">
           <code>{API_EXAMPLE}</code>
         </pre>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-muted-foreground">
           <code>image_text</code> là văn bản người dùng tự dán từ ảnh chụp. Hệ thống không tự nhận dạng chữ trong ảnh.
         </p>
       </Section>
@@ -101,16 +104,16 @@ export default function AboutPage() {
       <Section tone="soft" eyebrow="Phạm vi" title="Giới hạn hiện tại và lộ trình">
         <div className="grid gap-6 md:grid-cols-2">
           <div>
-            <h3 className="font-bold text-slate-900">Đã có trong bản này</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+            <h3 className="font-bold text-navy">Đã có trong bản này</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>Quét tin nhắn và liên kết, báo cáo giải thích được</li>
               <li>Trust Risk API và màn hình mô phỏng trước khi chuyển tiền</li>
               <li>Nhập CSV, phân loại giao dịch, bảng tổng quan cơ bản</li>
             </ul>
           </div>
           <div>
-            <h3 className="font-bold text-slate-900">Dành cho phiên bản sau (v2)</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+            <h3 className="font-bold text-navy">Dành cho phiên bản sau (v2)</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>Nhận dạng chữ trong ảnh (OCR)</li>
               <li>Cảnh báo ngân sách và chi tiêu bất thường</li>
               <li>Mục tiêu tiết kiệm, giao dịch định kỳ</li>
@@ -118,7 +121,7 @@ export default function AboutPage() {
             </ul>
           </div>
         </div>
-        <p className="mt-6 text-sm text-slate-500">
+        <p className="mt-6 text-sm text-muted-foreground">
           Chat chỉ dành cho các câu hỏi đơn lượt về kết quả của một lần quét, không phải trợ lý tài chính đa năng.
         </p>
       </Section>

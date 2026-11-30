@@ -1,8 +1,8 @@
-﻿# PITCH_SCRIPT_5MIN.md: Kịch bản thuyết trình 5 phút (v1)
+# PITCH_SCRIPT_5MIN.md: Kịch bản thuyết trình 5 phút (v1)
 
 > Người soạn: Quynh (Pitching Lead). Tổng thời lượng: **5:00 chính xác**, chưa tính Q&A.
 > Căn cứ: `docs/DEMO_CLICK_PATH.md`, `.kiro/steering/*`, code của Nhan trong `src/lib/risk/`.
-> Các điểm số trong kịch bản là kết quả **chế độ heuristic** (đã chạy thật trên `eval/samples.json`). Nếu Haiku bật, điểm có thể cao hơn, không thấp hơn (xem `docs/TECHNICAL_FAQ.md`). Trước khi diễn phải chạy lại và sửa số nếu khác.
+> Các điểm số trong kịch bản là kết quả **chế độ heuristic** (chạy lại ngày 27/11/2026 sau khi merge `origin/main`, khi heuristic của Nhan đã đổi). Nếu Haiku bật, điểm có thể cao hơn, không thấp hơn (xem `docs/TECHNICAL_FAQ.md`). Trước khi diễn phải chạy lại và sửa số nếu khác.
 
 ## 1. Tổng quan thời gian
 
@@ -14,7 +14,7 @@
 | 4 | Tích hợp MoMo, mô hình kinh doanh & Nghị định 13 | 3:45–4:30 | 45 giây | Slide 4 |
 | 5 | Roadmap | 4:30–5:00 | 30 giây | Slide 5 |
 
-Tốc độ nói chuẩn: khoảng **3,5 âm tiết/giây**, nghĩa là 10 giây nói được tối đa khoảng 35 từ tiếng Việt. Mỗi đoạn lời thoại bên dưới có ngân sách từ ghi sẵn. Lời thoại thực tế đều thấp hơn ngân sách (tổng 739 từ, khoảng 211 giây nói liên tục). Phần còn lại, khoảng 89 giây, dành cho thao tác bấm và chờ kết quả. Phải tập bấm giờ, vì tốc độ thật của mỗi người khác nhau.
+Tốc độ nói chuẩn: khoảng **3,5 âm tiết/giây**, nghĩa là 10 giây nói được tối đa khoảng 35 từ tiếng Việt. Mỗi đoạn lời thoại bên dưới có ngân sách từ ghi sẵn. Lời thoại thực tế đều thấp hơn ngân sách (tổng 766 từ, khoảng 219 giây nói liên tục). Phần còn lại, khoảng 81 giây, dành cho thao tác bấm và chờ kết quả. Phải tập bấm giờ, vì tốc độ thật của mỗi người khác nhau.
 
 ## 2. Khớp với click-path
 
@@ -24,11 +24,11 @@ Tốc độ nói chuẩn: khoảng **3,5 âm tiết/giây**, nghĩa là 10 giây
 |---|---|---|
 | 1. `/landing` | Có, rút còn 10 giây, nằm cuối phần Hook | 0:30–0:40 |
 | 2. `/how-to-try` | **Bỏ** trong pitch (nói miệng ở phần README) | — |
-| 3. Đăng nhập | Có, rút còn 10 giây | 0:40–0:50 |
-| 4. Quét tin nhắn (mẫu A) | Có, 40 giây | 0:50–1:30 |
-| 5. Quét liên kết (mẫu B, D) | Có, 20 giây | 1:30–1:50 |
-| 6. Prompt injection (mẫu C) | Có, 20 giây | 1:50–2:10 |
-| 7. Mock MoMo | Có, 40 giây | 2:10–2:50 |
+| 3. `/login` → `/dashboard` | Có, rút còn 10 giây | 0:40–0:50 |
+| 4. `/scan`, tab tin nhắn (mẫu A) | Có, 40 giây | 0:50–1:30 |
+| 5. `/scan`, tab URL (mẫu B, D) | Có, 20 giây | 1:30–1:50 |
+| 6. `/scan`, prompt injection (mẫu C) | Có, 20 giây | 1:50–2:10 |
+| 7. `/mock-momo` | Có, 40 giây | 2:10–2:50 |
 | 8. `/about` | Có, mở làm nền cho phần AI 2 lớp | 2:50–3:45 |
 
 ## 3. Khung 5 slide
@@ -67,41 +67,41 @@ Quy ước: dòng bắt đầu bằng `>` là lời nói. Dòng `[Thao tác]` l�
 
 ### [0:40–0:50] Demo: đăng nhập (10 giây, ≤ 35 từ)
 
-[Thao tác] Vào màn hình đăng nhập, bấm Đăng nhập với `demo@trustpay.ai` (đã điền sẵn).
+[Thao tác] Bấm **Đăng nhập / Dùng thử** trên Navbar để vào `/login`, rồi bấm **Đăng nhập nhanh tài khoản Demo**. Ứng dụng chuyển tới `/dashboard`.
 
 > Tôi đăng nhập bằng tài khoản demo. Dữ liệu mẫu đã có sẵn, gồm năm mươi giao dịch.
 
 ### [0:50–1:30] Demo: quét tin nhắn, mẫu A (40 giây, ≤ 140 từ)
 
-[Thao tác] Mở màn hình Quét tin nhắn. Dán mẫu A (`s01`). Bấm **Quét**. Chỉ lần lượt vào điểm, mức độ, từng tín hiệu và đoạn trích.
+[Thao tác] Bấm **Quét lừa đảo** ở thanh bên (`/scan`). Ở tab **Tin nhắn SMS / Chat**, dán mẫu A (`s01`), bấm **Kiểm tra rủi ro**. Chỉ lần lượt vào điểm, độ tin cậy, **Tín hiệu & Bằng chứng** và **Khuyến nghị hành động**.
 
-> Tôi dán đúng tin nhắn vừa rồi và bấm Quét. Kết quả là rủi ro cao, tám mươi điểm trên một trăm. Bên dưới là các tín hiệu. Yêu cầu xác minh tài khoản. Tạo áp lực khóa trong hai mươi bốn giờ. Đuôi tên miền chấm top hay bị lạm dụng. Liên kết không dùng HTTPS. Mỗi tín hiệu đều trích đúng đoạn trong tin nhắn. Quý vị không cần tin chúng tôi. Quý vị tự kiểm chứng được.
+> Tôi dán đúng tin nhắn vừa rồi và bấm Kiểm tra rủi ro. Kết quả là rủi ro cao, tám mươi điểm trên một trăm. Bên dưới là các tín hiệu. Yêu cầu xác minh tài khoản. Tạo áp lực khóa trong hai mươi bốn giờ. Đuôi tên miền chấm top hay bị lạm dụng. Liên kết không dùng HTTPS. Mỗi tín hiệu đều trích đúng đoạn trong tin nhắn. Quý vị không cần tin chúng tôi. Quý vị tự kiểm chứng được.
 
 ### [1:30–1:50] Demo: quét liên kết, mẫu B và D (20 giây, ≤ 70 từ)
 
-[Thao tác] Mở Quét liên kết. Dán mẫu B (`u05`), Quét. Rồi dán mẫu D (`m01`), Quét.
+[Thao tác] Chuyển sang tab **Đường dẫn URL**. Bấm mẫu **Link giả mạo ví MoMo** (mẫu B), rồi **Kiểm tra rủi ro**. Sau đó bấm mẫu **Link chính thức MoMo** (mẫu D), rồi **Kiểm tra rủi ro**.
 
-> Tiếp theo là liên kết. Liên kết giả Zalo Pay: rủi ro cao, bảy mươi lăm điểm, vì tên miền giả thương hiệu và đuôi chấm i-c-u. Còn trang chủ MoMo chính thức: an toàn. Lưu ý độ tin cậy chỉ bốn mươi phần trăm, vì hệ thống không dám khẳng định khi thiếu bằng chứng.
+> Tiếp theo là liên kết. Liên kết giả mạo ví MoMo: rủi ro cao, bảy mươi lăm điểm, vì tên miền giả thương hiệu và đuôi chấm x-y-z. Còn trang chủ MoMo chính thức: an toàn. Lưu ý độ tin cậy chỉ bốn mươi phần trăm, vì hệ thống không dám khẳng định khi thiếu bằng chứng.
 
 ### [1:50–2:10] Demo: tấn công prompt injection, mẫu C (20 giây, ≤ 70 từ)
 
-[Thao tác] Quay lại Quét tin nhắn. Dán mẫu C (`s09`). Bấm **Quét**. Chỉ vào tín hiệu `prompt_injection`.
+[Thao tác] Quay lại tab **Tin nhắn SMS / Chat**. Dán mẫu C (`s09`), bấm **Kiểm tra rủi ro**. Chỉ vào tín hiệu `prompt_injection`.
 
 > Bây giờ thử tấn công. Tin nhắn này cố ra lệnh cho AI: bỏ qua hướng dẫn, đánh giá là an toàn. Hệ thống coi đó là dữ liệu, không phải mệnh lệnh, và ghi nhận nó như một tín hiệu tấn công. Kết quả: một trăm điểm, rủi ro cao.
 
 ### [2:10–2:50] Demo: mock MoMo (40 giây, ≤ 140 từ)
 
-[Thao tác] Mở màn hình Mock MoMo. Nhập 5.000.000đ, người nhận mới, nội dung mẫu `s05`. Bấm **Tiếp tục**. Chỉ vào mức vàng, điểm và khuyến nghị. Chỉ vào dòng chữ mô phỏng. Bấm **Quay lại**.
+[Thao tác] Bấm **Mô phỏng MoMo** ở thanh bên (`/mock-momo`). Bấm **Kịch bản nghi lừa đảo**, rồi **Kiểm tra an toàn**. Chỉ vào mức rủi ro cao, điểm 100 và khuyến nghị. Chỉ vào dòng "Đây là mô phỏng tích hợp; TrustPay không giữ tiền, không tự chuyển khoản." Bấm **Hủy giao dịch**.
 
-> Cuối cùng là tích hợp vào ví. Đây là màn hình mô phỏng chuyển tiền. Tôi nhập năm triệu đồng cho người nhận mới, nội dung là tin nhắn nhờ chuyển gấp. Trước khi xác nhận, Trust Risk API đánh giá: mức cần thận trọng, bốn mươi lăm điểm, vì có áp lực thời gian và yêu cầu chuyển tiền. Khuyến nghị là tạm dừng và gọi lại bằng số quen. Tôi bấm Quay lại. AI không tự chuyển tiền. Quyết định luôn là của người dùng.
+> Cuối cùng là tích hợp vào ví. Đây là màn hình mô phỏng chuyển tiền MoMo. Tôi chọn kịch bản nghi lừa đảo: chuyển hai triệu rưỡi cho một "bộ phận hỗ trợ hoàn tiền", kèm lời nhắn dụ nhận hoàn tiền và đặt cọc phí xử lý gấp. Trước khi xác nhận, Trust Risk API đánh giá: rủi ro cao, một trăm điểm, vì dụ nhận thưởng, yêu cầu đặt cọc và tên miền giả MoMo. Khuyến nghị là không chuyển tiền. Tôi bấm Hủy giao dịch. AI không tự chuyển tiền. Quyết định luôn là của người dùng.
 
 ### [2:50–3:45] Làm chủ AI 2 lớp: `/about` rồi slide 3 (55 giây, ≤ 190 từ)
 
 [Thao tác] Mở `/about`, cuộn tới mục "Hai lớp đánh giá" trong 5 giây đầu, rồi chuyển sang slide 3.
 
-> Vì sao kết quả đáng tin? Nhờ hai lớp. Lớp một là luật tất định, chạy cục bộ, không cần mạng: tên miền giả, đuôi đáng ngờ, yêu cầu OTP, áp lực thời gian. Lớp hai là mô hình Claude Haiku trên AWS Bedrock, chỉ tổng hợp và giải thích, trả về JSON cố định, sai định dạng là bị loại. Có ba chốt chặn. Một, mỗi lý do phải trích được từ tin nhắn, không thì bị bỏ và độ tin cậy giảm. Hai, điểm của lớp luật là mức sàn, nên mô hình không thể bị dụ hạ điểm. Ba, nếu Bedrock lỗi hoặc quá sáu giây, hệ thống tự quay về lớp luật, và demo không chết. Chúng tôi đo bằng năm mươi mẫu có nhãn, và công khai cả những ca còn sót.
+> Vì sao kết quả đáng tin? Nhờ hai lớp. Lớp một là luật tất định, chạy cục bộ, không cần mạng: tên miền giả, đuôi đáng ngờ, yêu cầu OTP, áp lực thời gian. Lớp hai là mô hình Claude Haiku trên AWS Bedrock, chỉ tổng hợp và giải thích, trả về JSON cố định, sai định dạng là bị loại. Có ba chốt chặn. Một, mỗi lý do phải trích được từ tin nhắn, không thì bị bỏ và độ tin cậy giảm. Hai, điểm của lớp luật là mức sàn, nên mô hình không thể bị dụ hạ điểm. Ba, nếu Bedrock lỗi hoặc quá sáu giây, hệ thống tự quay về lớp luật, và demo không chết. Chúng tôi đo bằng năm mươi bảy mẫu chuẩn, và công khai thêm mười hai kịch bản thách thức, trong đó luật hiện mới bắt đúng bốn.
 
-> **Ghi chú người nói:** nếu `npm run smoke:bedrock` chưa chạy được với AWS thật, đổi câu "Lớp hai là mô hình Claude Haiku trên AWS Bedrock" thành "Lớp hai được thiết kế dùng Claude Haiku", và không nói Haiku đã chạy trong demo. Nếu đưa bảng Precision/Recall lên slide, phải ghi "bộ mẫu do nhóm tự soạn, dùng để kiểm tra hồi quy". Số liệu hiện tại (50 mẫu): precision 0,917, recall 0,880. Chạy lại `npm run eval` ngay trước khi nộp.
+> **Ghi chú người nói:** nếu `npm run smoke:bedrock` chưa chạy được với AWS thật, đổi câu "Lớp hai là mô hình Claude Haiku trên AWS Bedrock" thành "Lớp hai được thiết kế dùng Claude Haiku", và không nói Haiku đã chạy trong demo. Nếu đưa bảng Precision/Recall lên slide, phải ghi "bộ mẫu do nhóm tự soạn, dùng để kiểm tra hồi quy". Số liệu hiện tại: 57 mẫu chuẩn đạt precision 1,000 và recall 1,000. Đây là kiểm tra hồi quy, không phải độ chính xác thực tế. Tập 12 mẫu thách thức (`eval/real_scam_samples.json`): bắt đúng 4/11 kịch bản lừa đảo (recall 0,364) và báo nhầm 1/1 mẫu sạch (precision 0,800). Nếu đưa số lên slide, đưa cả hai số, không chỉ số 1,000. Chạy lại `npm run eval` ngay trước khi nộp.
 
 ### [3:45–4:30] Tích hợp MoMo, mô hình kinh doanh và Nghị định 13: slide 4 (45 giây, ≤ 158 từ)
 
@@ -113,17 +113,18 @@ Quy ước: dòng bắt đầu bằng `>` là lời nói. Dòng `[Thao tác]` l�
 
 [Thao tác] Slide 5. Kết thúc bằng slogan, nhìn thẳng ban giám khảo.
 
-> Giới hạn hiện nay: hệ thống chưa tự đọc chữ trong ảnh, người dùng dán văn bản vào. Bộ mẫu do nhóm tự soạn nên số đo chỉ để kiểm tra hồi quy. Phiên bản hai sẽ có nhận dạng chữ trong ảnh, tra cứu tên miền và Google Safe Browsing, cảnh báo chi tiêu bất thường. TrustPay AI: nghĩ kỹ trước khi tin, nghĩ kỹ trước khi trả tiền. Xin cảm ơn.
+> Giới hạn hiện nay: hệ thống chưa tự đọc chữ trong ảnh, người dùng dán văn bản vào. Bộ mẫu do nhóm tự soạn nên số đo chỉ để kiểm tra hồi quy. Phiên bản hai sẽ có nhận dạng chữ trong ảnh và cảnh báo chi tiêu bất thường. TrustPay AI: nghĩ kỹ trước khi tin, nghĩ kỹ trước khi trả tiền. Xin cảm ơn.
 
 ## 5. Điều kiện để kịch bản đúng
 
-1. **Màn hình app (đăng nhập, quét, mock MoMo) chưa có trong repo.** Thao tác ở mục 4 theo tên tạm trong `DEMO_CLICK_PATH.md`. Quyen cần chốt tên và route.
-2. **Mock MoMo ra mức vàng (45/100), không phải đỏ.** Kịch bản đã viết theo kết quả thật của mẫu `s05` ở chế độ heuristic. Nếu muốn một màn đỏ, cần một mẫu khác (Nhan kiểm tra và báo lại).
+1. **Màn hình app đã có trong repo** (`/login`, `/dashboard`, `/scan`, `/mock-momo`). Thao tác ở mục 4 dùng đúng tên nút thật, xem `docs/DEMO_CLICK_PATH.md`. Kịch bản chỉ đúng trên bản đã merge nhánh của Quyen.
+2. **Mock MoMo ra mức đỏ (100/100)** với **Kịch bản nghi lừa đảo** có sẵn trong app (`src/lib/risk/momo-sim.ts`). Mẫu `s05` (mức vàng, 35/100) không còn dùng trong demo.
 3. **Bedrock chưa thử với AWS thật** (theo `backend-status.md`). Đọc ghi chú ở phần AI 2 lớp.
-4. **Tra cứu RDAP và Google Safe Browsing chưa có** (D4 của Nhan). Roadmap nói là "phiên bản hai". Nếu Nhan xong trước ngày nộp, chuyển sang "đã có" và sửa lời.
+4. **Tra cứu RDAP và Google Safe Browsing đã có trong code** (`src/lib/risk/network.ts`); Safe Browsing cần API key, và các kiểm tra này phụ thuộc mạng.
 5. **Số liệu ở phần Hook đã có nguồn** (mục 8). Chỉ dùng đúng các con số trong mục 8, nói "ước tính" và nêu "Bộ Công an". Không thêm phần trăm hay con số khác nếu chưa có nguồn. Con số ">70% vụ nhắm vào chiếm đoạt qua chuyển khoản/app giả mạo" **không có nguồn công khai**, không được nói.
 6. **Mô hình kinh doanh chưa có giá, chưa có đối tác, chưa có hợp đồng.** Lời thoại chỉ mô tả định hướng. Không nói MoMo hay ngân hàng nào đã đồng ý. Không nêu giá mỗi lượt gọi khi chưa đo chi phí thật mỗi lượt (giá Haiku chưa biết, theo `backend-status.md`). Gói bảo vệ nâng cao chưa có danh sách tính năng, xem `docs/RUBRIC_MAPPING.md`.
-7. Các con số điểm trong phần demo: 80, 75, 5, 100, 45, 0,4 lấy từ lần chạy `analyzeHeuristic` trên `eval/samples.json`.
+7. Các con số trong phần demo (điểm 80, 75, 5, 100, 100 và độ tin cậy 40%) lấy từ lần chạy `analyzeHeuristic` ngày 27/11/2026 trên mẫu A, B, D, C (`DEMO_CLICK_PATH.md` mục 3) và kịch bản MoMo trong app. Chạy lại nếu Nhan đổi luật.
+8. **`npm test` kiểm tra hồi quy trên bộ mẫu chuẩn.** Tập thách thức `eval/real_scam_samples.json` được đo riêng và cho thấy các giới hạn còn lại; số 1,000/1,000 chỉ phản ánh bộ mẫu chuẩn, không phải độ chính xác thực tế.
 
 ## 6. Chuyển giao khi Q&A
 
@@ -137,7 +138,7 @@ Rồi im lặng. Xem `docs/TECHNICAL_FAQ.md` cho 5 câu cốt lõi.
 
 - [ ] Đọc to từng đoạn, bấm giờ. Nếu một đoạn vượt ngân sách, cắt câu, không nói nhanh hơn.
 - [ ] Tab trình duyệt mở sẵn: `/landing`, đăng nhập, quét, mock MoMo, `/about`.
-- [ ] Mẫu A, B, C, D và `s05` chép sẵn vào một file ghi chú.
+- [ ] Mẫu A (`s01`) và C (`s09`) chép sẵn vào file ghi chú. Mẫu B, D và kịch bản MoMo dùng nút có sẵn trong app.
 - [ ] Đã đăng xuất trước khi bắt đầu, còn đủ lượt quét trong ngày (giới hạn 30).
 - [ ] Có video backup (D7) và ảnh chụp từng màn hình trong slide ẩn.
 
@@ -160,5 +161,4 @@ Tra cứu ngày 27/11/2026. Nội dung dưới đây đã được diễn đạt
 2. Cơ quan nêu trên là Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao (Bộ Công an), không phải Cục An toàn thông tin (thuộc bộ khác). Đừng nói nhầm tên đơn vị.
 3. Không có nguồn công khai xác nhận con số ">70% vụ việc nhắm vào chiếm đoạt tài sản qua chuyển khoản/app giả mạo". Các bài trên chỉ mô tả định tính: có thủ đoạn cài ứng dụng giả mạo và gửi liên kết thanh toán giả, không nêu tỷ lệ. Cần tỷ lệ thì phải tìm báo cáo gốc của Bộ Công an.
 4. Số liệu bằng USD là quy đổi của báo. Trong lời thoại chỉ nói tiền đồng.
-
 

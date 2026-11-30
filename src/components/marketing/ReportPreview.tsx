@@ -16,36 +16,36 @@ const SIGNALS = [
 /** Static, illustrative example of an explainable report. Not live output. */
 export default function ReportPreview() {
   return (
-    <figure className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg sm:p-6">
-      <figcaption className="mb-4 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-400">
+    <figure className="rounded-2xl border border-border bg-card p-5 shadow-lg sm:p-6">
+      <figcaption className="mb-4 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         <span>Ví dụ báo cáo (minh họa)</span>
         <span>Quét tin nhắn</span>
       </figcaption>
 
-      <blockquote className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+      <blockquote className="rounded-lg bg-muted p-3 text-sm text-foreground">
         [Vietcombank] Tài khoản của quý khách sẽ bị khóa trong vòng 24h. Vui lòng đăng nhập tại
         http://vcb-xacthuc.top để xác minh tài khoản.
       </blockquote>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <RiskBadge level="high" />
-        <span className="text-sm text-slate-600">
-          Điểm rủi ro <strong className="text-red-700">85/100</strong> · Độ tin cậy <strong>0,9</strong>
+        <span className="text-sm text-muted-foreground">
+          Điểm rủi ro <strong className="text-risk-high">80/100</strong> · Độ tin cậy <strong>0,85</strong>
         </span>
       </div>
 
       <ul className="mt-4 space-y-3">
         {SIGNALS.map((s) => (
-          <li key={s.code} className="rounded-lg border border-red-100 bg-red-50/60 p-3 text-sm">
-            <p className="font-semibold text-red-800">{s.label}</p>
-            <p className="mt-0.5 text-slate-600">
+          <li key={s.code} className="rounded-lg border border-risk-high/20 bg-risk-high-bg p-3 text-sm">
+            <p className="font-semibold text-risk-high">{s.label}</p>
+            <p className="mt-0.5 text-muted-foreground">
               Bằng chứng: <span className="italic">{s.evidence}</span>
             </p>
           </li>
         ))}
       </ul>
 
-      <p className="mt-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-900">
+      <p className="mt-4 rounded-lg bg-risk-caution-bg p-3 text-sm text-foreground">
         <strong>Khuyến nghị:</strong> Không bấm liên kết. Mở ứng dụng ngân hàng chính thức để kiểm tra.
       </p>
     </figure>
