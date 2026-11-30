@@ -19,6 +19,7 @@ Human-Centered, AI-Powered, Technical Execution, Feasibility & Business Impact. 
 - CSV import, transaction list, categorization, basic dashboard (total income/expense, by category)
 - Seed data, rate limiting, `/api/health`, deploy
 - Static pages: Landing, How to try in 60s, About, Privacy/Data Policy
+- Added 29/11 (Nhan): compare a pending transfer with the user's own spending history, single-turn chat about a scan, Android share target (share an SMS or link into TrustPay), and a simulated inbox that must say it is a simulation. TrustPay never reads the user's real messages.
 
 ## Out of scope (roadmap v2, do not build)
 OCR/image scan, multi-purpose AI assistant, budget/spending alerts, anomaly detection, savings goals, recurring transactions, Gmail monitoring, SES email alerts. Chat is limited to single-turn questions about a scan result.

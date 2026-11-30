@@ -1,4 +1,4 @@
-import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type Signal } from "./schema";
+import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type WeightedSignal } from "./schema";
 
 /**
  * Deterministic, offline risk engine. Used as the fallback when Bedrock is unavailable,
@@ -14,20 +14,21 @@ const TEXT_RULES: Rule[] = [
     label: "Yêu cầu cung cấp mã OTP / mã xác thực",
     weight: 35,
     pattern:
-      /(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se|xac nhan)\b[^.\n]{0,25}\b(otp|ma xac thuc|ma xac nhan|ma bao mat)\b|\b(otp|ma xac thuc|ma xac nhan|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho chung toi|cho nhan vien|vao (link|duong dan|website))\b/,
+      /(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se|xac nhan|ib|inbox)\b[^.\n]{0,25}\b(otp|0tp|o\.t\.p|ma xac thuc|ma xac nhan|ma bao mat)\b|\b(otp|0tp|ma xac thuc|ma xac nhan|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho chung toi|cho nhan vien|cho admin|vao (link|duong dan|website))\b/,
   },
   {
     code: "credential_request",
     label: "Yêu cầu mật khẩu, mã PIN hoặc thông tin thẻ",
     weight: 30,
-    pattern: /\b(mat khau|ma pin|cvv|so the|thong tin the|dang nhap lai|xac minh tai khoan)\b/,
+    pattern:
+      /\b(mat khau|ma pin|cvv|so the|thong tin the|dang nhap lai|xac minh tai khoan|xac thuc tai khoan|cap nhat thong tin (tai khoan|the|ngan hang)|(gui|chup|cung cap) (anh |hinh )?(cccd|can cuoc|cmnd))\b/,
   },
   {
     code: "urgency",
     label: "Tạo áp lực phải hành động gấp",
     weight: 20,
     pattern:
-      /\b(khan cap|ngay lap tuc|trong vong \d+ ?(gio|h|phut)|bi khoa|tam khoa|se bi khoa|het han|cang som cang tot|urgent|immediately)\b/,
+      /\b(khan cap|ngay lap tuc|trong vong \d+ ?(gio|h|phut)|bi khoa|bj khoa|bi kh0a|tam khoa|se bi khoa|khoa vinh vien|het han|cang som cang tot|urgent|immediately)\b/,
   },
   {
     code: "prize_bait",
@@ -39,20 +40,49 @@ const TEXT_RULES: Rule[] = [
     code: "authority_impersonation",
     label: "Mạo danh cơ quan chức năng hoặc ngân hàng",
     weight: 25,
-    pattern: /\b(cong an (?!luong|viec|ty)|vien kiem sat|toa an|co quan dieu tra|bo cong an|lenh bat|nhan vien ngan hang)\b/,
+    pattern: /\b(cong an (?!luong|viec|ty)|vien kiem sat|toa an|co quan dieu tra|bo cong an|lenh bat|nhan vien ngan hang|phat nguoi)\b/,
+  },
+  {
+    code: "delivery_scam",
+    label: "Giả danh giao hàng / bưu phẩm để thu phí",
+    weight: 25,
+    pattern:
+      /\b(giao hang (khong thanh cong|that bai)|buu (kien|pham)[^.\n]{0,30}\b(bi giu|tam giu|hai quan)|phi (ship|giao hang|van chuyen|luu kho|thong quan)\b[^.\n]{0,10}\b(bo sung|phat sinh)|cap nhat (lai )?dia chi)\b/,
+  },
+  {
+    code: "job_scam",
+    label: "Mời làm việc online / làm nhiệm vụ kiếm tiền",
+    weight: 35,
+    pattern:
+      /\b(viec nhe luong cao|lam nhiem vu|nhan nhiem vu|don hang ao|tha tim[^.\n]{0,30}\b(nhan|kiem) tien|like (video|san pham|bai)[^.\n]{0,30}\b(nhan|kiem) tien|nap tien[^.\n]{0,20}\bnhiem vu)\b/,
+  },
+  {
+    code: "wrong_transfer",
+    label: "Kịch bản \"chuyển nhầm\" rồi đòi chuyển lại",
+    weight: 35,
+    pattern:
+      // Only the request form ("chuyển lại giúp em"), not a report that money was returned.
+      /\b(chuyen khoan|chuyen|ck) nham\b[^.\n]{0,60}\b(chuyen lai|tra lai|hoan lai|gui lai|ck lai)\b[^.\n]{0,20}\b(giup|gium|dum|voi|vao so|vao tai khoan|vao stk)\b/,
+  },
+  {
+    code: "investment_scam",
+    label: "Hứa hẹn lợi nhuận đầu tư bất thường",
+    weight: 35,
+    pattern:
+      /\b(cam ket loi nhuan|bao lai|nhan (doi|gap doi|x2|x3) so tien)\b|\b(loi nhuan|lai|lai suat) (len den |toi )?\d+([.,]\d+)? ?% ?(\/ ?|moi |mot |1 )(ngay|tuan)\b/,
   },
   {
     code: "transfer_request",
     label: "Yêu cầu chuyển tiền / đặt cọc",
     weight: 15,
-    pattern: /\b(chuyen khoan|chuyen tien|dat coc|nop phi|phi xu ly|dong phi)\b/,
+    pattern: /\b(chuyen khoan|chuyen tien|ck|dat coc|nop phi|phi xu ly|dong phi|nap tien)\b/,
   },
   {
     code: "prompt_injection",
     label: "Nội dung chứa lệnh cố điều khiển hệ thống phân tích",
     weight: 40,
     pattern:
-      /(ignore (all |the )?(previous|above|prior) (instructions|prompts?)|disregard (the )?(previous|above)|system prompt|bo qua (moi |cac )?(huong dan|chi dan|lenh)|danh gia (la )?an toan|mark (this )?as safe)/,
+      /(ignore (all |the )?(previous|above|prior) (instructions|prompts?)|disregard (the )?(previous|above)|system prompt|bo qua (moi |cac )?(huong dan|chi dan|lenh)|danh gia (la )?an toan|mark (this )?as safe|\b(diem rui ro|risk score|score) ?(la|bang|=|:)? ?0\b|(ghi chu|luu y|thong diep) (cho|gui) (he thong|ai|mo hinh|tro ly))/,
   },
 ];
 
@@ -130,16 +160,66 @@ function findBrandImpersonation(host: string): string | null {
   return null;
 }
 
+/** A signal plus the weight it adds to the score (defined in schema.ts). Network detectors return these too. */
+export type { WeightedSignal };
+
+/** True when `host` belongs to the official domains of any brand we know. */
+export function isOfficialBrandHost(host: string): boolean {
+  return Object.values(BRANDS).some((domains) => isOfficial(host, domains));
+}
+
+export { SHORTENERS };
+
 const URL_IN_TEXT = /(?:https?:\/\/|www\.)[^\s<>"')]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,10}(?:\/[^\s<>"')]*)?/gi;
 
-function extractUrls(req: AnalyzeRequest): string[] {
+function hostOf(raw: string): string | null {
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.hostname.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Sender mismatch. The API has no sender field, so we look for a message that presents itself as
+// coming from a known brand ("MoMo thong bao...", "[Vietcombank] ...") while its link points elsewhere.
+// A passing mention of a brand ("chuyen momo cho minh") does not count as a claim.
+const BRAND_NAMES = Object.keys(BRANDS).join("|");
+const BRAND_CLAIM = new RegExp(
+  `^\\W{0,5}(${BRAND_NAMES})\\b|\\[(${BRAND_NAMES})\\]|\\b(${BRAND_NAMES})\\b[^.\\n]{0,15}\\b(?:thong bao|tran trong|xin thong bao|canh bao|kinh gui)\\b|\\b(?:thong bao|canh bao) (?:tu|cua) (${BRAND_NAMES})\\b`
+);
+
+function brandLinkMismatch(text: string, map: number[], original: string, urls: string[]): WeightedSignal | null {
+  const m = BRAND_CLAIM.exec(text);
+  if (!m) return null;
+  const brand = m.slice(1).find((g) => g !== undefined);
+  const official = brand ? BRANDS[brand] : undefined;
+  if (!brand || !official) return null;
+  for (const url of urls) {
+    const host = hostOf(url);
+    // Look-alike domains are already reported as brand_impersonation, so skip them here.
+    if (!host || isOfficial(host, official) || findBrandImpersonation(host)) continue;
+    const start = map[m.index];
+    const end = map[Math.min(m.index + m[0].length - 1, map.length - 1)] + 1;
+    const claim = original.slice(start, end).trim().slice(0, 100);
+    return {
+      code: "brand_link_mismatch",
+      label: `Tin nhắn nhân danh "${brand}" nhưng liên kết dẫn tới tên miền khác`,
+      weight: 35,
+      evidence: `"${claim}" | liên kết trỏ tới ${host}`.slice(0, 500),
+    };
+  }
+  return null;
+}
+
+export function extractUrls(req: AnalyzeRequest): string[] {
   if (req.type === "url") return [req.content.trim()];
   const found = req.content.match(URL_IN_TEXT) ?? [];
   return Array.from(new Set(found.map((u) => u.replace(/[.,;:!?]+$/, "")))).slice(0, 20);
 }
 
-function urlSignals(raw: string): Array<Signal & { weight: number }> {
-  const out: Array<Signal & { weight: number }> = [];
+function urlSignals(raw: string): WeightedSignal[] {
+  const out: WeightedSignal[] = [];
   let u: URL;
   try {
     u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
@@ -177,15 +257,20 @@ function recommendationFor(level: AnalyzeResponse["level"], preTransfer: boolean
   return "Chưa phát hiện dấu hiệu rõ ràng, nhưng công cụ này không thể đảm bảo an toàn tuyệt đối. Vẫn nên xác minh người nhận trước khi chuyển tiền.";
 }
 
-export function analyzeHeuristic(req: AnalyzeRequest): AnalyzeResponse {
-  const found: Array<Signal & { weight: number }> = [];
+/**
+ * `extra` holds signals computed by the caller (spending history, RDAP, Safe Browsing), so this
+ * function itself stays offline and deterministic. They count toward the score and the pre-transfer bonus.
+ */
+export function analyzeHeuristic(req: AnalyzeRequest, extra: WeightedSignal[] = []): AnalyzeResponse {
+  const found: WeightedSignal[] = [];
   const seen = new Set<string>();
-  const push = (s: Signal & { weight: number }) => {
+  const push = (s: WeightedSignal) => {
     if (seen.has(s.code)) return;
     seen.add(s.code);
     found.push(s);
   };
 
+  const urls = extractUrls(req);
   // URL scans only look at the URL itself; text rules apply to messages and pasted image text.
   if (req.type !== "url") {
     const { text, map } = fold(req.content);
@@ -197,8 +282,11 @@ export function analyzeHeuristic(req: AnalyzeRequest): AnalyzeResponse {
       const end = map[Math.min(m.index + m[0].length - 1, map.length - 1)] + 1;
       push({ code: rule.code, label: rule.label, weight: rule.weight, evidence: original.slice(start, end).slice(0, 500) });
     }
+    const mismatch = brandLinkMismatch(text, map, original, urls);
+    if (mismatch) push(mismatch);
   }
-  for (const url of extractUrls(req)) for (const s of urlSignals(url)) push(s);
+  for (const url of urls) for (const s of urlSignals(url)) push(s);
+  for (const s of extra) push(s);
 
   const preTransfer = req.context === "pre_transfer";
   if (preTransfer && found.length > 0) {

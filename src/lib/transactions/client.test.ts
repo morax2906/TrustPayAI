@@ -18,6 +18,10 @@ const SAMPLE_ITEMS: TransactionItem[] = [
     amount: 18000000,
     type: "income",
     description: "Lương tháng",
+
+    recipientName: null,
+
+    recipientAccountLast4: null,
     category: { slug: "income", name: "Thu nhập" },
   },
   {
@@ -26,6 +30,10 @@ const SAMPLE_ITEMS: TransactionItem[] = [
     amount: 120000,
     type: "expense",
     description: "GrabFood",
+
+    recipientName: null,
+
+    recipientAccountLast4: null,
     category: { slug: "food", name: "Ăn uống" },
   },
   {
@@ -34,6 +42,10 @@ const SAMPLE_ITEMS: TransactionItem[] = [
     amount: 80000,
     type: "expense",
     description: "Cà phê",
+
+    recipientName: null,
+
+    recipientAccountLast4: null,
     category: { slug: "food", name: "Ăn uống" },
   },
   {
@@ -42,6 +54,10 @@ const SAMPLE_ITEMS: TransactionItem[] = [
     amount: 300000,
     type: "expense",
     description: "Khoản chưa rõ",
+
+    recipientName: null,
+
+    recipientAccountLast4: null,
     category: null,
   },
 ];
@@ -74,6 +90,7 @@ test("CSV sample classifies expenses and income by signed amount", () => {
     [
       { type: "expense", amount: 45_000 },
       { type: "expense", amount: 125_000 },
+      { type: "expense", amount: 300_000 },
       { type: "income", amount: 5_000_000 },
     ]
   );
@@ -114,6 +131,10 @@ test("fetchAllTransactionsForDashboard fetches every page when there are more th
       amount: 1,
       type: "expense",
       description: "Giao dịch kiểm tra phân trang",
+
+      recipientName: null,
+
+      recipientAccountLast4: null,
       category: null,
     }));
 

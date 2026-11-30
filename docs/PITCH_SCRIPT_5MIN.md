@@ -99,9 +99,9 @@ Quy ước: dòng bắt đầu bằng `>` là lời nói. Dòng `[Thao tác]` l�
 
 [Thao tác] Mở `/about`, cuộn tới mục "Hai lớp đánh giá" trong 5 giây đầu, rồi chuyển sang slide 3.
 
-> Vì sao kết quả đáng tin? Nhờ hai lớp. Lớp một là luật tất định, chạy cục bộ, không cần mạng: tên miền giả, đuôi đáng ngờ, yêu cầu OTP, áp lực thời gian. Lớp hai là mô hình Claude Haiku trên AWS Bedrock, chỉ tổng hợp và giải thích, trả về JSON cố định, sai định dạng là bị loại. Có ba chốt chặn. Một, mỗi lý do phải trích được từ tin nhắn, không thì bị bỏ và độ tin cậy giảm. Hai, điểm của lớp luật là mức sàn, nên mô hình không thể bị dụ hạ điểm. Ba, nếu Bedrock lỗi hoặc quá sáu giây, hệ thống tự quay về lớp luật, và demo không chết. Chúng tôi đo bằng năm mươi bảy mẫu chuẩn, và công khai thêm mười hai kịch bản thách thức, trong đó luật hiện mới bắt đúng hai.
+> Vì sao kết quả đáng tin? Nhờ hai lớp. Lớp một là luật tất định, chạy cục bộ, không cần mạng: tên miền giả, đuôi đáng ngờ, yêu cầu OTP, áp lực thời gian. Lớp hai là mô hình Claude Haiku trên AWS Bedrock, chỉ tổng hợp và giải thích, trả về JSON cố định, sai định dạng là bị loại. Có ba chốt chặn. Một, mỗi lý do phải trích được từ tin nhắn, không thì bị bỏ và độ tin cậy giảm. Hai, điểm của lớp luật là mức sàn, nên mô hình không thể bị dụ hạ điểm. Ba, nếu Bedrock lỗi hoặc quá sáu giây, hệ thống tự quay về lớp luật, và demo không chết. Chúng tôi đo bằng năm mươi bảy mẫu chuẩn, và công khai thêm mười hai kịch bản thách thức, trong đó luật hiện mới bắt đúng bốn.
 
-> **Ghi chú người nói:** nếu `npm run smoke:bedrock` chưa chạy được với AWS thật, đổi câu "Lớp hai là mô hình Claude Haiku trên AWS Bedrock" thành "Lớp hai được thiết kế dùng Claude Haiku", và không nói Haiku đã chạy trong demo. Nếu đưa bảng Precision/Recall lên slide, phải ghi "bộ mẫu do nhóm tự soạn, dùng để kiểm tra hồi quy". Số liệu hiện tại: 57 mẫu chuẩn đạt precision 1,000 và recall 1,000. Đây là kiểm tra hồi quy, không phải độ chính xác thực tế, vì 4 mẫu sai đã chuyển sang tập thách thức. Tập 12 mẫu thách thức (`eval/real_scam_samples.json`): bắt đúng 2/11 kịch bản lừa đảo (recall 0,182) và báo nhầm 1/1 mẫu sạch (precision 0,667). Nếu đưa số lên slide, đưa cả hai số, không chỉ số 1,000. Chạy lại `npm run eval` ngay trước khi nộp.
+> **Ghi chú người nói:** nếu `npm run smoke:bedrock` chưa chạy được với AWS thật, đổi câu "Lớp hai là mô hình Claude Haiku trên AWS Bedrock" thành "Lớp hai được thiết kế dùng Claude Haiku", và không nói Haiku đã chạy trong demo. Nếu đưa bảng Precision/Recall lên slide, phải ghi "bộ mẫu do nhóm tự soạn, dùng để kiểm tra hồi quy". Số liệu hiện tại: 57 mẫu chuẩn đạt precision 1,000 và recall 1,000. Đây là kiểm tra hồi quy, không phải độ chính xác thực tế. Tập 12 mẫu thách thức (`eval/real_scam_samples.json`): bắt đúng 4/11 kịch bản lừa đảo (recall 0,364) và báo nhầm 1/1 mẫu sạch (precision 0,800). Nếu đưa số lên slide, đưa cả hai số, không chỉ số 1,000. Chạy lại `npm run eval` ngay trước khi nộp.
 
 ### [3:45–4:30] Tích hợp MoMo, mô hình kinh doanh và Nghị định 13: slide 4 (45 giây, ≤ 158 từ)
 
@@ -113,18 +113,18 @@ Quy ước: dòng bắt đầu bằng `>` là lời nói. Dòng `[Thao tác]` l�
 
 [Thao tác] Slide 5. Kết thúc bằng slogan, nhìn thẳng ban giám khảo.
 
-> Giới hạn hiện nay: hệ thống chưa tự đọc chữ trong ảnh, người dùng dán văn bản vào. Bộ mẫu do nhóm tự soạn nên số đo chỉ để kiểm tra hồi quy. Phiên bản hai sẽ có nhận dạng chữ trong ảnh, tra cứu tên miền và Google Safe Browsing, cảnh báo chi tiêu bất thường. TrustPay AI: nghĩ kỹ trước khi tin, nghĩ kỹ trước khi trả tiền. Xin cảm ơn.
+> Giới hạn hiện nay: hệ thống chưa tự đọc chữ trong ảnh, người dùng dán văn bản vào. Bộ mẫu do nhóm tự soạn nên số đo chỉ để kiểm tra hồi quy. Phiên bản hai sẽ có nhận dạng chữ trong ảnh và cảnh báo chi tiêu bất thường. TrustPay AI: nghĩ kỹ trước khi tin, nghĩ kỹ trước khi trả tiền. Xin cảm ơn.
 
 ## 5. Điều kiện để kịch bản đúng
 
 1. **Màn hình app đã có trong repo** (`/login`, `/dashboard`, `/scan`, `/mock-momo`). Thao tác ở mục 4 dùng đúng tên nút thật, xem `docs/DEMO_CLICK_PATH.md`. Kịch bản chỉ đúng trên bản đã merge nhánh của Quyen.
 2. **Mock MoMo ra mức đỏ (100/100)** với **Kịch bản nghi lừa đảo** có sẵn trong app (`src/lib/risk/momo-sim.ts`). Mẫu `s05` (mức vàng, 35/100) không còn dùng trong demo.
 3. **Bedrock chưa thử với AWS thật** (theo `backend-status.md`). Đọc ghi chú ở phần AI 2 lớp.
-4. **Tra cứu RDAP và Google Safe Browsing chưa có** (D4 của Nhan). Roadmap nói là "phiên bản hai". Nếu Nhan xong trước ngày nộp, chuyển sang "đã có" và sửa lời.
+4. **Tra cứu RDAP và Google Safe Browsing đã có trong code** (`src/lib/risk/network.ts`); Safe Browsing cần API key, và các kiểm tra này phụ thuộc mạng.
 5. **Số liệu ở phần Hook đã có nguồn** (mục 8). Chỉ dùng đúng các con số trong mục 8, nói "ước tính" và nêu "Bộ Công an". Không thêm phần trăm hay con số khác nếu chưa có nguồn. Con số ">70% vụ nhắm vào chiếm đoạt qua chuyển khoản/app giả mạo" **không có nguồn công khai**, không được nói.
 6. **Mô hình kinh doanh chưa có giá, chưa có đối tác, chưa có hợp đồng.** Lời thoại chỉ mô tả định hướng. Không nói MoMo hay ngân hàng nào đã đồng ý. Không nêu giá mỗi lượt gọi khi chưa đo chi phí thật mỗi lượt (giá Haiku chưa biết, theo `backend-status.md`). Gói bảo vệ nâng cao chưa có danh sách tính năng, xem `docs/RUBRIC_MAPPING.md`.
 7. Các con số trong phần demo (điểm 80, 75, 5, 100, 100 và độ tin cậy 40%) lấy từ lần chạy `analyzeHeuristic` ngày 27/11/2026 trên mẫu A, B, D, C (`DEMO_CLICK_PATH.md` mục 3) và kịch bản MoMo trong app. Chạy lại nếu Nhan đổi luật.
-8. **`npm test` đã xanh (42/42).** 4 mẫu từng làm fail `src/lib/risk/eval.test.ts` (`s13`, `s14`, `s16`, `n10`) đã chuyển sang tập thách thức `eval/real_scam_samples.json`. Vì vậy số 1,000/1,000 chỉ phản ánh bộ mẫu chuẩn, và không được nói là độ chính xác.
+8. **`npm test` kiểm tra hồi quy trên bộ mẫu chuẩn.** Tập thách thức `eval/real_scam_samples.json` được đo riêng và cho thấy các giới hạn còn lại; số 1,000/1,000 chỉ phản ánh bộ mẫu chuẩn, không phải độ chính xác thực tế.
 
 ## 6. Chuyển giao khi Q&A
 
@@ -161,5 +161,4 @@ Tra cứu ngày 27/11/2026. Nội dung dưới đây đã được diễn đạt
 2. Cơ quan nêu trên là Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao (Bộ Công an), không phải Cục An toàn thông tin (thuộc bộ khác). Đừng nói nhầm tên đơn vị.
 3. Không có nguồn công khai xác nhận con số ">70% vụ việc nhắm vào chiếm đoạt tài sản qua chuyển khoản/app giả mạo". Các bài trên chỉ mô tả định tính: có thủ đoạn cài ứng dụng giả mạo và gửi liên kết thanh toán giả, không nêu tỷ lệ. Cần tỷ lệ thì phải tìm báo cáo gốc của Bộ Công an.
 4. Số liệu bằng USD là quy đổi của báo. Trong lời thoại chỉ nói tiền đồng.
-
 

@@ -25,6 +25,7 @@ type SimOutcome = "cancelled" | "proceeded" | null;
 
 export function MockMomoWorkspace() {
   const [recipient, setRecipient] = React.useState("");
+  const [recipientAccount, setRecipientAccount] = React.useState("");
   const [amount, setAmount] = React.useState("");
   const [note, setNote] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -38,7 +39,7 @@ export function MockMomoWorkspace() {
     setError(null);
     setOutcome(null);
 
-    const built = buildPreTransferPayload({ recipient, amount, note });
+    const built = buildPreTransferPayload({ recipientName: recipient, recipientAccount, amount, note });
     if (!built.ok) {
       setError(built.error);
       return;
@@ -119,7 +120,8 @@ export function MockMomoWorkspace() {
                     size="sm"
                     disabled={loading}
                     onClick={() => {
-                      setRecipient(sc.data.recipient);
+                      setRecipient(sc.data.recipientName);
+                      setRecipientAccount(sc.data.recipientAccount);
                       setAmount(sc.data.amount);
                       setNote(sc.data.note);
                       setResult(null);
@@ -143,15 +145,31 @@ export function MockMomoWorkspace() {
 
             <form onSubmit={handleCheckSafety} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="momo-recipient">Người nhận (Tên / SĐT)</Label>
+                <Label htmlFor="momo-recipient">Tên người nhận</Label>
                 <Input
                   id="momo-recipient"
-                  placeholder="0912345678 - Nguyễn Văn A"
+                  placeholder="Nguyễn Văn A"
                   value={recipient}
                   onChange={(e) => setRecipient(e.target.value)}
                   disabled={loading}
                   required
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="momo-account">Số tài khoản / SĐT (tùy chọn)</Label>
+                <Input
+                  id="momo-account"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0912345678"
+                  value={recipientAccount}
+                  onChange={(e) => setRecipientAccount(e.target.value)}
+                  disabled={loading}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Chỉ dùng để đối chiếu với lịch sử giao dịch của bạn. TrustPay không lưu số này khi kiểm tra.
+                </p>
               </div>
 
               <div className="space-y-2">

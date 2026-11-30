@@ -112,4 +112,4 @@ Trong demo, kết thúc bằng **Hủy giao dịch** để nhấn mạnh quyết
 3. Các trang tĩnh (`src/components/marketing/` và `src/app/(marketing)/`) đã đổi sang token màu chung của Quyen (xanh ngọc, navy, `risk-*`, `momo`) và dùng lại component `Badge`. Quyen xem lại giúp có chỗ nào cần chỉnh không?
 4. Thứ tự luồng ở mục 2 có khớp điều hướng thực tế không?
 
-> Ghi chú `npm test`: đã xanh (42/42). Cổng `src/lib/risk/eval.test.ts` chỉ kiểm tra `eval/samples.json` (57 mẫu chuẩn), không kiểm tra tập thách thức.
+> Ghi chú `npm test`: cổng `src/lib/risk/eval.test.ts` chỉ kiểm tra `eval/samples.json` (57 mẫu chuẩn), không kiểm tra tập thách thức.

@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -16,8 +17,16 @@ export async function registerUser(input: z.infer<typeof registerSchema>): Promi
   const existing = await db.user.findUnique({ where: { email: input.email } });
   if (existing) return { ok: false, reason: "exists" };
   const passwordHash = await bcrypt.hash(input.password, 10);
-  await db.user.create({
-    data: { email: input.email, name: input.name, passwordHash, consentAt: new Date() },
-  });
+  try {
+    await db.user.create({
+      data: { email: input.email, name: input.name, passwordHash, consentAt: new Date() },
+    });
+  } catch (e) {
+    // A concurrent request registered the same email between the check and the insert.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return { ok: false, reason: "exists" };
+    }
+    throw e;
+  }
   return { ok: true };
 }

@@ -145,3 +145,46 @@ export function appendScanHistory(
 ): ScanHistoryItem[] {
   return [item, ...existing].slice(0, maxItems);
 }
+
+export type ScanChatAnswer = { answer: string; model: "haiku" | "heuristic" };
+
+export const CHAT_SUGGESTIONS = [
+  "Vì sao bị đánh giá như vậy?",
+  "Tôi nên làm gì bây giờ?",
+  "Tôi lỡ gửi OTP rồi thì sao?",
+];
+
+export function mapChatError(status: number, errorCode?: string): string {
+  if (status === 429 || errorCode === "rate_limited") {
+    return "Bạn đã dùng hết 100 câu hỏi trong ngày hôm nay. Vui lòng quay lại vào ngày mai (theo giờ Việt Nam).";
+  }
+  if (status === 401 || errorCode === "unauthorized") {
+    return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+  }
+  if (status === 404 || errorCode === "not_found") {
+    return "Không tìm thấy kết quả quét này. Hãy quét lại rồi đặt câu hỏi.";
+  }
+  if (status === 400 || errorCode === "invalid_input" || errorCode === "invalid_json") {
+    return "Câu hỏi không được để trống và tối đa 300 ký tự.";
+  }
+  return "Không thể trả lời lúc này. Vui lòng thử lại sau.";
+}
+
+/** POST /api/chat: one question about one saved scan. */
+export async function requestScanChat(scanId: string, question: string): Promise<ScanChatAnswer> {
+  let response: Response;
+  try {
+    response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scanId, question }),
+    });
+  } catch {
+    throw new AnalyzeRequestError("network", "Không thể kết nối máy chủ. Vui lòng thử lại.");
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new AnalyzeRequestError("api", mapChatError(response.status, body?.error));
+  }
+  return (await response.json()) as ScanChatAnswer;
+}

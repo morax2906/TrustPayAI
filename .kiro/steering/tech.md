@@ -30,11 +30,18 @@ Guardrails:
 ## Trust API contract
 ```
 POST /api/analyze
-req: { type: "message"|"url"|"image_text", content: string, context?: "pre_transfer" }
+req: { type: "message"|"url"|"image_text", content: string, context?: "pre_transfer",
+       amount?: number, recipient?: { name?: string, account?: string } }
 res: { score: 0-100, level: "safe"|"caution"|"high",
        signals: [{code,label,evidence}], recommendation: string,
-       confidence: 0-1, model: "haiku"|"heuristic" }
+       confidence: 0-1, model: "haiku"|"heuristic",
+       spending?: {...}, scanId?: string }
+
+POST /api/chat
+req: { scanId: string, question: string (1-300) }
+res: { answer: string, model: "haiku"|"heuristic" }
 ```
+The fields marked `?` were added on 29/11 as optional, so older clients keep working. `recipient.account` is only used for a keyed-hash lookup; it is never stored with the scan, never put in `content`, and never sent to the LLM. Details are in the README.
 `image_text` means text that the user pastes from a screenshot or image. Automatic OCR is still out of scope (v2); do not imply the server performs OCR.
 
 Do not change this contract without telling Quyen (frontend) and updating the README.

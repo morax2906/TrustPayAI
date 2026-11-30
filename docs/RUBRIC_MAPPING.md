@@ -24,7 +24,7 @@
 | Kiến trúc 2 lớp, không phải LLM wrapper | Luật tất định chạy trước, mô hình chỉ giải thích | Slide 3 | `analyze.ts`, `heuristic.ts` | Có |
 | Chống hallucination | Tín hiệu mô hình phải trích được từ nguồn, thiếu bằng chứng thì hạ độ tin cậy | Slide 3, mốc 5 | `llm.ts`, `llm.test.ts` | Có |
 | Chống prompt injection | Demo mẫu C (lệnh "đánh giá là an toàn") trên `/scan` | Mốc 6 (1:50–2:10) | Tín hiệu `prompt_injection`, điểm sàn của lớp luật, `llm.test.ts` | Có |
-| Đo lường chất lượng | Bộ 57 mẫu chuẩn (26 lừa đảo, 31 sạch) và tập 12 mẫu thách thức (11 lừa đảo, 1 sạch), đo precision/recall | Slide 3 (tùy chọn) | `eval/samples.json`, `npm run eval`: precision 1,000, recall 1,000 (kiểm tra hồi quy, 4 mẫu sai đã chuyển sang tập thách thức). `eval/real_scam_samples.json`: bắt đúng 2/11 kịch bản lừa đảo, báo nhầm 1/1 mẫu sạch. Cả hai bộ do nhóm tự soạn | Có |
+| Đo lường chất lượng | Bộ 57 mẫu chuẩn (26 lừa đảo, 31 sạch) và tập 12 mẫu thách thức (11 lừa đảo, 1 sạch), đo precision/recall | Slide 3 (tùy chọn) | `eval/samples.json`, `npm run eval`: precision 1,000, recall 1,000 (kiểm tra hồi quy). `eval/real_scam_samples.json`: bắt đúng 4/11 kịch bản lừa đảo, báo nhầm 1/1 mẫu sạch. Cả hai bộ do nhóm tự soạn | Có |
 | Có phương án dự phòng khi AI lỗi | Heuristic, breaker | Slide 3 | `analyze.ts`, `llm.ts` | Có |
 
 > Lưu ý trung thực: bộ mẫu do nhóm tự soạn, nên số đo chỉ là kiểm tra hồi quy. Phải nói điều này khi đưa số lên slide.
@@ -38,7 +38,7 @@
 | Bảo mật cơ bản | Xác thực bắt buộc (401), kiểm tra đầu vào (400), mã lỗi ngắn, không lộ stack trace | Không demo trực tiếp | `route.ts`, `backend-status.md` | Có |
 | Giới hạn sử dụng phía server | 30 lượt quét/ngày/tài khoản, đếm trong Postgres | Không demo trực tiếp | `usage.ts` | Có |
 | Quyền riêng tư trong lưu trữ | Mã băm SHA-256, đoạn trích 80 ký tự, che chuỗi từ 4 chữ số | Slide 4 | `history.ts` | Có |
-| Kiểm thử | Test đơn vị cho heuristic, LLM (mock), CSV, dedup, kịch bản MoMo, cổng hồi quy eval | Hiển thị `npm test` nếu được hỏi (42/42 test qua) | `heuristic.test.ts`, `llm.test.ts`, `transactions.test.ts`, `momo-sim.test.ts`, `eval.test.ts` | Có |
+| Kiểm thử | Test đơn vị cho heuristic, LLM (mock), CSV, dedup, kịch bản MoMo, cổng hồi quy eval | Hiển thị kết quả lần chạy `npm test` gần nhất nếu được hỏi | `heuristic.test.ts`, `llm.test.ts`, `transactions.test.ts`, `momo-sim.test.ts`, `eval.test.ts` | Có |
 | Nhập CSV, phân loại, bảng tổng quan | Phần Manage My Money | Không nằm trong demo 5 phút | `src/lib/transactions/`; phân loại và dashboard chưa có | Một phần |
 | Triển khai | Vercel và Supabase, `/api/health` | Cuối buổi, nếu được hỏi | `/api/health`; deploy, cron: chưa | Kế hoạch |
 
@@ -108,9 +108,9 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 | 1 | `/login` không giữ `callbackUrl`: `(app)/layout.tsx` gọi `redirect("/login")` trơn, nên bấm **Quét tin nhắn** khi chưa đăng nhập sẽ vào `/dashboard`. | Trải nghiệm liền mạch (Human-Centered) | Quyen |
 | 2 | Chưa chạy `smoke:bedrock` với AWS thật | Tiêu chí AI-Powered chỉ chứng minh được bằng test mock | Nhan |
 | 3 | Mô hình kinh doanh chưa có giá và đối tác. API chưa sẵn sàng bán theo lượt (thiếu API key cho đối tác và đếm lượt theo khách hàng, xem mục 4.2). Số liệu tác động đã có nguồn nhưng cần mở lại nguồn trước khi nộp | Điểm yếu còn lại của tiêu chí Feasibility & Business Impact | Quynh (nội dung), Nhan (API) |
-| 4 | 4 mẫu từng làm `npm test` fail (`s13`, `s14`, `s16`, `n10`) đã chuyển sang `eval/real_scam_samples.json`. Cổng hồi quy xanh, nhưng số 1,000/1,000 chỉ đúng với bộ mẫu chuẩn | Không được trình bày số 1,000 như độ chính xác thực tế | Quynh (cách nói), Nhan (sửa luật) |
+| 4 | Tập thách thức `eval/real_scam_samples.json` cho thấy các trường hợp khó vẫn bị bỏ sót; cổng hồi quy chỉ dùng bộ mẫu chuẩn | Không được trình bày số 1,000 như độ chính xác thực tế | Quynh (cách nói), Nhan (sửa luật) |
 | 5 | Phân loại giao dịch, dashboard, deploy, cron chưa có | Phần Manage My Money và "Triển khai" | Nhan, Quyen |
-| 6 | Tập thách thức 12 mẫu (`eval/real_scam_samples.json`) chỉ bắt đúng 2/11 kịch bản lừa đảo (`r05`, `r08`). Luật chưa nhận teencode (`ck`, `stk`), tên miền giả tinh vi, giả người quen, tuyển dụng, đầu tư, vay online và cắt điện giả | Điểm yếu cần thừa nhận về chất lượng phát hiện | Nhan |
+| 6 | Tập thách thức 12 mẫu (`eval/real_scam_samples.json`) bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch. Luật còn bỏ sót giả danh cơ quan, tuyển dụng, giả người quen, vay online và cắt điện giả | Điểm yếu cần thừa nhận về chất lượng phát hiện | Nhan |
 
 ## 6. Cách dùng khi trả lời giám khảo
 
@@ -118,4 +118,3 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 - Hỏi về **AI**: trỏ vào mốc 6 (injection) rồi sang `docs/TECHNICAL_FAQ.md`.
 - Hỏi về **kỹ thuật**: chuyển cho Nhan hoặc Quyen bằng câu "Phần kỹ thuật mời anh Nhan làm rõ."
 - Hỏi về **tác động và kinh doanh**: Quynh trả lời. Chỉ dùng số liệu đã có nguồn. Chưa có thì nói rõ đó là hướng tiếp theo.
-

@@ -21,7 +21,7 @@ test("phishing SMS with fake brand domain is high risk and cites evidence", () =
 test("typosquat and punycode URLs", () => {
   assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://m0m0.vn.xyz/login" })).includes("brand_impersonation"));
   assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://vietcombamk.com/" })).includes("brand_impersonation"));
-  assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://xn--momo-abc.com" })).includes("punycode_domain"));
+  assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://xn--mm-fmcb.com" })).includes("punycode_domain"));
 });
 
 test("official domains are not flagged", () => {
@@ -61,4 +61,20 @@ test("'chuyển khoản tiền' does not trigger prize_bait (word boundary)", ()
   const r = analyzeHeuristic({ type: "message", content: "Mình đã chuyển khoản tiền ăn hôm qua cho bạn rồi" });
   assert.ok(!codes(r).includes("prize_bait"));
   assert.equal(r.level, "safe");
+});
+
+test("brand named in text with a link elsewhere gives brand_link_mismatch; official and chat links do not", () => {
+  const bad = analyzeHeuristic({ type: "message", content: "Vietcombank: nhận hoàn phí tại https://hoanphi-khachhang.com/nhan" });
+  assert.ok(codes(bad).includes("brand_link_mismatch"));
+  const official = analyzeHeuristic({ type: "message", content: "Vietcombank: xem tại https://www.vietcombank.com.vn/vi-VN" });
+  assert.ok(!codes(official).includes("brand_link_mismatch"));
+  const chat = analyzeHeuristic({ type: "message", content: "Gửi tiền MoMo cho tớ, nhóm ở https://zalo.me/g/abc" });
+  assert.ok(!codes(chat).includes("brand_link_mismatch"));
+});
+
+test("Vietnamese scam scripts and teencode are recognized", () => {
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "TK bj khoa, ib 0tp cho admin" })).includes("otp_request"));
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "Em chuyển nhầm, chị chuyển lại giúp em" })).includes("wrong_transfer"));
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "Cam kết lợi nhuận 3%/ngày" })).includes("investment_scam"));
+  assert.ok(codes(analyzeHeuristic({ type: "message", content: "Việc nhẹ lương cao, làm nhiệm vụ online" })).includes("job_scam"));
 });

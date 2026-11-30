@@ -28,7 +28,7 @@ Nguyên tắc: business logic ở `src/lib` (không nhét vào route handler/com
 - [ ] Viết **Technical FAQ** (10 câu).
 
 ## D4 — 29/11
-- [ ] Lớp tất định: **punycode, typosquatting, domain age (RDAP, không có dữ liệu thì coi là unknown), bad TLDs, urgency keywords, sender mismatch, Google Safe Browsing**.
+- [x] Lớp tất định: **punycode, typosquatting, domain age (RDAP, không có dữ liệu thì coi là unknown), bad TLDs, urgency keywords, sender mismatch, Google Safe Browsing**. (RDAP, Safe Browsing, sender mismatch: xong ở D4)
 - [ ] Guardrail **anti-hallucination**: mỗi lý do trích signal/quote; thiếu evidence → hạ confidence.
 - [ ] Guardrail **anti-prompt-injection**: system prompt tách biệt, wrap user content trong delimiter, coi input là data.
 - [ ] **Circuit-breaker** Bedrock → fallback heuristics local.

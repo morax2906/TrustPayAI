@@ -10,8 +10,9 @@ Dự án tham gia cuộc thi (Việt Nam). Lõi sản phẩm là **Trust Layer**
 |---|---|
 | Prisma schema, auth (email/password), `/api/health` | Xong |
 | Giao dịch: CRUD, import CSV, dedup, seed demo | Xong (chưa kiểm thử với DB thật) |
-| Phân loại giao dịch (Haiku + fallback) | Chưa làm (D2) |
-| Risk Engine, `POST /api/analyze`, rate limit | Chưa làm (D3 đến D5) |
+| Phân loại giao dịch | Luật từ khóa xong, chưa có bước Haiku (D2) |
+| Risk Engine, `POST /api/analyze`, rate limit | Xong: heuristic, Haiku (chưa thử Bedrock thật), so với thói quen chi tiêu, RDAP, Safe Browsing |
+| `POST /api/chat` | Xong (single-turn về một lần quét) |
 | UI, trang tĩnh | Frontend (Quyen) và trang tĩnh (Quynh) |
 
 ## Thử trong 60 giây
@@ -39,8 +40,10 @@ npm run build          # production build
 npm run lint           # ESLint
 npm run typecheck      # tsc --noEmit
 npm test               # unit test (node:test qua tsx)
-npm run db:migrate     # prisma migrate dev
-npm run db:seed        # danh mục + tài khoản demo + 50 giao dịch
+npm run db:migrate     # prisma migrate dev (đọc .env.local)
+npm run db:seed        # danh mục + tài khoản demo + 50 giao dịch (chạy một lần)
+npm run eval           # precision/recall của engine heuristic trên eval/samples.json
+npm run smoke:api      # smoke test end-to-end (cần `npm run dev` đang chạy; thêm URL nếu khác cổng 3000)
 npm run smoke:bedrock  # kiểm tra truy cập Bedrock (cần biến AWS trong .env.local)
 ```
 
@@ -48,7 +51,7 @@ Lint và typecheck phải pass trước khi nộp.
 
 ## Biến môi trường
 
-Khai báo trong `.env.local` (không commit `.env*`). Các biến cần thiết được liệt kê bên dưới và kiểm tra bằng zod trong `src/lib/env.ts`.
+Khai báo trong `.env.local` (không commit `.env*`). Mẫu ở `.env.example`. Biến được kiểm tra bằng zod trong `src/lib/env.ts`.
 
 | Biến | Bắt buộc | Mô tả |
 |---|---|---|
@@ -60,7 +63,8 @@ Khai báo trong `.env.local` (không commit `.env*`). Các biến cần thiết 
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Không | Credentials của IAM user chỉ được invoke một model Bedrock |
 | `BEDROCK_MODEL_ID` | Không | ID model Haiku (hoặc inference profile ID) |
 | `HAIKU_DAILY_CAP` | Không | Trần số lượt gọi Haiku mỗi ngày trên toàn hệ thống (mặc định 300). Vượt trần thì dùng heuristic |
-| `SAFE_BROWSING_API_KEY` | Không | Key Google Safe Browsing |
+| `SAFE_BROWSING_API_KEY` | Không | Key Google Safe Browsing (Lookup API v4). Thiếu key thì bỏ qua bước này. Chỉ gửi scheme, host và path của URL, bỏ query |
+| `ACCOUNT_ENCRYPTION_KEY` | Nên có | 32 byte ngẫu nhiên dạng base64, mã hóa số tài khoản người nhận. Tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Thiếu key thì chỉ lưu 4 số cuối và đối chiếu người nhận theo tên. Mất hoặc đổi key thì không giải mã được số tài khoản đã lưu |
 | `DEMO_PASSWORD` | Không | Mật khẩu tài khoản demo khi seed và build nút đăng nhập nhanh (mặc định `Demo@12345`) |
 
 Thiếu cấu hình AWS thì Risk Engine dùng heuristics local (`model: "heuristic"`).
@@ -69,13 +73,22 @@ Thiếu cấu hình AWS thì Risk Engine dùng heuristics local (`model: "heuris
 
 ```
 POST /api/analyze
-req:  { type: "message"|"url"|"image_text", content: string, context?: "pre_transfer" }
+req:  { type: "message"|"url"|"image_text", content: string, context?: "pre_transfer",
+        amount?: number, recipient?: { name?: string, account?: string } }
 res:  { score: 0-100, level: "safe"|"caution"|"high",
         signals: [{code, label, evidence}], recommendation: string,
-        confidence: 0-1, model: "haiku"|"heuristic" }
+        confidence: 0-1, model: "haiku"|"heuristic",
+        spending?: { historyCount, medianExpense, maxExpense, ratio, recipientSeen, limitedHistory },
+        scanId?: string }
 ```
 
 - `content` dài tối đa 5000 ký tự.
+- `amount`, `recipient`, `spending`, `scanId` là field tùy chọn mới thêm. Client cũ không gửi chúng vẫn chạy như trước.
+- `amount` (số nguyên VND, 1 đến 2 tỷ): khi có, server so với các khoản chi 90 ngày gần nhất của chính người dùng và có thể thêm signal `amount_spike` (cao hơn mọi khoản chi trước và gấp từ 5 lần trung vị), `amount_above_usual` (trên phân vị 90 và gấp từ 3 lần trung vị). Response có thêm `spending`.
+- `recipient.account` (6 đến 20 chữ số, cho phép khoảng trắng, `.`, `-`): chỉ dùng để tra "đã từng chuyển cho tài khoản này chưa" qua hash có khóa. Không lưu, không đưa vào `content`, không gửi cho Haiku. Không có account thì đối chiếu theo `recipient.name` (không phân biệt hoa thường). Chưa từng giao dịch thì có signal `new_recipient`.
+- Dưới 10 khoản chi trong 90 ngày (`spending.limitedHistory: true`): signal về số tiền và người nhận chỉ tính nửa trọng số, `confidence` tối đa 0.6, và `recommendation` có thêm câu nói rõ lịch sử còn ít.
+- `scanId`: id của lần quét đã lưu, dùng cho `POST /api/chat`. Không có khi lưu lịch sử thất bại.
+- Signal từ tra cứu ngoài (`src/lib/risk/network.ts`): `new_domain` (RDAP, tra thẳng registry theo bảng bootstrap của IANA: dưới 30 ngày +30 điểm, dưới 90 ngày +15; không có dữ liệu RDAP, ví dụ `.vn`, thì bỏ qua) và `safe_browsing_match` (+70). Mỗi lần tra có timeout 2 giây, lỗi hoặc hết giờ thì bỏ qua.
 - `image_text` là văn bản người dùng dán từ ảnh chụp màn hình. Server **không** tự OCR (OCR là v2).
 - `level` theo `score`: từ 70 là `high`, từ 35 là `caution`, dưới 35 là `safe` (ngưỡng tạm, có thể chỉnh).
 - Schema zod nằm ở `src/lib/risk/schema.ts`. Endpoint đã chạy (`model` là `"haiku"` khi Bedrock cấu hình đủ và gọi thành công, ngược lại là `"heuristic"`; frontend không cần xử lý khác nhau).
@@ -86,7 +99,7 @@ res:  { score: 0-100, level: "safe"|"caution"|"high",
 | HTTP | `error` | Khi nào |
 |---|---|---|
 | 400 | `invalid_json` | Body không phải JSON |
-| 400 | `invalid_input` | Sai `type`, `content` rỗng hoặc dài hơn 5000 ký tự, `context` khác `pre_transfer` |
+| 400 | `invalid_input` | Sai `type`, `content` rỗng hoặc dài hơn 5000 ký tự, `context` khác `pre_transfer`, `amount` không phải số nguyên dương, `recipient.account` sai định dạng |
 | 401 | `unauthorized` | Chưa đăng nhập |
 | 429 | `rate_limited` | Quá 30 lần quét trong ngày |
 | 500 | `server_error` | Lỗi server |
@@ -108,6 +121,25 @@ POST /api/analyze
 
 - Không đổi contract mà không thông báo frontend và cập nhật README này.
 
+## `POST /api/chat`
+
+Hỏi một câu về một lần quét của chính người dùng (single-turn, không nhớ câu trước).
+
+```
+req: { scanId: string, question: string (1-300 ký tự) }
+res: { answer: string, model: "haiku"|"heuristic" }
+```
+
+- Haiku chỉ nhận mức rủi ro, điểm và mã/nhãn signal đã lưu, không nhận nội dung đã quét (lịch sử không giữ nội dung đầy đủ). Câu hỏi được bọc trong `<question>` và coi là dữ liệu.
+- Không có Bedrock, lỗi hoặc vượt trần thì trả lời theo mẫu soạn sẵn (`model: "heuristic"`) cho các loại câu hỏi: vì sao, nên làm gì, lỡ làm theo rồi, báo cáo ở đâu.
+- Giới hạn 100 câu hỏi mỗi người mỗi ngày. Trần Haiku cho chat dùng chung `HAIKU_DAILY_CAP`, đếm mọi câu hỏi trong ngày.
+- Lỗi: `400 invalid_json|invalid_input`, `401 unauthorized`, `404 not_found` (scan không có hoặc của người khác), `429 rate_limited`, `500 server_error`.
+
+## Chia sẻ vào TrustPay (Android) và hộp thư mô phỏng
+
+- **Chia sẻ vào TrustPay:** `src/app/manifest.ts` khai báo PWA với `share_target`. Sau khi cài TrustPay bằng Chrome Android ("Thêm vào màn hình chính"), TrustPay xuất hiện trong menu Chia sẻ của ứng dụng tin nhắn. `POST /share` nhận form (`title`, `text`, `url`), không lưu và không log nội dung, rồi chuyển tới `/share/receive` với nội dung trong phần `#` của URL (trình duyệt không gửi phần này lên server). Trang đó cất nội dung vào `sessionStorage` của tab, xóa khỏi thanh địa chỉ, rồi mở `/scan?from=share` (chưa đăng nhập thì qua `/login` trước). `/scan` tự quét nội dung một lần. iOS Safari không hỗ trợ share target, nên iPhone vẫn dán tay.
+- **Hộp thư mô phỏng (`/inbox`):** 10 tin mẫu (3 tin an toàn) trong `src/lib/risk/inbox-sim.ts`. Khi mở trang, mọi tin được quét nhanh bằng heuristic trên server (không tốn lượt Haiku, không tính vào giới hạn 30 lượt/ngày). Bấm "Phân tích chi tiết bằng AI" mới gọi `/api/analyze` và tính 1 lượt. Trang ghi rõ: "Hộp thư mô phỏng. TrustPay không đọc tin nhắn thật của bạn."
+
 ## API đã có
 
 Mọi endpoint ngoài `/api/health` và `/api/auth/*` yêu cầu đăng nhập (cookie session NextAuth). Lỗi trả `{ "error": "<mã>" }`, không kèm stack trace.
@@ -125,14 +157,16 @@ res: 201 { ok: true } | 400 invalid_input | 409 email_exists
 ### `GET /api/transactions`
 Query (tùy chọn): `page` (mặc định 1), `limit` (1-100, mặc định 20), `type` (`income`|`expense`), `from`, `to` (`YYYY-MM-DD`).
 ```
-res: { items: [{ id, date, amount, type, description, category: {slug, name} | null }],
+res: { items: [{ id, date, amount, type, description, recipientName, recipientAccountLast4,
+                 category: {slug, name} | null }],
        total, page, limit }
 ```
 `amount` là số nguyên VND dương, hướng thu/chi nằm ở `type`.
 
 ### `POST /api/transactions`
 ```
-req: { date: "YYYY-MM-DD", type: "income"|"expense", amount: số nguyên dương, description }
+req: { date: "YYYY-MM-DD", type: "income"|"expense", amount: số nguyên dương, description,
+       recipientName?: string (tối đa 100), recipientAccount?: string (6-20 chữ số) }
 res: 201 { id } | 400 invalid_input | 409 duplicate
 ```
 
@@ -140,7 +174,7 @@ res: 201 { id } | 400 invalid_input | 409 duplicate
 `200 { ok: true }` hoặc `404 not_found`. Chỉ xóa được giao dịch của chính người dùng.
 
 ### `POST /api/transactions/categorize`
-Gán danh mục bằng luật từ khóa cho các giao dịch của người dùng chưa có danh mục (tối đa 2000 dòng mỗi lần). `200 {"examined":n,"categorized":n,"stillUncategorized":n}`. Giao dịch mới tạo hoặc import đã được phân loại tự động; dòng không khớp luật giữ `category: null`. Chưa dùng Haiku cho phân loại.
+Gán danh mục cho các giao dịch của người dùng chưa có danh mục (tối đa 2000 dòng mỗi lần). `200 {"examined":n,"categorized":n,"byAi":n,"stillUncategorized":n}`. Giao dịch mới tạo hoặc import đã được phân loại tự động bằng luật từ khóa. Khi Bedrock được cấu hình, các dòng chi tiêu còn lại được Haiku xử lý theo lô (tối đa 2 lô × 40 dòng mỗi lần gọi, 10 lô mỗi người mỗi ngày). Dòng chưa phân loại được giữ `category: null`.
 
 ### `POST /api/import`
 `multipart/form-data`, trường `file` (CSV, tối đa 1 MB và 2000 dòng).
@@ -148,7 +182,7 @@ Gán danh mục bằng luật từ khóa cho các giao dịch của người dù
 res: { totalRows, imported, duplicates, errors: [{line, reason}] (tối đa 20), errorCount }
      | 413 file_too_large | 422 invalid_format {message}
 ```
-CSV cần cột ngày, nội dung, và số tiền (một cột có dấu, hoặc hai cột ghi nợ/ghi có). Tên cột tiếng Việt hoặc tiếng Anh đều được. Ngày dạng `yyyy-MM-dd` hoặc `dd/MM/yyyy`. Hỗ trợ BOM và dấu phân cách `,` `;` tab. Import lại cùng một file không tạo bản ghi trùng.
+CSV cần cột ngày, nội dung, số tiền (một cột có dấu, hoặc hai cột ghi nợ/ghi có), và hai cột bắt buộc `recipient_name`, `recipient_account` (tên khác được chấp nhận: "Người nhận", "Số tài khoản", "STK"). Hai cột người nhận phải có trong header nhưng ô được để trống (lương, thanh toán thẻ). Số tài khoản sai định dạng làm dòng đó bị báo lỗi. Số tài khoản được mã hóa AES-256-GCM bằng khóa riêng của từng người dùng (HKDF từ `ACCOUNT_ENCRYPTION_KEY` và user id), kèm hash HMAC để tra cứu và 4 số cuối để hiển thị. Tên cột tiếng Việt hoặc tiếng Anh đều được. Ngày dạng `yyyy-MM-dd` hoặc `dd/MM/yyyy`. Hỗ trợ BOM và dấu phân cách `,` `;` tab. Import lại cùng một file không tạo bản ghi trùng.
 
 ## Cấu trúc code
 
@@ -159,7 +193,10 @@ scripts/bedrock-smoke.ts    Kiểm tra truy cập Bedrock
 src/lib/env.ts              Kiểm tra biến môi trường
 src/lib/auth.ts             Cấu hình NextAuth
 src/lib/transactions/       Parse CSV, chuẩn hóa, dedup, service
+src/lib/crypto/account.ts   Mã hóa số tài khoản người nhận
 src/lib/risk/schema.ts      Schema contract của /api/analyze
+src/lib/risk/pipeline.ts    Luồng quét: lịch sử chi tiêu, RDAP, Safe Browsing, heuristic, Haiku
+src/lib/risk/chat.ts        Hỏi đáp một lượt về kết quả quét
 src/app/api/                Route handler (chỉ validate, gọi lib, trả JSON)
 ```
 

@@ -57,6 +57,8 @@ export function TransactionsWorkspace() {
   const [newType, setNewType] = React.useState<TxType>("expense");
   const [newAmount, setNewAmount] = React.useState("");
   const [newDesc, setNewDesc] = React.useState("");
+  const [newRecipientName, setNewRecipientName] = React.useState("");
+  const [newRecipientAccount, setNewRecipientAccount] = React.useState("");
   const [creating, setCreating] = React.useState(false);
   const [createError, setCreateError] = React.useState<string | null>(null);
 
@@ -107,6 +109,11 @@ export function TransactionsWorkspace() {
       setCreateError("Vui lòng nhập nội dung giao dịch.");
       return;
     }
+    const accountDigits = newRecipientAccount.replace(/[\s.\-]/g, "");
+    if (accountDigits && !/^\d{6,20}$/.test(accountDigits)) {
+      setCreateError("Số tài khoản cần từ 6 đến 20 chữ số.");
+      return;
+    }
 
     setCreating(true);
     try {
@@ -118,6 +125,8 @@ export function TransactionsWorkspace() {
           type: newType,
           amount: amountNum,
           description: newDesc.trim(),
+          ...(newRecipientName.trim() ? { recipientName: newRecipientName.trim() } : {}),
+          ...(accountDigits ? { recipientAccount: accountDigits } : {}),
         }),
       });
       if (res.status === 409) {
@@ -130,6 +139,8 @@ export function TransactionsWorkspace() {
       }
       setNewAmount("");
       setNewDesc("");
+      setNewRecipientName("");
+      setNewRecipientAccount("");
       setShowCreate(false);
       setNotice("Đã thêm giao dịch mới.");
       setPage(1);
@@ -328,6 +339,33 @@ export function TransactionsWorkspace() {
                   </Button>
                 </div>
               </div>
+
+              <div className="space-y-1.5 lg:col-span-2">
+                <Label htmlFor="tx-recipient-name">Người nhận (tùy chọn)</Label>
+                <Input
+                  id="tx-recipient-name"
+                  placeholder="Trần Minh Khôi"
+                  value={newRecipientName}
+                  onChange={(e) => setNewRecipientName(e.target.value)}
+                  disabled={creating}
+                  maxLength={100}
+                />
+              </div>
+
+              <div className="space-y-1.5 lg:col-span-2">
+                <Label htmlFor="tx-recipient-account">Số tài khoản người nhận (tùy chọn)</Label>
+                <Input
+                  id="tx-recipient-account"
+                  inputMode="numeric"
+                  placeholder="0912345678"
+                  value={newRecipientAccount}
+                  onChange={(e) => setNewRecipientAccount(e.target.value)}
+                  disabled={creating}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Được mã hóa trước khi lưu. Sổ giao dịch chỉ hiển thị 4 số cuối.
+                </p>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -422,6 +460,7 @@ export function TransactionsWorkspace() {
                   <tr>
                     <th className="px-4 py-3 font-semibold">Ngày</th>
                     <th className="px-4 py-3 font-semibold">Nội dung</th>
+                    <th className="px-4 py-3 font-semibold">Người nhận</th>
                     <th className="px-4 py-3 font-semibold">Danh mục</th>
                     <th className="px-4 py-3 text-right font-semibold">Số tiền</th>
                     <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
@@ -434,6 +473,18 @@ export function TransactionsWorkspace() {
                         {formatDateVi(tx.date)}
                       </td>
                       <td className="px-4 py-3 font-medium text-foreground">{tx.description}</td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">
+                        {tx.recipientName || tx.recipientAccountLast4 ? (
+                          <div className="space-y-0.5">
+                            {tx.recipientName && <div className="text-sm text-foreground">{tx.recipientName}</div>}
+                            {tx.recipientAccountLast4 && (
+                              <div className="font-mono">•••• {tx.recipientAccountLast4}</div>
+                            )}
+                          </div>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {tx.category ? (
                           <Badge variant="secondary">{tx.category.name}</Badge>
