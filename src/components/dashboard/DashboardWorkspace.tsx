@@ -29,18 +29,8 @@ import {
   summarizeTransactions,
   type DashboardSummary,
 } from "@/lib/transactions/client";
+import { getCategoryColor } from "@/lib/transactions/category-colors";
 
-const CHART_COLORS = [
-  "#0B7A75",
-  "#152946",
-  "#D97706",
-  "#AE2070",
-  "#2563EB",
-  "#059669",
-  "#7C3AED",
-  "#DC2626",
-  "#64748B",
-];
 
 function DashboardSkeleton() {
   return (
@@ -220,10 +210,10 @@ export function DashboardWorkspace() {
                           outerRadius={96}
                           paddingAngle={2}
                         >
-                          {summary.expenseByCategory.map((entry, idx) => (
+                          {summary.expenseByCategory.map((entry) => (
                             <Cell
                               key={entry.slug}
-                              fill={CHART_COLORS[idx % CHART_COLORS.length]}
+                              fill={getCategoryColor(entry.slug)}
                             />
                           ))}
                         </Pie>
@@ -257,13 +247,13 @@ export function DashboardWorkspace() {
                   <p className="text-sm text-muted-foreground">Chưa có khoản chi tiêu nào.</p>
                 ) : (
                   <ul className="space-y-3">
-                    {summary.expenseByCategory.map((cat, idx) => (
+                    {summary.expenseByCategory.map((cat) => (
                       <li key={cat.slug} className="space-y-1.5">
                         <div className="flex items-center justify-between text-sm">
                           <span className="flex items-center gap-2 font-medium text-foreground">
                             <span
                               className="inline-block size-2.5 rounded-full"
-                              style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
+                              style={{ backgroundColor: getCategoryColor(cat.slug) }}
                             />
                             {cat.name}
                           </span>
@@ -277,7 +267,7 @@ export function DashboardWorkspace() {
                             className="h-full rounded-full"
                             style={{
                               width: `${Math.max(4, cat.percentage)}%`,
-                              backgroundColor: CHART_COLORS[idx % CHART_COLORS.length],
+                              backgroundColor: getCategoryColor(cat.slug),
                             }}
                           />
                         </div>

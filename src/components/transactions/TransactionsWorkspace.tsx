@@ -21,6 +21,8 @@ import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 import { CsvImportPanel } from "@/components/transactions/CsvImportPanel";
 import { formatVnd } from "@/lib/risk/momo-sim";
+import { getCategoryColor } from "@/lib/transactions/category-colors";
+import { resolvePageInput } from "@/lib/transactions/pagination";
 import {
   extractUniqueCategories,
   filterTransactionsByCategory,
@@ -37,6 +39,7 @@ export function TransactionsWorkspace() {
   const [items, setItems] = React.useState<TransactionItem[]>([]);
   const [total, setTotal] = React.useState(0);
   const [page, setPage] = React.useState(1);
+  const [pageInput, setPageInput] = React.useState("1");
   const [typeFilter, setTypeFilter] = React.useState<"all" | TxType>("all");
   const [fromDate, setFromDate] = React.useState("");
   const [toDate, setToDate] = React.useState("");
@@ -96,6 +99,10 @@ export function TransactionsWorkspace() {
   React.useEffect(() => {
     void loadTransactions();
   }, [loadTransactions]);
+
+  React.useEffect(() => {
+    setPageInput(String(page));
+  }, [page]);
 
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -199,6 +206,16 @@ export function TransactionsWorkspace() {
     [items, categoryFilter]
   );
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
+
+  function commitPageInput() {
+    const nextPage = resolvePageInput(pageInput, totalPages);
+    if (nextPage === null) {
+      setPageInput(String(page));
+      return;
+    }
+    setPageInput(String(nextPage));
+    setPage(nextPage);
+  }
 
   return (
     <div className="space-y-6">
@@ -467,7 +484,9 @@ export function TransactionsWorkspace() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border bg-card">
-                  {visibleItems.map((tx) => (
+                  {visibleItems.map((tx) => {
+                    const categoryColor = getCategoryColor(tx.category?.slug);
+                    return (
                     <tr key={tx.id} className="hover:bg-muted/30">
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted-foreground">
                         {formatDateVi(tx.date)}
@@ -487,9 +506,25 @@ export function TransactionsWorkspace() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {tx.category ? (
-                          <Badge variant="secondary">{tx.category.name}</Badge>
+                          <Badge
+                            variant="secondary"
+                            style={{
+                              backgroundColor: categoryColor + "1A",
+                              borderColor: categoryColor + "66",
+                              color: "#152946",
+                            }}
+                          >
+                            {tx.category.name}
+                          </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-muted-foreground">
+                          <Badge
+                            variant="outline"
+                            style={{
+                              backgroundColor: categoryColor + "1A",
+                              borderColor: categoryColor + "66",
+                              color: categoryColor,
+                            }}
+                          >
                             Chưa phân loại
                           </Badge>
                         )}
@@ -546,7 +581,8 @@ export function TransactionsWorkspace() {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -556,7 +592,7 @@ export function TransactionsWorkspace() {
 
       {/* Pagination */}
       {total > 0 && (
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>
             Tổng {total} giao dịch · Trang {page}/{totalPages}
           </span>
@@ -571,6 +607,25 @@ export function TransactionsWorkspace() {
               <ChevronLeft aria-hidden="true" className="size-4" />
               Trước
             </Button>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={totalPages}
+              step={1}
+              aria-label="Trang cần xem"
+              value={pageInput}
+              disabled={loading}
+              className="h-9 w-16 px-2 text-center font-mono"
+              onChange={(event) => setPageInput(event.target.value)}
+              onBlur={commitPageInput}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  commitPageInput();
+                }
+              }}
+            />
             <Button
               type="button"
               variant="outline"
