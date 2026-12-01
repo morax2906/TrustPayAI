@@ -7,7 +7,7 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 - Auth: NextAuth Credentials + JWT (`src/lib/auth.ts`, `session.ts`), đăng ký ở `/api/auth/register` (bắt buộc `consent: true`).
 - `/api/health`, `/api/transactions`, `/api/transactions/[id]`, `/api/import`.
 - `src/lib/transactions/`: CSV parser, normalize, dedup, service, unit test (`npm test`).
-- Seed: 10 danh mục, `demo@trustpay.ai`, 50 giao dịch. `scripts/bedrock-smoke.ts`.
+- Seed: 10 danh mục, `nguyenvana@gmail.com` / `12345678` (tài khoản test cho ban giám khảo, mật khẩu cố định trong `prisma/seed.ts`), 50 giao dịch. `scripts/bedrock-smoke.ts`.
 
 ## Đã có (D3, D5 phần lớn)
 - `POST /api/analyze` (contract trong README, đã báo Quyen qua README). Luồng: session, validate, `consumeScan` (30/ngày/người), `haikuAllowed` (trần Haiku toàn hệ thống), `analyze`, `saveScan` (best effort).
@@ -28,7 +28,7 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 
 ## Đã có (hạ tầng)
 - Supabase dev đã có migration `init`, `categorize_usage`, `enable_rls` (RLS bật, không policy, Prisma bypass bằng role owner) và đã seed. `DIRECT_URL` dùng session pooler vì host direct chỉ IPv6.
-- `npm run smoke:api` (`scripts/smoke-api.mjs`): đăng nhập demo rồi kiểm tra health, transactions, analyze, categorize. Đã chạy qua 10/10 với engine heuristic.
+- `npm run smoke:api` (`scripts/smoke-api.mjs`): đăng nhập `nguyenvana@gmail.com` rồi kiểm tra health, transactions, analyze, categorize. Đã chạy qua 10/10 với engine heuristic.
 - `error.txt` (không commit): danh sách việc chưa làm được hoặc lỗi gặp phải.
 
 ## Đã có (29/11, làm trên `nhan-trust-context`, đã merge vào `nhan` ở commit `689c8f1`)
@@ -54,6 +54,9 @@ Dashboard API (D6), deploy và cron (D7). Luồng chia sẻ chưa thử trên đ
 - Contract đổi: `model` là `"nova"|"heuristic"` (trước là `"haiku"`). Tên hàm đổi: `analyzeWithLlm`, `answerWithLlm`, `categorizeBatchWithLlm`, `llmAllowed`, `chatLlmAllowed`. Trần chi phí: `AI_DAILY_CAP` (vẫn đọc tên cũ `HAIKU_DAILY_CAP`), đếm `ScanHistory.model = "nova"`. Cột `model` là chuỗi nên không có migration; các dòng cũ có `"haiku"` (nếu có) không còn được tính vào trần.
 - Lỗi proxy (`AiProxyError`: unauthorized, throttled, timeout, server_error, upstream, network, invalid_response...) đều đi vào nhánh fallback heuristic và circuit breaker cũ. Log chỉ có mã cố định, không có nội dung hay secret.
 
+## Đã có (login)
+- Đã bỏ nút "Đăng nhập nhanh tài khoản Demo" và biến `DEMO_PASSWORD` / `NEXT_PUBLIC_DEMO_PASSWORD`. Trang `/login` chỉ còn form email và mật khẩu. Tài khoản test của ban giám khảo là `nguyenvana@gmail.com` / `12345678` (tạo bằng `npm run db:seed`). User cũ `demo@trustpay.ai`, nếu còn trong DB, không bị xóa. Trang `how-to-try` (của Quynh) và README đã cập nhật. `docs/DEMO_CLICK_PATH.md` và `docs/NHAN_SETUP_CHECKLIST.md` vẫn ghi tài khoản cũ.
+
 ## Quyết định đã chốt
 - Model (30/11): Nova Lite `apac.amazon.nova-lite-v1:0` qua proxy Lambda (Haiku không truy cập được, `AccessDeniedException`). Lambda giữ model ID. Code app không gửi `temperature`; Lambda cho phép `temperature` nhưng chưa quyết định dùng greedy decoding.
 - Chi phí: đăng ký đang mở nên giới hạn theo người dùng không đủ chặn chi phí. `AI_DAILY_CAP` (mặc định 300 lượt model/ngày, đếm trong `ScanHistory`) là trần toàn hệ thống; vượt trần hoặc lỗi khi đếm thì dùng heuristic. Chưa biết giá Nova nên con số 300 cần chỉnh sau khi có giá thật.
@@ -64,6 +67,7 @@ Dashboard API (D6), deploy và cron (D7). Luồng chia sẻ chưa thử trên đ
 - Đã bỏ S3, CloudWatch khỏi checklist. WHOIS đổi thành RDAP (không có dữ liệu thì `unknown`).
 
 ## Việc còn mở
+- Ý tưởng chưa quyết định: app Android đọc SMS trực tiếp rồi đẩy về `/inbox` (nhánh thử `nhan-android-sms`, mô tả trong `docs/ANDROID_SMS_BRIDGE.txt`). Hiện vẫn nằm ngoài phạm vi: app Android native là v2 và `product.md` ghi TrustPay không đọc tin nhắn thật. Không làm cho tới khi chốt phạm vi.
 - `npm audit`: `next@14.2.35` có advisory critical, sửa cần Next 16. Chưa quyết định nâng cấp. `plan&idea/DEVELOPMENT_PLAN.md` vẫn nhắc S3, CloudWatch, WHOIS.
 - Chưa chọn: có endpoint xóa dữ liệu người dùng không (cần cho Nghị định 13/2023; `ScanHistory` đã có cascade khi xóa user).
 - `/api/auth/register` chưa có giới hạn tốc độ theo IP, nên ai cũng tạo được nhiều tài khoản. Đã chặn phần chi phí Haiku bằng trần toàn hệ thống, nhưng chưa chặn spam đăng ký.
