@@ -21,7 +21,7 @@ Dự án tham gia cuộc thi (Việt Nam). Lõi sản phẩm là **Trust Layer**
 2. Tạo `.env.local` và điền các biến cần thiết trong [bảng biến môi trường](#biến-môi-trường)
 3. `npx prisma migrate dev` rồi `npm run db:seed`
 4. `npm run dev` → mở http://localhost:3000
-5. Đăng nhập bằng **tài khoản demo**: `demo@trustpay.ai` / `Demo@12345`. Khi đổi mật khẩu, đặt cùng `DEMO_PASSWORD` ở môi trường build Next.js và môi trường chạy seed; Next.js đưa giá trị này vào nút đăng nhập demo khi build.
+5. Đăng nhập bằng tài khoản mẫu từ seed: `nguyenvana@gmail.com` / `12345678`.
 6. Luồng thử: dán một tin nhắn/URL đáng ngờ → xem báo cáo rủi ro → thử màn hình MoMo mô phỏng (pre-transfer).
 
 ## Stack

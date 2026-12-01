@@ -4,15 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { AlertCircle, CheckCircle2, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
-
-const DEMO_EMAIL = "demo@trustpay.ai";
-const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "Demo@12345";
 
 type LoginFormProps = {
   callbackUrl?: string;
@@ -24,9 +21,9 @@ export function LoginForm({ callbackUrl = "/dashboard", registered = false }: Lo
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
-  const [loadingMode, setLoadingMode] = React.useState<"credentials" | "demo" | null>(null);
+  const [loadingMode, setLoadingMode] = React.useState<"credentials" | null>(null);
 
-  async function performSignIn(targetEmail: string, targetPassword: string, mode: "credentials" | "demo") {
+  async function performSignIn(targetEmail: string, targetPassword: string, mode: "credentials") {
     setError(null);
     setLoadingMode(mode);
     try {
@@ -36,11 +33,7 @@ export function LoginForm({ callbackUrl = "/dashboard", registered = false }: Lo
         redirect: false,
       });
       if (!res || res.error || !res.ok) {
-        setError(
-          mode === "demo"
-            ? "Không thể đăng nhập tài khoản Demo. Kiểm tra kết nối DB và seed dữ liệu."
-            : "Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại."
-        );
+        setError("Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.");
         return;
       }
       router.push(callbackUrl);
@@ -92,43 +85,6 @@ export function LoginForm({ callbackUrl = "/dashboard", registered = false }: Lo
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-
-        <div className="rounded-xl border border-primary/25 bg-accent/60 p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-navy">Dùng thử nhanh trong 60 giây</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Tài khoản mẫu có sẵn 50 giao dịch:{" "}
-                <span className="font-mono text-foreground">{DEMO_EMAIL}</span>
-              </p>
-            </div>
-            <Sparkles aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          </div>
-          <Button
-            type="button"
-            variant="default"
-            className="mt-3 w-full"
-            disabled={busy}
-            onClick={() => void performSignIn(DEMO_EMAIL, DEMO_PASSWORD, "demo")}
-          >
-            {loadingMode === "demo" ? (
-              <>
-                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                Đang vào tài khoản Demo...
-              </>
-            ) : (
-              "Đăng nhập nhanh tài khoản Demo"
-            )}
-          </Button>
-        </div>
-
-        <div className="relative flex items-center py-1">
-          <div className="flex-grow border-t border-border" />
-          <span className="mx-3 shrink-0 text-xs uppercase tracking-wider text-muted-foreground">
-            Hoặc dùng email cá nhân
-          </span>
-          <div className="flex-grow border-t border-border" />
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-2">
