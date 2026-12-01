@@ -24,6 +24,14 @@ test("typosquat and punycode URLs", () => {
   assert.ok(codes(analyzeHeuristic({ type: "url", content: "https://xn--mm-fmcb.com" })).includes("punycode_domain"));
 });
 
+test("look-alikes of banks and popular apps are flagged; their real domains are not", () => {
+  for (const u of ["http://facebo0k.com", "https://accounts-g00gle.com", "https://appleid-verify.top", "http://vcb-xacthuc.top/login", "https://paypa1.com"]) {
+    assert.ok(codes(analyzeHeuristic({ type: "url", content: u })).includes("brand_impersonation"), u);
+  }
+  for (const u of ["https://www.facebook.com/", "https://accounts.google.com/", "https://appleid.apple.com/", "https://www.acb.com.vn/", "https://www.youtube.com/"]) {
+    assert.ok(!codes(analyzeHeuristic({ type: "url", content: u })).includes("brand_impersonation"), u);
+  }
+});
 test("official domains are not flagged", () => {
   const r = analyzeHeuristic({ type: "url", content: "https://www.vietcombank.com.vn/vi-VN" });
   assert.equal(r.level, "safe");

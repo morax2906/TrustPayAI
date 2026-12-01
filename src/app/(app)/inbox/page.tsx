@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 /**
  * The quick pass over every message uses only the local heuristic, on the server, so opening the
- * page costs no Haiku calls and no daily scans. A detailed scan runs only when the user asks for one.
+ * page costs no model calls and no daily scans. A detailed scan runs only when the user asks for one.
  */
 export default function InboxPage() {
   const quick: Record<string, QuickScan> = {};

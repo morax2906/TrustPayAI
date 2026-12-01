@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUserId } from "@/lib/session";
 import { answerQuestion, chatRequestSchema, loadScan } from "@/lib/risk/chat";
-import { chatHaikuAllowed, consumeChat } from "@/lib/risk/usage";
+import { chatLlmAllowed, consumeChat } from "@/lib/risk/usage";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 10;
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     if (!(await consumeChat(userId))) {
       return NextResponse.json({ error: "rate_limited" }, { status: 429 });
     }
-    const allowLlm = await chatHaikuAllowed().catch(() => false);
+    const allowLlm = await chatLlmAllowed().catch(() => false);
     return NextResponse.json(await answerQuestion(scan, parsed.data.question, { allowLlm }));
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 500 });

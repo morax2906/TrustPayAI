@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { isBedrockConfigured } from "@/lib/env";
-import { bedrockSend, breakerOpen, recordResult, type Send } from "./llm";
+import { isAiProxyConfigured } from "@/lib/env";
+import { breakerOpen, recordResult, type Send } from "./llm";
+import { proxySend } from "./proxy";
 import { levelSchema, type Level } from "./schema";
 
 /**
  * Single-turn questions about one saved scan. Not a general assistant.
  * The model only sees the stored result (level, score, signal codes and labels), never the
- * scanned content, because history keeps no full content. Without Bedrock, answers come from templates.
+ * scanned content, because history keeps no full content. Without the AI proxy, answers come from templates.
  */
 
 export const chatRequestSchema = z.object({
@@ -16,7 +17,7 @@ export const chatRequestSchema = z.object({
 });
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 
-export type ChatResponse = { answer: string; model: "haiku" | "heuristic" };
+export type ChatResponse = { answer: string; model: "nova" | "heuristic" };
 
 /** The `result` JSON saved by saveScan. */
 export const storedScanSchema = z.object({
@@ -62,7 +63,7 @@ function whatToDo(level: Level): string {
   return "Có thể tiếp tục, nhưng vẫn kiểm tra kỹ tên và số tài khoản người nhận. Nếu người gửi đột ngột thúc giục hoặc đổi số tài khoản, hãy dừng lại và hỏi lại họ qua kênh khác.";
 }
 
-/** Template answers, used when Bedrock is not available. Covers the common question types. */
+/** Template answers, used when the AI proxy is not available. Covers the common question types. */
 export function answerHeuristic(scan: StoredScan, question: string): string {
   const q = fold(question);
   const verdict = `Kết quả quét: ${LEVEL_LABEL[scan.level]} (${scan.score}/100).`;
@@ -131,11 +132,10 @@ function buildUserMessage(scan: StoredScan, question: string): string {
   ].join("\n\n");
 }
 
-/** Calls Haiku. Throws on any failure so the caller can fall back. */
-export async function answerWithHaiku(
+/** Calls the model. Throws on any failure so the caller can fall back. */
+export async function answerWithLlm(
   scan: StoredScan,
   question: string,
-  modelId: string,
   send: Send,
   timeoutMs = TIMEOUT_MS
 ): Promise<string> {
@@ -144,13 +144,13 @@ export async function answerWithHaiku(
   try {
     const out = await send(
       {
-        modelId,
         system: [{ text: SYSTEM_PROMPT }],
         messages: [{ role: "user", content: [{ text: buildUserMessage(scan, question) }] }],
         toolConfig: { tools: [TOOL_SPEC], toolChoice: { tool: { name: TOOL_NAME } } },
         inferenceConfig: { maxTokens: 400 },
       },
-      controller.signal
+      controller.signal,
+      { timeoutMs }
     );
     const block = out.output?.message?.content?.find((c) => c.toolUse?.name === TOOL_NAME);
     const parsed = llmAnswerSchema.safeParse(block?.toolUse?.input);
@@ -164,16 +164,15 @@ export async function answerWithHaiku(
 export async function answerQuestion(
   scan: StoredScan,
   question: string,
-  opts: { allowLlm?: boolean; send?: Send; modelId?: string } = {}
+  opts: { allowLlm?: boolean; send?: Send } = {}
 ): Promise<ChatResponse> {
   const fallback: ChatResponse = { answer: answerHeuristic(scan, question), model: "heuristic" };
-  const modelId = opts.modelId ?? process.env.BEDROCK_MODEL_ID;
-  const enabled = opts.send ? Boolean(modelId) : isBedrockConfigured();
-  if (!enabled || !modelId || opts.allowLlm === false || breakerOpen()) return fallback;
+  const enabled = opts.send ? true : isAiProxyConfigured();
+  if (!enabled || opts.allowLlm === false || breakerOpen()) return fallback;
   try {
-    const answer = await answerWithHaiku(scan, question, modelId, opts.send ?? bedrockSend);
+    const answer = await answerWithLlm(scan, question, opts.send ?? proxySend);
     recordResult(true);
-    return { answer, model: "haiku" };
+    return { answer, model: "nova" };
   } catch {
     recordResult(false);
     return fallback;

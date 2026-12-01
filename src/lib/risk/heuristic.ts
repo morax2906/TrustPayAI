@@ -2,7 +2,7 @@ import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type Weighte
 
 /**
  * Deterministic, offline risk engine. Used as the fallback when Bedrock is unavailable,
- * and as the only engine until the Haiku layer is added. Never calls the network.
+ * and as the only engine until the model layer is added. Never calls the network.
  */
 
 type Rule = { code: string; label: string; weight: number; pattern: RegExp };
@@ -101,7 +101,58 @@ const BRANDS: Record<string, string[]> = {
   agribank: ["agribank.com.vn"],
   tpbank: ["tpb.vn", "tpbank.com.vn"],
   vpbank: ["vpbank.com.vn"],
-  shopee: ["shopee.vn", "shopee.com", "shopee.com.vn"],
+  shopee: ["shopee.vn", "shopee.com", "shopee.com.vn", "shopeepay.vn"],
+  // More banks. Names shorter than 6 letters only match a whole domain label (see findBrandImpersonation).
+  vcb: ["vietcombank.com.vn", "vietcombank.com"],
+  acb: ["acb.com.vn"],
+  sacombank: ["sacombank.com.vn", "sacombank.com"],
+  hdbank: ["hdbank.com.vn"],
+  vib: ["vib.com.vn"],
+  shb: ["shb.com.vn"],
+  ocb: ["ocb.com.vn"],
+  msb: ["msb.com.vn"],
+  scb: ["scb.com.vn"],
+  ncb: ["ncb-bank.vn"],
+  lpbank: ["lpbank.com.vn", "lienvietpostbank.com.vn"],
+  seabank: ["seabank.com.vn"],
+  eximbank: ["eximbank.com.vn"],
+  namabank: ["namabank.com.vn"],
+  abbank: ["abbank.vn"],
+  bacabank: ["baca-bank.vn"],
+  vietabank: ["vietabank.com.vn"],
+  pvcombank: ["pvcombank.com.vn"],
+  // Apps and services that scammers often imitate. Owned domains are listed so they are not flagged.
+  facebook: ["facebook.com", "fb.com", "fb.me", "fb.watch", "messenger.com", "facebookmail.com", "fbcdn.net", "meta.com"],
+  instagram: ["instagram.com", "cdninstagram.com", "instagr.am"],
+  whatsapp: ["whatsapp.com", "whatsapp.net", "wa.me"],
+  google: [
+    "google.com", "google.com.vn", "google.vn", "googleapis.com", "googleusercontent.com", "gstatic.com",
+    "goo.gl", "g.co", "gmail.com", "googlemail.com", "withgoogle.com", "youtube.com", "youtu.be",
+    "googlevideo.com", "googleadservices.com", "googletagmanager.com", "google-analytics.com", "googlesyndication.com",
+  ],
+  youtube: ["youtube.com", "youtu.be", "ytimg.com"],
+  apple: ["apple.com", "icloud.com", "apple.co", "cdn-apple.com", "mzstatic.com"],
+  microsoft: [
+    "microsoft.com", "live.com", "outlook.com", "office.com", "office365.com", "microsoftonline.com",
+    "windows.com", "msn.com", "bing.com", "azure.com", "sharepoint.com", "onedrive.com", "microsoftstore.com",
+  ],
+  zalo: ["zalo.me", "zaloapp.com", "zalo.vn", "zdn.vn"],
+  tiktok: ["tiktok.com", "tiktokv.com", "tiktokcdn.com"],
+  telegram: ["telegram.org", "telegram.me", "t.me", "telegra.ph"],
+  paypal: ["paypal.com", "paypal.me", "paypalobjects.com"],
+  amazon: ["amazon.com", "amazon.co.uk", "amazon.co.jp", "amazon.de", "amazonaws.com", "amzn.to", "amzn.com", "a.co"],
+  netflix: ["netflix.com", "nflxso.net", "nflximg.net"],
+  binance: ["binance.com", "binance.us", "bnbstatic.com"],
+  lazada: ["lazada.vn", "lazada.com", "lazada.sg", "lazada.co.th", "lzd.co"],
+  tiki: ["tiki.vn", "tikicdn.com"],
+  grab: ["grab.com", "grabtaxi.com"],
+  viettel: [
+    "viettel.vn", "viettel.com.vn", "viettelpost.vn", "viettelpay.vn", "viettelmoney.vn", "viettelstore.vn",
+    "vietteltelecom.vn",
+  ],
+  vnpt: ["vnpt.vn", "vnpt.com.vn"],
+  mobifone: ["mobifone.vn", "mobifone.com.vn"],
+  evn: ["evn.com.vn"],
 };
 
 type Mapped = { text: string; map: number[] };
@@ -145,13 +196,18 @@ function isOfficial(host: string, domains: string[]): boolean {
   return domains.some((d) => host === d || host.endsWith(`.${d}`));
 }
 
+/** Short brand names (apple, zalo, acb) match a whole label, or the label plus a lure word such as "appleid". */
+const SHORT_BRAND_SUFFIX = /^(id|care|support|verify|login|secure|account|mail)$/;
+
 function findBrandImpersonation(host: string): string | null {
   const squashed = host.replace(/rn/g, "m").replace(/0/g, "o").replace(/[1|]/g, "l");
   const labels = squashed.split(/[.\-]/).filter(Boolean);
   for (const [brand, domains] of Object.entries(BRANDS)) {
     if (isOfficial(host, domains)) continue;
     const contains =
-      brand.length >= 6 ? squashed.replace(/[.\-]/g, "").includes(brand) : labels.includes(brand);
+      brand.length >= 6
+        ? squashed.replace(/[.\-]/g, "").includes(brand)
+        : labels.some((l) => l === brand || (l.startsWith(brand) && SHORT_BRAND_SUFFIX.test(l.slice(brand.length))));
     const hit =
       contains ||
       (brand.length >= 6 && labels.some((l) => l !== brand && Math.abs(l.length - brand.length) <= 1 && levenshtein(l, brand) === 1));

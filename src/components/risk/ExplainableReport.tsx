@@ -34,7 +34,7 @@ export function ExplainableReport({
           <CardTitle className="text-lg font-bold text-navy">{title}</CardTitle>
           <Badge variant="outline" className="gap-1 font-normal text-muted-foreground">
             <Cpu aria-hidden="true" className="size-3.5" />
-            {result.model === "haiku" ? "AI Haiku + Rule" : "Bộ lọc nhanh Heuristic"}
+            {result.model === "nova" ? "AI Nova + Rule" : "Bộ lọc nhanh Heuristic"}
           </Badge>
         </div>
 

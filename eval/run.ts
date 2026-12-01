@@ -5,13 +5,16 @@
  * Note: samples were written alongside the rules, so treat the numbers as a regression check,
  * not as an estimate of real-world accuracy.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { analyzeHeuristic } from "../src/lib/risk/heuristic";
 import { analyzeRequestSchema } from "../src/lib/risk/schema";
 
 type Sample = { id: string; type: string; label: "scam" | "safe"; content: string };
 
-const samples = JSON.parse(readFileSync(new URL("./samples.json", import.meta.url), "utf8")) as Sample[];
+const load = (name: string) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")) as Sample[];
+// hard_samples.json is gitignored (local only). It is included when present.
+const hardUrl = new URL("./hard_samples.json", import.meta.url);
+const samples = [...load("./samples.json"), ...(existsSync(hardUrl) ? load("./hard_samples.json") : [])];
 
 let tp = 0, fp = 0, fn = 0, tn = 0;
 const errors: string[] = [];

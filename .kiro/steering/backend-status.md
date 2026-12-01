@@ -46,14 +46,19 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 
 ## Chưa có
 Dashboard API (D6), deploy và cron (D7). Luồng chia sẻ chưa thử trên điện thoại Android thật (cần HTTPS, tức là sau khi deploy).
-Đã kiểm thử với DB thật (Supabase dev) bằng `npm run smoke:api`, nhưng trước khi có migration `transaction_recipient` và `/api/chat`. Smoke test Bedrock chưa chạy (cần `.env.local`, đang chờ AWS xác minh tài khoản). Lớp Haiku (analyze, categorize, chat) mới được thử bằng client giả.
+Đã kiểm thử với DB thật (Supabase dev) bằng `npm run smoke:api`, nhưng trước khi có migration `transaction_recipient` và `/api/chat`. Smoke test Bedrock trực tiếp (`npm run smoke:bedrock`) không còn là đường chạy của app. Lớp model (analyze, categorize, chat) được thử bằng client giả và bằng adapter + handler proxy chạy cùng tiến trình (`lambda-proxy-compat.test.ts`). Hạ tầng AWS đã được thử riêng (401 khi thiếu secret, 200 với `answer_question`), nhưng app chưa chạy end-to-end với proxy thật từ Vercel.
+
+## Đã có (30/11): tích hợp proxy AI
+- Luồng: app -> `src/lib/risk/proxy.ts` (`proxySend`, fetch phía server) -> API Gateway `POST /converse` -> Lambda `trustpayai-api` -> Bedrock Nova Lite. Mã Lambda ở `lambda/` (xem `lambda/README.md`). App không còn gọi Bedrock SDK trực tiếp và không gửi model ID; Lambda giữ `apac.amazon.nova-lite-v1:0`.
+- Env phía app: `TRUSTPAY_AI_PROXY_URL`, `TRUSTPAY_AI_PROXY_SECRET` (chỉ server, tối thiểu 32 ký tự). `isAiProxyConfigured()` thay `isBedrockConfigured()`; thiếu một trong hai thì dùng heuristic. Không cần khóa AWS trên Vercel.
+- Contract đổi: `model` là `"nova"|"heuristic"` (trước là `"haiku"`). Tên hàm đổi: `analyzeWithLlm`, `answerWithLlm`, `categorizeBatchWithLlm`, `llmAllowed`, `chatLlmAllowed`. Trần chi phí: `AI_DAILY_CAP` (vẫn đọc tên cũ `HAIKU_DAILY_CAP`), đếm `ScanHistory.model = "nova"`. Cột `model` là chuỗi nên không có migration; các dòng cũ có `"haiku"` (nếu có) không còn được tính vào trần.
+- Lỗi proxy (`AiProxyError`: unauthorized, throttled, timeout, server_error, upstream, network, invalid_response...) đều đi vào nhánh fallback heuristic và circuit breaker cũ. Log chỉ có mã cố định, không có nội dung hay secret.
 
 ## Quyết định đã chốt
-- Model: Haiku `anthropic.claude-haiku-5-5` (Bedrock, cross-region inference). Nếu ID trần bị `ValidationException`, dùng inference profile ID có tiền tố vùng. Chưa biết giá, chưa biết model có nhận `temperature` hay không (code hiện không gửi `temperature`).
-- Trang Model access của Bedrock đã bị gỡ. Lần gọi Anthropic đầu tiên có thể cần form use case.
-- Chi phí: đăng ký đang mở nên giới hạn theo người dùng không đủ chặn chi phí. `HAIKU_DAILY_CAP` (mặc định 300 lượt Haiku/ngày, đếm trong `ScanHistory`) là trần toàn hệ thống; vượt trần hoặc lỗi khi đếm thì dùng heuristic. Chưa biết giá Haiku nên con số 300 cần chỉnh sau khi có giá thật.
-- D2: luật theo từ khóa chạy trước, Haiku chỉ xử lý các dòng chưa khớp, theo batch có giới hạn số batch mỗi request (Vercel Hobby timeout khoảng 10 giây). Dòng còn lại để `categoryId = null`, có endpoint phân loại lại.
-- `POST /api/chat` chỉ single-turn về một scan đã lưu, Haiku không thấy nội dung đã quét.
+- Model (30/11): Nova Lite `apac.amazon.nova-lite-v1:0` qua proxy Lambda (Haiku không truy cập được, `AccessDeniedException`). Lambda giữ model ID. Code app không gửi `temperature`; Lambda cho phép `temperature` nhưng chưa quyết định dùng greedy decoding.
+- Chi phí: đăng ký đang mở nên giới hạn theo người dùng không đủ chặn chi phí. `AI_DAILY_CAP` (mặc định 300 lượt model/ngày, đếm trong `ScanHistory`) là trần toàn hệ thống; vượt trần hoặc lỗi khi đếm thì dùng heuristic. Chưa biết giá Nova nên con số 300 cần chỉnh sau khi có giá thật.
+- D2: luật theo từ khóa chạy trước, model chỉ xử lý các dòng chưa khớp, theo batch có giới hạn số batch mỗi request (Vercel Hobby timeout khoảng 10 giây). Dòng còn lại để `categoryId = null`, có endpoint phân loại lại.
+- `POST /api/chat` chỉ single-turn về một scan đã lưu, model không thấy nội dung đã quét.
 - 29/11: thêm vào MVP theo quyết định của Nhan: so với thói quen chi tiêu, chia sẻ vào TrustPay trên Android (thay cho "AI tự đọc tin nhắn", vì web không đọc được SMS/Zalo), hộp thư mô phỏng (ghi rõ là mô phỏng). Đọc Gmail và app Android native vẫn là v2.
 - Số tài khoản người nhận: không dùng thông tin cá nhân làm khóa (dễ đoán, đổi email là mất dữ liệu); dùng khóa server ngẫu nhiên + HKDF theo userId.
 - Đã bỏ S3, CloudWatch khỏi checklist. WHOIS đổi thành RDAP (không có dữ liệu thì `unknown`).
@@ -72,7 +77,7 @@ Dashboard API (D6), deploy và cron (D7). Luồng chia sẻ chưa thử trên đ
 ## Mẫu code cần giữ
 - Route handler: kiểm tra session bằng `getUserId()`, validate input, gọi hàm trong `src/lib`, trả JSON. Lỗi trả mã ngắn như `{ error: "unauthorized" }`, `invalid_input`, `rate_limited`, `server_error`. Không trả stack trace, message của DB hay nội dung người dùng.
 - Mọi query lọc theo `userId`. Người dùng A không đọc hay xóa được dữ liệu của B (trả 404).
-- Env đọc qua `getEnv()` (`src/lib/env.ts`). `isBedrockConfigured()` quyết định dùng Haiku hay heuristic.
+- Env đọc qua `getEnv()` (`src/lib/env.ts`). `isAiProxyConfigured()` quyết định dùng model hay heuristic.
 - Dedup: hash sha256 của ngày, loại, số tiền, mô tả đã chuẩn hóa, cộng chỉ số lần xuất hiện trong cùng file.
 - Tiền lưu dạng số nguyên VND (đủ chứa số gần 2 tỷ).
 - Không log nội dung người dùng hay secret. Lưu hash và đoạn trích ngắn (đã che số) của nội dung đã scan. Không lưu evidence trích dẫn.

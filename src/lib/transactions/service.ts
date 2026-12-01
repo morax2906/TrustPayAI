@@ -2,11 +2,12 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { normalizeAccount, protectAccount } from "@/lib/crypto/account";
 import { db } from "@/lib/db";
-import { isBedrockConfigured } from "@/lib/env";
-import { bedrockSend, breakerOpen, recordResult } from "@/lib/risk/llm";
-import { CATEGORIZE_DAILY_BATCHES, consumeUsage, haikuAllowed } from "@/lib/risk/usage";
+import { isAiProxyConfigured } from "@/lib/env";
+import { breakerOpen, recordResult } from "@/lib/risk/llm";
+import { proxySend } from "@/lib/risk/proxy";
+import { CATEGORIZE_DAILY_BATCHES, consumeUsage, llmAllowed } from "@/lib/risk/usage";
 import { categorizeByRules } from "./categorize";
-import { LLM_BATCH_SIZE, categorizeBatchWithHaiku } from "./categorize-llm";
+import { LLM_BATCH_SIZE, categorizeBatchWithLlm } from "./categorize-llm";
 import { buildDedupHashes } from "./dedup";
 import { parseTransactionsCsv, type RowError } from "./import-csv";
 import { MAX_AMOUNT_VND, cleanDescription } from "./normalize";
@@ -165,7 +166,7 @@ export async function importCsv(userId: string, text: string): Promise<ImportSum
 export type CategorizeSummary = {
   examined: number;
   categorized: number;
-  /** Rows categorized by Haiku (included in `categorized`). */
+  /** Rows categorized by the model (included in `categorized`). */
   byAi: number;
   stillUncategorized: number;
 };
@@ -188,7 +189,7 @@ async function applyCategories(userId: string, bySlug: Map<string, string[]>, ca
 
 /**
  * Categorizes the user's uncategorized transactions (capped per call). Keyword rules run first.
- * When Bedrock is configured, Haiku handles up to LLM_MAX_BATCHES batches of the expense rows
+ * When the AI proxy is configured, the model handles up to LLM_MAX_BATCHES batches of the expense rows
  * left over, within the per-user and global daily limits. Safe to repeat.
  */
 export async function categorizeUncategorized(userId: string): Promise<CategorizeSummary> {
@@ -212,17 +213,15 @@ export async function categorizeUncategorized(userId: string): Promise<Categoriz
   let categorized = await applyCategories(userId, bySlug, categoryIds);
 
   let byAi = 0;
-  const modelId = process.env.BEDROCK_MODEL_ID;
-  if (unmatched.length > 0 && modelId && isBedrockConfigured() && !breakerOpen() && (await haikuAllowed().catch(() => false))) {
+  if (unmatched.length > 0 && isAiProxyConfigured() && !breakerOpen() && (await llmAllowed().catch(() => false))) {
     for (let b = 0; b < LLM_MAX_BATCHES; b++) {
       const batch = unmatched.slice(b * LLM_BATCH_SIZE, (b + 1) * LLM_BATCH_SIZE);
       if (batch.length === 0) break;
       if (!(await consumeUsage(userId, "categorize", CATEGORIZE_DAILY_BATCHES))) break;
       try {
-        const slugs = await categorizeBatchWithHaiku(
+        const slugs = await categorizeBatchWithLlm(
           batch.map((x) => x.description),
-          modelId,
-          bedrockSend
+          proxySend
         );
         recordResult(true);
         const aiBySlug = new Map<string, string[]>();

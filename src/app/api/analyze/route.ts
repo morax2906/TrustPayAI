@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { getUserId } from "@/lib/session";
 import { runScan } from "@/lib/risk/pipeline";
 import { analyzeRequestSchema } from "@/lib/risk/schema";
-import { consumeScan, haikuAllowed } from "@/lib/risk/usage";
+import { consumeScan, llmAllowed } from "@/lib/risk/usage";
 
 export const dynamic = "force-dynamic";
-// Haiku timeout (5s) plus URL lookups (2.5s, in parallel with the DB) plus DB calls.
+// Model timeout (5s) plus URL lookups (2.5s, in parallel with the DB) plus DB calls.
 export const maxDuration = 10;
 
 export async function POST(req: Request) {
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "rate_limited" }, { status: 429 });
     }
     // If the budget check itself fails, stay on heuristics rather than risk uncapped spend.
-    const allowLlm = await haikuAllowed().catch(() => false);
+    const allowLlm = await llmAllowed().catch(() => false);
     return NextResponse.json(await runScan(userId, parsed.data, { allowLlm }));
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 500 });
