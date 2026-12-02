@@ -62,7 +62,6 @@ Khai báo trong `.env.local` (không commit `.env*`). Mẫu ở `.env.example`. 
 | `TRUSTPAY_AI_PROXY_URL` | Không | URL đầy đủ của `POST /converse` trên API Gateway (https). Chỉ dùng phía server |
 | `TRUSTPAY_AI_PROXY_SECRET` | Không | Secret dùng chung với Lambda (`PROXY_SHARED_SECRET`), tối thiểu 32 ký tự. Chỉ phía server, không đặt tiền tố `NEXT_PUBLIC_`, không commit. Thiếu URL hoặc secret thì dùng heuristic |
 | `AI_DAILY_CAP` | Không | Trần số lượt gọi model mỗi ngày trên toàn hệ thống (mặc định 300). Vượt trần thì dùng heuristic. Tên cũ `HAIKU_DAILY_CAP` vẫn được đọc |
-| `RISK_ENGINE` | Không | `v1` quay về luồng cũ (model xem mọi lượt quét). Mặc định (hoặc giá trị khác) là `v2`: luật chạy trước, chỉ các lượt mơ hồ hoặc có ngữ cảnh cảnh báo mới gọi model. Đặt `v1` để rollback mà không cần deploy lại code |
 | `SAFE_BROWSING_API_KEY` | Không | Key Google Safe Browsing (Lookup API v4). Thiếu key thì bỏ qua bước này. Chỉ gửi scheme, host và path của URL, bỏ query |
 | `ACCOUNT_ENCRYPTION_KEY` | Nên có | 32 byte ngẫu nhiên dạng base64, mã hóa số tài khoản người nhận. Tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Thiếu key thì chỉ lưu 4 số cuối và đối chiếu người nhận theo tên. Mất hoặc đổi key thì không giải mã được số tài khoản đã lưu |
 | `DEMO_PASSWORD` | Không | Mật khẩu tài khoản demo khi seed và build nút đăng nhập nhanh (mặc định `Demo@12345`) |
@@ -95,7 +94,6 @@ res:  { score: 0-100, level: "safe"|"caution"|"high",
 - `level` theo `score`: từ 70 là `high`, từ 35 là `caution`, dưới 35 là `safe` (ngưỡng tạm, có thể chỉnh).
 - Schema zod nằm ở `src/lib/risk/schema.ts`. Endpoint đã chạy (`model` là `"nova"` khi proxy AI được cấu hình đủ và gọi thành công, ngược lại là `"heuristic"`; frontend không cần xử lý khác nhau). Giá trị cũ `"haiku"` không còn được trả về (đổi ngày 30/11, cần báo Quyen).
 - Yêu cầu đăng nhập (cookie session). `signals[].evidence` trích đoạn trong nội dung hoặc mô tả dữ kiện (vd. tên miền). `signals` rỗng nghĩa là chưa thấy dấu hiệu, và `confidence` sẽ thấp (khoảng 0.4). UI không nên hiển thị "an toàn tuyệt đối".
-- Mã signal mới (chỉ là chuỗi `code`, client cũ không bị ảnh hưởng): `advance_fee_request` (đòi nộp tiền trước để nhận việc, khoản vay hoặc nhiệm vụ; cần cả hành động nộp tiền lẫn ngữ cảnh việc làm/vay, và bỏ qua câu "không thu phí"), `premium_sms_lure` (dụ nhắn tin tính phí tới đầu số để nhận quà; cần cả cú pháp, câu nêu phí mỗi tin và lời dụ nhận quà). `guaranteed_return` đã được cân nhắc và không thêm vì trùng nghĩa với `investment_scam`, nên mẫu hứa mua lại/hoàn vốn được gộp vào `investment_scam`.
 - Giới hạn 30 lần quét mỗi người mỗi ngày (giờ Việt Nam).
 - Lỗi:
 
