@@ -56,3 +56,4 @@ phase1-4.txt
 # Lambda proxy build output and dependencies
 /lambda/node_modules
 /lambda/dist
+/eval/out/
