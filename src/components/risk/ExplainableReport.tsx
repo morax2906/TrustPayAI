@@ -34,9 +34,14 @@ export function ExplainableReport({
           <CardTitle className="text-lg font-bold text-navy">{title}</CardTitle>
           <Badge variant="outline" className="gap-1 font-normal text-muted-foreground">
             <Cpu aria-hidden="true" className="size-3.5" />
-            {result.model === "nova" ? "AI Nova + Rule" : "Bộ lọc nhanh Heuristic"}
+            {result.model === "nova" ? "Phân tích bởi Nova Lite + luật" : "Chế độ luật dự phòng"}
           </Badge>
         </div>
+        <p className="text-xs text-muted-foreground">
+          {result.model === "nova"
+            ? "Luật tất định chấm điểm nền. Mô hình Nova Lite chỉ giải thích và bổ sung tín hiệu có trích dẫn nguyên văn từ nội dung."
+            : "Kết quả này chỉ do luật tất định chấm, không có mô hình AI tham gia (AI chưa bật, đang quá tải hoặc vượt hạn mức)."}
+        </p>
 
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4">
           <div className="space-y-1.5">
