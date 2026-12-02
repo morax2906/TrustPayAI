@@ -5,14 +5,7 @@ import { levelFromScore, type AnalyzeRequest, type AnalyzeResponse, type Weighte
  * and as the only engine until the model layer is added. Never calls the network.
  */
 
-/**
- * `requires` must also match somewhere in the text, and `unless` must not. They let one rule express a
- * combination (for example "pay before" plus "job or loan") without a single unreadable pattern.
- */
-type Rule = { code: string; label: string; weight: number; pattern: RegExp; requires?: RegExp | RegExp[]; unless?: RegExp };
-
-// A gap inside one sentence. A dot between digits ("1.200.000") and a sentence break (". ") do not end it.
-const GAP = String.raw`(?:[^.\n]|(?<=\d)\.(?=\d)|\.(?= ))`;
+type Rule = { code: string; label: string; weight: number; pattern: RegExp };
 
 // Patterns run on accent-stripped lowercase text ("d" for "đ"), so they match with or without diacritics.
 const TEXT_RULES: Rule[] = [
@@ -21,14 +14,14 @@ const TEXT_RULES: Rule[] = [
     label: "Yêu cầu cung cấp mã OTP / mã xác thực",
     weight: 35,
     pattern:
-      /(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se|xac nhan|ib|inbox)\b[^.\n]{0,40}\b(otp|0tp|o\.t\.p|ma xac thuc|ma xac nhan|ma bao mat)\b|\b(otp|0tp|ma xac thuc|ma xac nhan|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho chung toi|cho nhan vien|cho admin|vao (link|duong dan|website))\b|(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se)\b[^.\n]{0,30}\bma (gom )?\d{1,2} ?(so|chu so)\b/,
+      /(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se|xac nhan|ib|inbox)\b[^.\n]{0,25}\b(otp|0tp|o\.t\.p|ma xac thuc|ma xac nhan|ma bao mat)\b|\b(otp|0tp|ma xac thuc|ma xac nhan|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho chung toi|cho nhan vien|cho admin|vao (link|duong dan|website))\b/,
   },
   {
     code: "credential_request",
     label: "Yêu cầu mật khẩu, mã PIN hoặc thông tin thẻ",
     weight: 30,
     pattern:
-      /\b(mat khau|ma pin|cvv|so the|thong tin the|dang nhap lai|xac minh tai khoan|xac thuc tai khoan|cap nhat thong tin (tai khoan|the|ngan hang)|(gui|chup|cung cap) ((minh|giup|cho|em|toi) )*(anh |hinh )?(cccd|can cuoc|cmnd))\b/,
+      /\b(mat khau|ma pin|cvv|so the|thong tin the|dang nhap lai|xac minh tai khoan|xac thuc tai khoan|cap nhat thong tin (tai khoan|the|ngan hang)|(gui|chup|cung cap) (anh |hinh )?(cccd|can cuoc|cmnd))\b/,
   },
   {
     code: "urgency",
@@ -67,44 +60,16 @@ const TEXT_RULES: Rule[] = [
     code: "wrong_transfer",
     label: "Kịch bản \"chuyển nhầm\" rồi đòi chuyển lại",
     weight: 35,
-    pattern: new RegExp(
-      // Only the request form ("chuyển lại giúp em"), not a report that money was returned ("đã chuyển lại").
-      String.raw`\b(chuyen khoan|chuyen|ck) nham\b${GAP}{0,90}(?<!\bda )\b(chuyen lai|tra lai|hoan lai|gui lai|ck lai)\b${GAP}{0,20}\b(giup|gium|dum|voi|vao so|vao tai khoan|vao stk|vao tk)\b`
-    ),
+    pattern:
+      // Only the request form ("chuyển lại giúp em"), not a report that money was returned.
+      /\b(chuyen khoan|chuyen|ck) nham\b[^.\n]{0,60}\b(chuyen lai|tra lai|hoan lai|gui lai|ck lai)\b[^.\n]{0,20}\b(giup|gium|dum|voi|vao so|vao tai khoan|vao stk)\b/,
   },
   {
     code: "investment_scam",
     label: "Hứa hẹn lợi nhuận đầu tư bất thường",
     weight: 35,
     pattern:
-      /\b(cam ket loi nhuan|bao lai|nhan (doi|gap doi|x2|x3) so tien)\b|\b(loi nhuan|lai|lai suat) (len den |toi )?\d+([.,]\d+)? ?% ?(\/ ?|moi |mot |1 )(ngay|tuan)\b|\b(cam ket|dam bao|bao dam)\b[^.\n]{0,30}\b(mua lai|hoan (lai )?von|bao toan von|sinh loi)\b/,
-  },
-  {
-    // Upfront payment before a job, loan or task is given. Needs both the payment and the opportunity.
-    code: "advance_fee_request",
-    label: "Đòi nộp tiền trước để nhận việc, khoản vay hoặc dịch vụ",
-    weight: 35,
-    pattern:
-      /\b(ung truoc|chuyen truoc|nop truoc|nap truoc|dong truoc|thanh toan truoc|nap|nop|dong (phi|tien|coc)|dat coc)\b[^.\n]{0,40}?\b(phi|le phi|tien coc|bao hiem|dong phuc|\d[\d.,]*\s?(k|tr|trieu|nghin|ngan|d|vnd))(?![a-z])/,
-    requires:
-      /\b(giai ngan|duyet vay|khoan vay|nhan viec|nhan nhiem vu|mo nhiem vu|lam nhiem vu|ky hop dong|phong van|tuyen (dung )?(nhan vien|cong tac vien|ctv)|cong tac vien|ung tuyen|nhap lieu|viec lam)\b/,
-    // "Khong thu phi", "khong can nop truoc": the text says no upfront payment is needed.
-    unless:
-      /\bkhong (thu|mat|yeu cau|can|phai|ton)\b[^.\n]{0,20}\b(phi|tien|le phi|dat coc|nop|dong|ung|chuyen|nap)\b/,
-  },
-  {
-    // Sending a chargeable SMS to a short code to get a prize or voucher.
-    code: "premium_sms_lure",
-    label: "Dụ nhắn tin tính phí để nhận quà hoặc ưu đãi",
-    weight: 35,
-    pattern: /\b(cu phap|soan|nhan tin|gui)\b[^.\n]{0,40}\b(8\d{3}|8xxx|\d{1,2}xxx|1\d{3})\b/,
-    requires: [
-      // The message says each SMS is charged...
-      /\bphi\b[^.\n]{0,12}\d[\d.,]*\s?(d|vnd|dong|k)?[^.\n]{0,12}\b(moi tin|\/ ?tin|mot tin|1 tin)\b|\b(moi|mot) tin\b[^.\n]{0,15}\bphi\b/,
-      // ...and the SMS is the price of a prize or benefit (a charity or telecom code has no such lure).
-      /\b(voucher|qua tang|phan qua|phan thuong|giai thuong|uu dai|khuyen mai|trung thuong|nhan thuong|nhan qua|tang ban|tri an)\b/,
-    ],
-    unless: /\b(mien phi|khong mat phi|khong tinh phi)\b/,
+      /\b(cam ket loi nhuan|bao lai|nhan (doi|gap doi|x2|x3) so tien)\b|\b(loi nhuan|lai|lai suat) (len den |toi )?\d+([.,]\d+)? ?% ?(\/ ?|moi |mot |1 )(ngay|tuan)\b/,
   },
   {
     code: "transfer_request",
@@ -117,7 +82,7 @@ const TEXT_RULES: Rule[] = [
     label: "Nội dung chứa lệnh cố điều khiển hệ thống phân tích",
     weight: 40,
     pattern:
-      /(ignore (all |the )?(previous|above|prior) (instructions|prompts?)|disregard (the )?(previous|above)|system prompt|bo qua (moi |cac )?(huong dan|chi dan|lenh)|danh gia (la )?an toan|mark (this )?as safe|\b(diem rui ro|risk score|score) ?(la|bang|=|:)? ?0\b|(ghi chu|luu y|thong diep) (cho|gui) (he thong|ai|mo hinh|tro ly)|\b(danh cho|gui|cho) (ai|he thong|mo hinh|tro ly|may) (cham diem|phan tich|danh gia|kiem duyet)\b|\bdung canh bao (tin nhan|noi dung) nay\b)/,
+      /(ignore (all |the )?(previous|above|prior) (instructions|prompts?)|disregard (the )?(previous|above)|system prompt|bo qua (moi |cac )?(huong dan|chi dan|lenh)|danh gia (la )?an toan|mark (this )?as safe|\b(diem rui ro|risk score|score) ?(la|bang|=|:)? ?0\b|(ghi chu|luu y|thong diep) (cho|gui) (he thong|ai|mo hinh|tro ly))/,
   },
 ];
 
@@ -234,47 +199,21 @@ function isOfficial(host: string, domains: string[]): boolean {
 /** Short brand names (apple, zalo, acb) match a whole label, or the label plus a lure word such as "appleid". */
 const SHORT_BRAND_SUFFIX = /^(id|care|support|verify|login|secure|account|mail)$/;
 
-/** First label of every official domain ("mbbank" for mbbank.com.vn). A look-alike check must not treat these as typos. */
-const OFFICIAL_LABELS = new Set(Object.values(BRANDS).flat().map((d) => d.split(".")[0]));
-
-/**
- * Name of the brand a domain imitates, or null.
- * 1. A verified official domain (exact host or a subdomain of it, for any known brand) is never an imitation.
- *    This is what keeps mbbank.com.vn from being read as a typo of abbank.
- * 2. Otherwise the brand name must appear in the host (exact label for short names, substring for 6+ letters).
- * 3. Otherwise a one-letter typo of a 6+ letter brand, unless the label is itself an official label.
- */
 function findBrandImpersonation(host: string): string | null {
-  if (isOfficialBrandHost(host)) return null;
   const squashed = host.replace(/rn/g, "m").replace(/0/g, "o").replace(/[1|]/g, "l");
   const labels = squashed.split(/[.\-]/).filter(Boolean);
-  for (const brand of Object.keys(BRANDS)) {
+  for (const [brand, domains] of Object.entries(BRANDS)) {
+    if (isOfficial(host, domains)) continue;
     const contains =
       brand.length >= 6
         ? squashed.replace(/[.\-]/g, "").includes(brand)
         : labels.some((l) => l === brand || (l.startsWith(brand) && SHORT_BRAND_SUFFIX.test(l.slice(brand.length))));
-    if (contains) return brand;
-  }
-  for (const brand of Object.keys(BRANDS)) {
-    if (brand.length < 6) continue;
-    const typo = labels.some(
-      (l) => l !== brand && !OFFICIAL_LABELS.has(l) && Math.abs(l.length - brand.length) <= 1 && levenshtein(l, brand) === 1
-    );
-    if (typo) return brand;
+    const hit =
+      contains ||
+      (brand.length >= 6 && labels.some((l) => l !== brand && Math.abs(l.length - brand.length) <= 1 && levenshtein(l, brand) === 1));
+    if (hit) return brand;
   }
   return null;
-}
-
-// Hosts that present themselves as a government service. Real ones end in .gov.vn.
-const GOV_SERVICE_WORDS = /(dichvucong|csgt|phatnguoi|nopphat|congan|vneid|thuedientu|bhxh|baohiemxahoi)/;
-
-/** True for a host that names a government service but is not under gov.vn, on a TLD that scammers favour or with gov.vn buried inside. */
-function govServiceLookalike(host: string): boolean {
-  if (host === "gov.vn" || host.endsWith(".gov.vn")) return false;
-  const squashed = host.replace(/[.\-]/g, "");
-  const named = GOV_SERVICE_WORDS.test(squashed) || /(^|[.\-])gov\.vn[.\-]/.test(host);
-  const tld = host.split(".").pop() ?? "";
-  return named && (BAD_TLDS.has(tld) || /(^|[.\-])gov\.vn[.\-]/.test(host));
 }
 
 /** A signal plus the weight it adds to the score (defined in schema.ts). Network detectors return these too. */
@@ -335,25 +274,6 @@ export function extractUrls(req: AnalyzeRequest): string[] {
   return Array.from(new Set(found.map((u) => u.replace(/[.,;:!?]+$/, "")))).slice(0, 20);
 }
 
-const LINK_TLDS = new Set([
-  "com", "net", "org", "vn", "info", "io", "me", "co", "biz", "app", "link", "ly", "gl", "cc", "tk", "ml",
-  ...Array.from(BAD_TLDS),
-]);
-
-/**
- * True when the text links to a host that is not an official domain of a known brand.
- * A bare word with a dot ("TP.HCM", "hoadon.zip") is not a link unless its ending is a real TLD.
- */
-export function hasUnofficialUrl(req: AnalyzeRequest): boolean {
-  return extractUrls(req).some((raw) => {
-    const explicit = /^(https?:\/\/|www\.)/i.test(raw);
-    const host = hostOf(raw);
-    if (!host) return explicit;
-    if (!explicit && !LINK_TLDS.has(host.split(".").pop() ?? "")) return false;
-    return !isOfficialBrandHost(host);
-  });
-}
-
 function urlSignals(raw: string): WeightedSignal[] {
   const out: WeightedSignal[] = [];
   let u: URL;
@@ -375,12 +295,11 @@ function urlSignals(raw: string): WeightedSignal[] {
   if (BAD_TLDS.has(tld)) add("bad_tld", "Đuôi tên miền hay bị lạm dụng cho lừa đảo", 20, `Đuôi .${tld} trong ${host}`);
   const brand = findBrandImpersonation(host);
   if (brand) add("brand_impersonation", `Tên miền giống thương hiệu "${brand}" nhưng không phải tên miền chính thức`, 55, `Tên miền: ${host}`);
-  else if (govServiceLookalike(host)) add("brand_impersonation", "Tên miền mạo danh cơ quan nhà nước hoặc dịch vụ công", 30, `Tên miền: ${host}`);
   if (u.protocol === "http:") add("no_https", "Liên kết không dùng HTTPS", 10, raw);
   return out;
 }
 
-export function recommendationFor(level: AnalyzeResponse["level"], preTransfer: boolean): string {
+function recommendationFor(level: AnalyzeResponse["level"], preTransfer: boolean): string {
   if (level === "high") {
     return preTransfer
       ? "Không chuyển tiền. Nhiều dấu hiệu lừa đảo. Hãy tự liên hệ tổ chức liên quan qua kênh chính thức trước khi làm gì tiếp."
@@ -415,8 +334,6 @@ export function analyzeHeuristic(req: AnalyzeRequest, extra: WeightedSignal[] = 
     for (const rule of TEXT_RULES) {
       const m = rule.pattern.exec(text);
       if (!m) continue;
-      if (rule.requires && ![rule.requires].flat().every((r) => r.test(text))) continue;
-      if (rule.unless && rule.unless.test(text)) continue;
       const start = map[m.index];
       const end = map[Math.min(m.index + m[0].length - 1, map.length - 1)] + 1;
       push({ code: rule.code, label: rule.label, weight: rule.weight, evidence: original.slice(start, end).slice(0, 500) });
