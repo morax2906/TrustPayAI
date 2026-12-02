@@ -1,8 +1,14 @@
-import { analyze } from "./analyze";
+import { getRiskEngine } from "@/lib/env";
+import { analyze, type RouteEvent } from "./analyze";
 import { saveScan } from "./history";
 import { networkSignals } from "./network";
 import type { AnalyzeRequest, AnalyzeResponse, SpendingContext, WeightedSignal } from "./schema";
 import { limitedHistoryNote, loadSpendingProfile, spendingSignals } from "./spending";
+
+/** Fixed codes only: never the content, the signals' evidence or user data. */
+function logRoute(event: RouteEvent): void {
+  console.info(JSON.stringify({ event: "risk_route", path: event.path, reason: event.reason, ai: event.ai }));
+}
 
 /**
  * Full scan for a signed-in user: context lookups in parallel (spending history, RDAP,
@@ -24,7 +30,7 @@ export async function runScan(
   ]);
 
   const extraSignals = [...(spending?.signals ?? []), ...external];
-  const result = withSpending(await analyze(req, { allowLlm: opts.allowLlm, extraSignals }), spending?.context);
+  const result = withSpending(await analyze(req, { allowLlm: opts.allowLlm, extraSignals, engine: getRiskEngine(), onRoute: logRoute }), spending?.context);
 
   // History is best effort: a failed write must not hide the result from the user.
   const scanId = await saveScan(userId, req, result).catch(() => undefined);

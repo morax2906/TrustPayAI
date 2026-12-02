@@ -66,3 +66,14 @@ export function getAiProxyConfig(env: NodeJS.ProcessEnv = process.env): AiProxyC
 export function isAiProxyConfigured(): boolean {
   return getAiProxyConfig() !== null;
 }
+
+export type RiskEngine = "v1" | "v2";
+
+/**
+ * Detection flow of POST /api/analyze. "v2" routes each scan (heuristic only, or heuristic plus a contextual
+ * model check). RISK_ENGINE=v1 restores the original flow, where the model sees every scan. Anything else is v2.
+ * Read directly from process.env, so a bad value cannot break code that calls getEnv().
+ */
+export function getRiskEngine(env: Record<string, string | undefined> = process.env): RiskEngine {
+  return env.RISK_ENGINE?.trim().toLowerCase() === "v1" ? "v1" : "v2";
+}
