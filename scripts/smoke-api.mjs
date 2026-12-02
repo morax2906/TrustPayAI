@@ -1,10 +1,10 @@
 /**
  * End-to-end smoke test against a running dev server. Run: node scripts/smoke-api.mjs [baseUrl]
  * Logs in as the demo user (seed) and exercises health, transactions, analyze and categorize.
- * Env: DEMO_PASSWORD (default Demo@12345).
+ * Account: nguyenvana@gmail.com (from the seed).
  */
 const base = process.argv[2] ?? "http://localhost:3000";
-const password = process.env.DEMO_PASSWORD ?? "Demo@12345";
+const password = "12345678";
 const jar = new Map();
 
 function remember(res) {
@@ -37,7 +37,7 @@ const csrf = await (await call("/api/auth/csrf")).json();
 const login = await call("/api/auth/callback/credentials", {
   method: "POST",
   headers: { "content-type": "application/x-www-form-urlencoded" },
-  body: new URLSearchParams({ csrfToken: csrf.csrfToken, email: "demo@trustpay.ai", password, json: "true" }),
+  body: new URLSearchParams({ csrfToken: csrf.csrfToken, email: "nguyenvana@gmail.com", password, json: "true" }),
 });
 const session = await (await call("/api/auth/session")).json();
 check("login as demo", Boolean(session?.user?.id), `login status=${login.status}`);

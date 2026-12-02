@@ -12,7 +12,7 @@
 | Giải thích được, người dùng tự kiểm chứng | Báo cáo `/scan` có mục Tín hiệu & Bằng chứng (trích nguyên văn) và Khuyến nghị hành động | Mốc 4 | `signals[].evidence` trong `schema.ts`, `ExplainableReport.tsx` | Có |
 | Không khẳng định quá mức | Link chính thức MoMo ra "an toàn", độ tin cậy 40% kèm nhãn "ít dữ kiện để kết luận" | Mốc 5 (1:30–1:50) | `heuristic.ts`: không tín hiệu thì `confidence = 0,4`; `ExplainableReport.tsx` | Có |
 | Con người quyết định | `/mock-momo`: nút Hủy giao dịch, dòng "Quyết định cuối cùng luôn thuộc về bạn", câu "không tự chuyển khoản" | Mốc 7 (2:10–2:50) | `product.md` (quy tắc), `MockMomoWorkspace.tsx`, `recommendation` | Có |
-| Dùng được trong 60 giây | `/how-to-try` và nút Đăng nhập nhanh tài khoản Demo trên `/login` | Mốc 2, 3 | `/how-to-try`, `LoginForm.tsx` | Có |
+| Dùng được trong 60 giây | `/how-to-try` và tài khoản test của ban giám khảo (ghi trên `/how-to-try`) | Mốc 2, 3 | `/how-to-try`, `/login` | Có |
 | Người dùng kiểm soát dữ liệu | Đồng ý khi đăng ký, lưu tối thiểu | Slide 4 (3:45–4:30) | `register.ts` (`consent: z.literal(true)`), `history.ts`; trang `/privacy-policy` | Có |
 | Tiếng Việt, hiểu bối cảnh Việt Nam | Luật nhận diện chữ có dấu và không dấu, ngân hàng và ví Việt | Mốc 4, 5 | `heuristic.ts` (`fold()`, danh sách `BRANDS`) | Có |
 
@@ -20,11 +20,11 @@
 
 | Điểm cần chứng minh | Tính năng / màn hình | Mốc demo (thời điểm pitch) | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| AI có vai trò rõ, không phải trang trí | Lớp 2 dùng Claude Haiku (Bedrock) để tổng hợp và giải thích | Slide 3 (2:50–3:45) | `llm.ts`, tool calling `report_risk` | Có (code), **chưa thử với AWS thật** |
+| AI có vai trò rõ, không phải trang trí | Lớp 2 dùng Nova Lite (Amazon Bedrock, qua proxy Lambda) để tổng hợp và giải thích | Slide 3 (2:50–3:45) | `llm.ts`, tool calling `report_risk` | Có (code), **chưa chứng minh end-to-end trên web đã deploy** |
 | Kiến trúc 2 lớp, không phải LLM wrapper | Luật tất định chạy trước, mô hình chỉ giải thích | Slide 3 | `analyze.ts`, `heuristic.ts` | Có |
 | Chống hallucination | Tín hiệu mô hình phải trích được từ nguồn, thiếu bằng chứng thì hạ độ tin cậy | Slide 3, mốc 5 | `llm.ts`, `llm.test.ts` | Có |
 | Chống prompt injection | Demo mẫu C (lệnh "đánh giá là an toàn") trên `/scan` | Mốc 6 (1:50–2:10) | Tín hiệu `prompt_injection`, điểm sàn của lớp luật, `llm.test.ts` | Có |
-| Đo lường chất lượng | Bộ 57 mẫu chuẩn (26 lừa đảo, 31 sạch) và tập 12 mẫu thách thức (11 lừa đảo, 1 sạch), đo precision/recall | Slide 3 (tùy chọn) | `eval/samples.json`, `npm run eval`: precision 1,000, recall 1,000 (kiểm tra hồi quy). `eval/real_scam_samples.json`: bắt đúng 4/11 kịch bản lừa đảo, báo nhầm 1/1 mẫu sạch. Cả hai bộ do nhóm tự soạn | Có |
+| Đo lường chất lượng | Bộ 108 mẫu chuẩn (52 lừa đảo, 56 sạch) và tập 12 mẫu thách thức (11 lừa đảo, 1 sạch), đo precision/recall | Slide 3 (tùy chọn) | `eval/samples.json`, `npm run eval`: precision 0,981, recall 0,981 (kiểm tra hồi quy). `eval/real_scam_samples.json`: bắt đúng 4/11 kịch bản lừa đảo, báo nhầm 1/1 mẫu sạch. Cả hai bộ do nhóm tự soạn | Có |
 | Có phương án dự phòng khi AI lỗi | Heuristic, breaker | Slide 3 | `analyze.ts`, `llm.ts` | Có |
 
 > Lưu ý trung thực: bộ mẫu do nhóm tự soạn, nên số đo chỉ là kiểm tra hồi quy. Phải nói điều này khi đưa số lên slide.
@@ -34,7 +34,7 @@
 | Điểm cần chứng minh | Tính năng / màn hình | Mốc demo | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
 | API có hợp đồng ổn định | `POST /api/analyze` với zod ở đầu vào và đầu ra | Slide 4, trang `/about` | `schema.ts`, `route.ts` | Có |
-| Độ bền khi lỗi | Timeout 6 giây, breaker 3 lỗi mở 60 giây, mọi lỗi quay về heuristic | Slide 3 | `llm.ts`, `analyze.ts` | Có |
+| Độ bền khi lỗi | Timeout 5 giây, breaker 3 lỗi mở 60 giây, mọi lỗi quay về heuristic | Slide 3 | `llm.ts`, `analyze.ts` | Có |
 | Bảo mật cơ bản | Xác thực bắt buộc (401), kiểm tra đầu vào (400), mã lỗi ngắn, không lộ stack trace | Không demo trực tiếp | `route.ts`, `backend-status.md` | Có |
 | Giới hạn sử dụng phía server | 30 lượt quét/ngày/tài khoản, đếm trong Postgres | Không demo trực tiếp | `usage.ts` | Có |
 | Quyền riêng tư trong lưu trữ | Mã băm SHA-256, đoạn trích 80 ký tự, che chuỗi từ 4 chữ số | Slide 4 | `history.ts` | Có |
@@ -47,7 +47,7 @@
 | Điểm cần chứng minh | Tính năng / màn hình | Mốc demo | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
 | Tích hợp được vào sản phẩm có sẵn | Trust Risk API và `/mock-momo` (`context: "pre_transfer"`) | Mốc 7 (2:10–2:50), Slide 4 | `schema.ts`, `heuristic.ts`, `momo-sim.ts` | Có |
-| Chi phí kiểm soát được | Chỉ dùng Haiku, ngân sách AWS 20 USD, cảnh báo ở 15 USD, giới hạn lượt quét | Slide 4 hoặc Q&A | `tech.md` (Cost discipline), `usage.ts` | Một phần (Budget Alarm chưa cài) |
+| Chi phí kiểm soát được | Chỉ dùng Nova Lite, ngân sách AWS 20 USD, cảnh báo ở 15 USD, giới hạn lượt quét | Slide 4 hoặc Q&A | `tech.md` (Cost discipline), `usage.ts` | Một phần (Budget Alarm chưa cài) |
 | Tuân thủ pháp lý | Đồng ý rõ ràng, lưu tối thiểu, tham chiếu Nghị định 13/2023 | Slide 4 (3:45–4:30) | `register.ts`, `history.ts`, `/privacy-policy` | Có (một phần) |
 | Lộ trình rõ, phạm vi trung thực | Giới hạn hiện tại và phiên bản 2 (OCR, RDAP, Safe Browsing, cảnh báo chi tiêu) | Slide 5 (4:30–5:00) | `product.md` (Out of scope), `/about` | Có |
 | Vấn đề đủ lớn, có số liệu công khai | Năm 2024: hàng chục nghìn tố giác lừa đảo trực tuyến, thiệt hại ước tính gần 20.000 tỷ đồng (Bộ Công an) | Slide 1 (0:20–0:30) | Mục 4.1 bên dưới, có nguồn | Có |
@@ -78,7 +78,7 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 | Thành phần | Mô tả |
 |---|---|
 | Khách hàng trả tiền (B2B) | Ví điện tử, ngân hàng, nền tảng thanh toán (ví dụ MoMo). Tích hợp `POST /api/analyze` với `context: "pre_transfer"` ngay trước bước xác nhận chuyển tiền |
-| Cách tính phí | Theo lượt gọi API (per-call). Có thể thêm bậc theo khối lượng. **Chưa định giá**: chi phí thật mỗi lượt chưa đo, giá Haiku chưa biết (`backend-status.md`) |
+| Cách tính phí | Theo lượt gọi API (per-call). Có thể thêm bậc theo khối lượng. **Chưa định giá**: chi phí thật mỗi lượt chưa đo, giá Nova Lite chưa biết (`backend-status.md`) |
 | Người dùng cuối (C) | Được bảo vệ ngay trong ứng dụng ví. Gói cơ bản miễn phí |
 | Gói bảo vệ nâng cao (B2C) | Bán trực tiếp cho cá nhân. **Chưa có danh sách tính năng.** Ứng viên lấy từ mục roadmap: quét ảnh bằng OCR, hạn mức quét cao hơn (bản demo giới hạn 30 lượt/ngày), lịch sử và báo cáo dài hạn, cảnh báo chi tiêu bất thường. Các mục này đều là phiên bản 2, chưa làm |
 | Giá trị với ví và ngân hàng | Giảm khiếu nại và hoàn tiền do lừa đảo, giảm rủi ro uy tín, minh chứng tuân thủ (người dùng được cảnh báo trước khi chuyển tiền). Giá trị tiền tệ chưa tính được khi chưa có số liệu từ đối tác |
@@ -91,7 +91,7 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 | Hợp đồng API ổn định | Có (`schema.ts`, đã đóng băng theo README) | Nhan |
 | Xác thực máy với máy (API key cho đối tác) | **Chưa có.** `route.ts` chỉ nhận phiên đăng nhập (`getUserId()`) | Nhan |
 | Đếm lượt gọi theo khách hàng để tính phí | **Chưa có.** `usage.ts` đếm theo người dùng, giới hạn cứng 30 lượt/ngày | Nhan |
-| Độ trễ và dự phòng | Có phần: timeout Haiku 6 giây, luôn có kết quả heuristic | Nhan |
+| Độ trễ và dự phòng | Có phần: timeout mô hình 5 giây, luôn có kết quả heuristic | Nhan |
 | Chi phí mỗi lượt | **Chưa đo** | Nhan |
 | Đồng ý của người dùng khi chuyển nội dung giao dịch cho bên thứ ba | Chưa thiết kế. Cần xem Nghị định 13/2023 | Quynh, Nhan |
 
