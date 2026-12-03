@@ -1,7 +1,7 @@
 /**
- * Messages for the simulated inbox (/inbox). Static demo data: TrustPay does not read real messages.
+ * Sample messages loaded into a user's inbox by `npm run seed:inbox` (scripts/seed-inbox.ts).
  * Senders and numbers are made up. `expected` is checked by inbox-sim.test.ts against the heuristic,
- * so the demo cannot drift when rules change.
+ * so the samples cannot drift when rules change.
  */
 
 export type InboxChannel = "sms" | "zalo" | "messenger";

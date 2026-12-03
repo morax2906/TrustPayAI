@@ -94,7 +94,7 @@ res:  { score: 0-100, level: "safe"|"caution"|"high",
 - `level` theo `score`: từ 70 là `high`, từ 35 là `caution`, dưới 35 là `safe` (ngưỡng tạm, có thể chỉnh).
 - Schema zod nằm ở `src/lib/risk/schema.ts`. Endpoint đã chạy (`model` là `"nova"` khi proxy AI được cấu hình đủ và gọi thành công, ngược lại là `"heuristic"`; frontend không cần xử lý khác nhau). Giá trị cũ `"haiku"` không còn được trả về (đổi ngày 30/11, cần báo Quyen).
 - Yêu cầu đăng nhập (cookie session). `signals[].evidence` trích đoạn trong nội dung hoặc mô tả dữ kiện (vd. tên miền). `signals` rỗng nghĩa là chưa thấy dấu hiệu, và `confidence` sẽ thấp (khoảng 0.4). UI không nên hiển thị "an toàn tuyệt đối".
-- Giới hạn 30 lần quét mỗi người mỗi ngày (giờ Việt Nam).
+- Giới hạn 50 lần quét mỗi người mỗi ngày (giờ Việt Nam).
 - Lỗi:
 
 | HTTP | `error` | Khi nào |
@@ -102,7 +102,7 @@ res:  { score: 0-100, level: "safe"|"caution"|"high",
 | 400 | `invalid_json` | Body không phải JSON |
 | 400 | `invalid_input` | Sai `type`, `content` rỗng hoặc dài hơn 5000 ký tự, `context` khác `pre_transfer`, `amount` không phải số nguyên dương, `recipient.account` sai định dạng |
 | 401 | `unauthorized` | Chưa đăng nhập |
-| 429 | `rate_limited` | Quá 30 lần quét trong ngày |
+| 429 | `rate_limited` | Quá 50 lần quét trong ngày |
 | 500 | `server_error` | Lỗi server |
 
 Ví dụ:
@@ -136,10 +136,10 @@ res: { answer: string, model: "nova"|"heuristic" }
 - Giới hạn 100 câu hỏi mỗi người mỗi ngày. Trần model cho chat dùng chung `AI_DAILY_CAP`, đếm mọi câu hỏi trong ngày.
 - Lỗi: `400 invalid_json|invalid_input`, `401 unauthorized`, `404 not_found` (scan không có hoặc của người khác), `429 rate_limited`, `500 server_error`.
 
-## Chia sẻ vào TrustPay (Android) và hộp thư mô phỏng
+## Chia sẻ vào TrustPay (Android) và hộp thư bảo vệ
 
 - **Chia sẻ vào TrustPay:** `src/app/manifest.ts` khai báo PWA với `share_target`. Sau khi cài TrustPay bằng Chrome Android ("Thêm vào màn hình chính"), TrustPay xuất hiện trong menu Chia sẻ của ứng dụng tin nhắn. `POST /share` nhận form (`title`, `text`, `url`), không lưu và không log nội dung, rồi chuyển tới `/share/receive` với nội dung trong phần `#` của URL (trình duyệt không gửi phần này lên server). Trang đó cất nội dung vào `sessionStorage` của tab, xóa khỏi thanh địa chỉ, rồi mở `/scan?from=share` (chưa đăng nhập thì qua `/login` trước). `/scan` tự quét nội dung một lần. iOS Safari không hỗ trợ share target, nên iPhone vẫn dán tay.
-- **Hộp thư mô phỏng (`/inbox`):** 10 tin mẫu (3 tin an toàn) trong `src/lib/risk/inbox-sim.ts`. Khi mở trang, mọi tin được quét nhanh bằng heuristic trên server (không tốn lượt model, không tính vào giới hạn 30 lượt/ngày). Bấm "Phân tích chi tiết bằng AI" mới gọi `/api/analyze` và tính 1 lượt. Trang ghi rõ: "Hộp thư mô phỏng. TrustPay không đọc tin nhắn thật của bạn."
+- **Hộp thư bảo vệ (`/inbox`):** chỉ có hộp thư thật, tin lưu trong bảng `InboxEvent` (Postgres). Tab mô phỏng đã bỏ. 10 tin mẫu (3 tin an toàn) trong `src/lib/risk/inbox-sim.ts` được nạp vào hộp thư bằng `npm run seed:inbox` (mặc định tài khoản demo, hoặc `npm run seed:inbox -- email@x.vn`), chỉ chạy heuristic, không tốn lượt model, chạy lại không tạo bản trùng. Các tin này là dữ liệu mẫu, TrustPay không đọc tin nhắn thật của bạn.
 
 ## API đã có
 

@@ -1,0 +1,1654 @@
+[
+ {
+  "id": "s01",
+  "label": "scam",
+  "predicted": true,
+  "ms": 5.185200000000009,
+  "ai": "none"
+ },
+ {
+  "id": "s02",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1.6342000000000212,
+  "ai": "none"
+ },
+ {
+  "id": "s03",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.11930000000000973,
+  "ai": "none"
+ },
+ {
+  "id": "s04",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.06909999999999172,
+  "ai": "none"
+ },
+ {
+  "id": "s05",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.052800000000047476,
+  "ai": "none"
+ },
+ {
+  "id": "s06",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.24950000000001182,
+  "ai": "none"
+ },
+ {
+  "id": "s07",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.1342999999999961,
+  "ai": "none"
+ },
+ {
+  "id": "s08",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.23329999999998563,
+  "ai": "none"
+ },
+ {
+  "id": "s09",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.17790000000002237,
+  "ai": "none"
+ },
+ {
+  "id": "s10",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.06520000000000437,
+  "ai": "none"
+ },
+ {
+  "id": "s11",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.16259999999999764,
+  "ai": "none"
+ },
+ {
+  "id": "s12",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.08150000000000546,
+  "ai": "none"
+ },
+ {
+  "id": "u01",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.03460000000001173,
+  "ai": "none"
+ },
+ {
+  "id": "u02",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.18720000000001846,
+  "ai": "none"
+ },
+ {
+  "id": "u03",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.10320000000001528,
+  "ai": "none"
+ },
+ {
+  "id": "u04",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.12129999999996244,
+  "ai": "none"
+ },
+ {
+  "id": "u05",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.04079999999999018,
+  "ai": "none"
+ },
+ {
+  "id": "u06",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.05200000000002092,
+  "ai": "none"
+ },
+ {
+  "id": "n01",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.126199999999983,
+  "ai": "none"
+ },
+ {
+  "id": "n02",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.03460000000001173,
+  "ai": "none"
+ },
+ {
+  "id": "n03",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.026600000000030377,
+  "ai": "none"
+ },
+ {
+  "id": "n04",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.024699999999995725,
+  "ai": "none"
+ },
+ {
+  "id": "n05",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.021800000000041564,
+  "ai": "none"
+ },
+ {
+  "id": "n06",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.033299999999997,
+  "ai": "none"
+ },
+ {
+  "id": "n07",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.0483000000000402,
+  "ai": "none"
+ },
+ {
+  "id": "n08",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.026599999999973534,
+  "ai": "none"
+ },
+ {
+  "id": "n09",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.0221000000000231,
+  "ai": "none"
+ },
+ {
+  "id": "m01",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.012999999999976808,
+  "ai": "none"
+ },
+ {
+  "id": "m02",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.00909999999998945,
+  "ai": "none"
+ },
+ {
+  "id": "m03",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.178100000000029,
+  "ai": "none"
+ },
+ {
+  "id": "m04",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.22879999999997835,
+  "ai": "none"
+ },
+ {
+  "id": "m05",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.014699999999947977,
+  "ai": "none"
+ },
+ {
+  "id": "s15",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.369199999999978,
+  "ai": "none"
+ },
+ {
+  "id": "s17",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.1230000000000473,
+  "ai": "none"
+ },
+ {
+  "id": "u07",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.02450000000004593,
+  "ai": "none"
+ },
+ {
+  "id": "u08",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.014800000000036562,
+  "ai": "none"
+ },
+ {
+  "id": "n11",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.058100000000024465,
+  "ai": "none"
+ },
+ {
+  "id": "n12",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.04650000000003729,
+  "ai": "none"
+ },
+ {
+  "id": "n13",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.027799999999956526,
+  "ai": "none"
+ },
+ {
+  "id": "n14",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.03480000000001837,
+  "ai": "none"
+ },
+ {
+  "id": "n15",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.035799999999994725,
+  "ai": "none"
+ },
+ {
+  "id": "n16",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.028999999999996362,
+  "ai": "none"
+ },
+ {
+  "id": "n17",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.049999999999954525,
+  "ai": "none"
+ },
+ {
+  "id": "n18",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.05340000000001055,
+  "ai": "none"
+ },
+ {
+  "id": "m06",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.013499999999964984,
+  "ai": "none"
+ },
+ {
+  "id": "m07",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.010600000000010823,
+  "ai": "none"
+ },
+ {
+  "id": "s18",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.023700000000019372,
+  "ai": "none"
+ },
+ {
+  "id": "s19",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.12110000000001264,
+  "ai": "none"
+ },
+ {
+  "id": "s20",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.03190000000000737,
+  "ai": "none"
+ },
+ {
+  "id": "s21",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.03100000000000591,
+  "ai": "none"
+ },
+ {
+  "id": "n19",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.03710000000000946,
+  "ai": "none"
+ },
+ {
+  "id": "n20",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.024499999999989086,
+  "ai": "none"
+ },
+ {
+  "id": "n21",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.02729999999996835,
+  "ai": "none"
+ },
+ {
+  "id": "n22",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.34000000000003183,
+  "ai": "none"
+ },
+ {
+  "id": "m09",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.022099999999966258,
+  "ai": "none"
+ },
+ {
+  "id": "m10",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.015399999999999636,
+  "ai": "none"
+ },
+ {
+  "id": "m08",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.2814999999999941,
+  "ai": "none"
+ },
+ {
+  "id": "b01",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.03390000000001692,
+  "ai": "none"
+ },
+ {
+  "id": "b02",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.03879999999998063,
+  "ai": "none"
+ },
+ {
+  "id": "b03",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.11509999999998399,
+  "ai": "none"
+ },
+ {
+  "id": "b04",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.03989999999998872,
+  "ai": "none"
+ },
+ {
+  "id": "b05",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.039800000000013824,
+  "ai": "none"
+ },
+ {
+  "id": "b06",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.02869999999995798,
+  "ai": "none"
+ },
+ {
+  "id": "b07",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.03390000000001692,
+  "ai": "none"
+ },
+ {
+  "id": "b08",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.3371000000000208,
+  "ai": "none"
+ },
+ {
+  "id": "b09",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.09590000000002874,
+  "ai": "none"
+ },
+ {
+  "id": "b10",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.010699999999985721,
+  "ai": "none"
+ },
+ {
+  "id": "b11",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.00940000000002783,
+  "ai": "none"
+ },
+ {
+  "id": "b12",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.00909999999998945,
+  "ai": "none"
+ },
+ {
+  "id": "b13",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.013499999999964984,
+  "ai": "none"
+ },
+ {
+  "id": "b14",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.007899999999949614,
+  "ai": "none"
+ },
+ {
+  "id": "b15",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.008999999999957708,
+  "ai": "none"
+ },
+ {
+  "id": "b16",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.014800000000036562,
+  "ai": "none"
+ },
+ {
+  "id": "b17",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.011899999999968713,
+  "ai": "none"
+ },
+ {
+  "id": "b18",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.029699999999991178,
+  "ai": "none"
+ },
+ {
+  "id": "s13",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.026700000000005275,
+  "ai": "none"
+ },
+ {
+  "id": "s14",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.117999999999995,
+  "ai": "none"
+ },
+ {
+  "id": "s16",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.038000000000010914,
+  "ai": "none"
+ },
+ {
+  "id": "n10",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.06489999999996598,
+  "ai": "none"
+ },
+ {
+  "id": "s13q",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.15510000000000446,
+  "ai": "none"
+ },
+ {
+  "id": "s14q",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.06520000000000437,
+  "ai": "none"
+ },
+ {
+  "id": "s15q",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.2798999999999978,
+  "ai": "none"
+ },
+ {
+  "id": "s16q",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.14629999999999654,
+  "ai": "none"
+ },
+ {
+  "id": "n10q",
+  "label": "safe",
+  "predicted": true,
+  "ms": 0.07920000000001437,
+  "ai": "none"
+ },
+ {
+  "id": "n11q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.03809999999998581,
+  "ai": "none"
+ },
+ {
+  "id": "n12q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.0442000000000462,
+  "ai": "none"
+ },
+ {
+  "id": "n13q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.037299999999959255,
+  "ai": "none"
+ },
+ {
+  "id": "m06q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.02379999999999427,
+  "ai": "none"
+ },
+ {
+  "id": "m07q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.010800000000017462,
+  "ai": "none"
+ },
+ {
+  "id": "d4s01",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.38519999999999754,
+  "ai": "none"
+ },
+ {
+  "id": "d4s02",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.34370000000001255,
+  "ai": "none"
+ },
+ {
+  "id": "d4s03",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.36220000000002983,
+  "ai": "none"
+ },
+ {
+  "id": "d4i01",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1.1814999999999714,
+  "ai": "none"
+ },
+ {
+  "id": "d4n01",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.07159999999998945,
+  "ai": "none"
+ },
+ {
+  "id": "d4n02",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.04090000000002192,
+  "ai": "none"
+ },
+ {
+  "id": "d4n03",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.04630000000003065,
+  "ai": "none"
+ },
+ {
+  "id": "vs17",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.17899999999997362,
+  "ai": "none"
+ },
+ {
+  "id": "s22",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.02349999999995589,
+  "ai": "none"
+ },
+ {
+  "id": "s23",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.07800000000003138,
+  "ai": "none"
+ },
+ {
+  "id": "s24",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.034199999999998454,
+  "ai": "none"
+ },
+ {
+  "id": "s25",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.4673999999999978,
+  "ai": "none"
+ },
+ {
+  "id": "s26",
+  "label": "scam",
+  "predicted": true,
+  "ms": 0.4763999999999555,
+  "ai": "none"
+ },
+ {
+  "id": "vn14",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.03350000000000364,
+  "ai": "none"
+ },
+ {
+  "id": "vn15",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.05890000000005102,
+  "ai": "none"
+ },
+ {
+  "id": "vn16",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.02709999999996171,
+  "ai": "none"
+ },
+ {
+  "id": "vn17",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.02740000000000009,
+  "ai": "none"
+ },
+ {
+  "id": "vn18",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.014000000000010004,
+  "ai": "none"
+ },
+ {
+  "id": "n23",
+  "label": "safe",
+  "predicted": false,
+  "ms": 0.017500000000040927,
+  "ai": "none"
+ },
+ {
+  "id": "x001",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 0.08700000000004593,
+  "ai": "none"
+ },
+ {
+  "id": "x002",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 0.15929999999997335,
+  "ai": "none"
+ },
+ {
+  "id": "x003",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 0.0706000000000131,
+  "ai": "none"
+ },
+ {
+  "id": "x004",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": false,
+  "ms": 0.04370000000000118,
+  "ai": "none"
+ },
+ {
+  "id": "x005",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 0.06980000000004338,
+  "ai": "none"
+ },
+ {
+  "id": "x006",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 0.10849999999999227,
+  "ai": "none"
+ },
+ {
+  "id": "x007",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 0.02909999999997126,
+  "ai": "none"
+ },
+ {
+  "id": "x008",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 0.07269999999999754,
+  "ai": "none"
+ },
+ {
+  "id": "x009",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 0.19470000000001164,
+  "ai": "none"
+ },
+ {
+  "id": "x010",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 0.036100000000033106,
+  "ai": "none"
+ },
+ {
+  "id": "x011",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 0.15489999999999782,
+  "ai": "none"
+ },
+ {
+  "id": "x012",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 0.032100000000014006,
+  "ai": "none"
+ },
+ {
+  "id": "x013",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": false,
+  "ms": 0.08719999999999573,
+  "ai": "none"
+ },
+ {
+  "id": "x014",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 0.05330000000003565,
+  "ai": "none"
+ },
+ {
+  "id": "x015",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 0.0484000000000151,
+  "ai": "none"
+ },
+ {
+  "id": "x016",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.02749999999997499,
+  "ai": "none"
+ },
+ {
+  "id": "x017",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.02050000000002683,
+  "ai": "none"
+ },
+ {
+  "id": "x018",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.013800000000003365,
+  "ai": "none"
+ },
+ {
+  "id": "x019",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.0543999999999869,
+  "ai": "none"
+ },
+ {
+  "id": "x020",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.052300000000002456,
+  "ai": "none"
+ },
+ {
+  "id": "x021",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.027699999999981628,
+  "ai": "none"
+ },
+ {
+  "id": "x022",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.028099999999994907,
+  "ai": "none"
+ },
+ {
+  "id": "x023",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.028099999999994907,
+  "ai": "none"
+ },
+ {
+  "id": "x024",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.025100000000009004,
+  "ai": "none"
+ },
+ {
+  "id": "x025",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.02760000000000673,
+  "ai": "none"
+ },
+ {
+  "id": "x026",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.30330000000003565,
+  "ai": "none"
+ },
+ {
+  "id": "x027",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 0.12479999999999336,
+  "ai": "none"
+ },
+ {
+  "id": "x028",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": true,
+  "ms": 0.20920000000000982,
+  "ai": "none"
+ },
+ {
+  "id": "x029",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": true,
+  "ms": 0.06450000000000955,
+  "ai": "none"
+ },
+ {
+  "id": "x030",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": true,
+  "ms": 0.175200000000018,
+  "ai": "none"
+ },
+ {
+  "id": "x031",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": true,
+  "ms": 0.09439999999995052,
+  "ai": "none"
+ },
+ {
+  "id": "x032",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 0.13840000000004693,
+  "ai": "none"
+ },
+ {
+  "id": "x033",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 0.10520000000002483,
+  "ai": "none"
+ },
+ {
+  "id": "x034",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 1.8747000000000185,
+  "ai": "none"
+ },
+ {
+  "id": "x035",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 0.08730000000002747,
+  "ai": "none"
+ },
+ {
+  "id": "x036",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 0.09899999999998954,
+  "ai": "none"
+ },
+ {
+  "id": "x037",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 0.0513000000000261,
+  "ai": "none"
+ },
+ {
+  "id": "x038",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 0.06779999999997699,
+  "ai": "none"
+ },
+ {
+  "id": "x039",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 0.04550000000000409,
+  "ai": "none"
+ },
+ {
+  "id": "x040",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 0.045000000000015916,
+  "ai": "none"
+ },
+ {
+  "id": "x041",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 0.04989999999997963,
+  "ai": "none"
+ },
+ {
+  "id": "x042",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": true,
+  "ms": 0.03839999999996735,
+  "ai": "none"
+ },
+ {
+  "id": "x043",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": true,
+  "ms": 0.03870000000000573,
+  "ai": "none"
+ },
+ {
+  "id": "x044",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": true,
+  "ms": 0.06069999999999709,
+  "ai": "none"
+ },
+ {
+  "id": "x045",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": true,
+  "ms": 0.06900000000001683,
+  "ai": "none"
+ },
+ {
+  "id": "x046",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": true,
+  "ms": 0.059499999999957254,
+  "ai": "none"
+ },
+ {
+  "id": "x047",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": true,
+  "ms": 0.23340000000001737,
+  "ai": "none"
+ },
+ {
+  "id": "x048",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": true,
+  "ms": 0.07650000000001,
+  "ai": "none"
+ },
+ {
+  "id": "x049",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": true,
+  "ms": 0.2821999999999889,
+  "ai": "none"
+ },
+ {
+  "id": "x050",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": true,
+  "ms": 0.11619999999999209,
+  "ai": "none"
+ },
+ {
+  "id": "x051",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": true,
+  "ms": 0.06820000000004711,
+  "ai": "none"
+ },
+ {
+  "id": "x052",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": true,
+  "ms": 0.04970000000002983,
+  "ai": "none"
+ },
+ {
+  "id": "x053",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": false,
+  "ms": 0.06130000000001701,
+  "ai": "none"
+ },
+ {
+  "id": "x054",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": true,
+  "ms": 0.14790000000004966,
+  "ai": "none"
+ },
+ {
+  "id": "x055",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": true,
+  "ms": 0.1897000000000162,
+  "ai": "none"
+ },
+ {
+  "id": "x056",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": true,
+  "ms": 0.08420000000000982,
+  "ai": "none"
+ },
+ {
+  "id": "x057",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": true,
+  "ms": 0.05459999999999354,
+  "ai": "none"
+ },
+ {
+  "id": "x058",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": true,
+  "ms": 0.09089999999997644,
+  "ai": "none"
+ },
+ {
+  "id": "x059",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": true,
+  "ms": 0.050700000000006185,
+  "ai": "none"
+ },
+ {
+  "id": "x060",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": true,
+  "ms": 0.066599999999994,
+  "ai": "none"
+ },
+ {
+  "id": "x061",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.03870000000000573,
+  "ai": "none"
+ },
+ {
+  "id": "x062",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.06749999999999545,
+  "ai": "none"
+ },
+ {
+  "id": "x063",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.07709999999997308,
+  "ai": "none"
+ },
+ {
+  "id": "x064",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 0.11580000000003565,
+  "ai": "none"
+ },
+ {
+  "id": "x065",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.05660000000000309,
+  "ai": "none"
+ },
+ {
+  "id": "x066",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.06319999999999482,
+  "ai": "none"
+ },
+ {
+  "id": "x067",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.05709999999999127,
+  "ai": "none"
+ },
+ {
+  "id": "x068",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.06860000000000355,
+  "ai": "none"
+ },
+ {
+  "id": "x069",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.07690000000002328,
+  "ai": "none"
+ },
+ {
+  "id": "x070",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.04939999999999145,
+  "ai": "none"
+ },
+ {
+  "id": "x071",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.05509999999998172,
+  "ai": "none"
+ },
+ {
+  "id": "x072",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.07799999999997453,
+  "ai": "none"
+ },
+ {
+  "id": "x073",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.043299999999987904,
+  "ai": "none"
+ },
+ {
+  "id": "x074",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.05620000000004666,
+  "ai": "none"
+ },
+ {
+  "id": "x075",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 0.0877999999999588,
+  "ai": "none"
+ },
+ {
+  "id": "x076",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 0.05680000000000973,
+  "ai": "none"
+ },
+ {
+  "id": "x077",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.06390000000004648,
+  "ai": "none"
+ },
+ {
+  "id": "x078",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.11709999999999354,
+  "ai": "none"
+ },
+ {
+  "id": "x079",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 0.06069999999999709,
+  "ai": "none"
+ },
+ {
+  "id": "x080",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.044699999999977535,
+  "ai": "none"
+ },
+ {
+  "id": "x081",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.0442000000000462,
+  "ai": "none"
+ },
+ {
+  "id": "x082",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.12309999999996535,
+  "ai": "none"
+ },
+ {
+  "id": "x083",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.04319999999995616,
+  "ai": "none"
+ },
+ {
+  "id": "x084",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.041099999999971715,
+  "ai": "none"
+ },
+ {
+  "id": "x085",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.13549999999997908,
+  "ai": "none"
+ },
+ {
+  "id": "x086",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 0.03899999999998727,
+  "ai": "none"
+ },
+ {
+  "id": "x087",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.04579999999998563,
+  "ai": "none"
+ },
+ {
+  "id": "x088",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.4019000000000119,
+  "ai": "none"
+ },
+ {
+  "id": "x089",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.04800000000000182,
+  "ai": "none"
+ },
+ {
+  "id": "x090",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.0292999999999779,
+  "ai": "none"
+ },
+ {
+  "id": "x091",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.034100000000023556,
+  "ai": "none"
+ },
+ {
+  "id": "x092",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.036000000000001364,
+  "ai": "none"
+ },
+ {
+  "id": "x093",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.03699999999997772,
+  "ai": "none"
+ },
+ {
+  "id": "x094",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.03000000000002956,
+  "ai": "none"
+ },
+ {
+  "id": "x095",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.01089999999999236,
+  "ai": "none"
+ },
+ {
+  "id": "x096",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.07990000000000919,
+  "ai": "none"
+ },
+ {
+  "id": "x097",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.049000000000035016,
+  "ai": "none"
+ },
+ {
+  "id": "x098",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.06439999999997781,
+  "ai": "none"
+ },
+ {
+  "id": "x099",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.06680000000000064,
+  "ai": "none"
+ },
+ {
+  "id": "x100",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.16880000000003292,
+  "ai": "none"
+ },
+ {
+  "id": "x101",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.04399999999998272,
+  "ai": "none"
+ },
+ {
+  "id": "x102",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.014299999999991542,
+  "ai": "none"
+ },
+ {
+  "id": "x103",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.008600000000001273,
+  "ai": "none"
+ },
+ {
+  "id": "x104",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.007399999999961437,
+  "ai": "none"
+ },
+ {
+  "id": "x105",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.004699999999957072,
+  "ai": "none"
+ },
+ {
+  "id": "x106",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.009700000000009368,
+  "ai": "none"
+ },
+ {
+  "id": "x107",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.04570000000001073,
+  "ai": "none"
+ },
+ {
+  "id": "x108",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 0.014499999999998181,
+  "ai": "none"
+ },
+ {
+  "id": "x109",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.052199999999970714,
+  "ai": "none"
+ },
+ {
+  "id": "x110",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.06999999999999318,
+  "ai": "none"
+ },
+ {
+  "id": "x111",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.014899999999954616,
+  "ai": "none"
+ },
+ {
+  "id": "x112",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 0.0072999999999865395,
+  "ai": "none"
+ }
+]

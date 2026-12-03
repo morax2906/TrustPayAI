@@ -10,7 +10,7 @@ Cập nhật file này khi hoàn thành một mốc D*. Lịch chi tiết: `docs
 - Seed: 10 danh mục, `nguyenvana@gmail.com` / `12345678` (tài khoản test cho ban giám khảo, mật khẩu cố định trong `prisma/seed.ts`), 50 giao dịch. `scripts/bedrock-smoke.ts`.
 
 ## Đã có (D3, D5 phần lớn)
-- `POST /api/analyze` (contract trong README, đã báo Quyen qua README). Luồng: session, validate, `consumeScan` (30/ngày/người), `haikuAllowed` (trần Haiku toàn hệ thống), `analyze`, `saveScan` (best effort).
+- `POST /api/analyze` (contract trong README, đã báo Quyen qua README). Luồng: session, validate, `consumeScan` (50/ngày/người), `haikuAllowed` (trần Haiku toàn hệ thống), `analyze`, `saveScan` (best effort).
 - `src/lib/risk/`: `schema.ts` (zod; ngưỡng 70 = high, 35 = caution, tạm thời), `heuristic.ts` (lớp tất định, offline), `llm.ts` (Haiku qua Bedrock Converse + tool calling), `analyze.ts` (điều phối + fallback), `usage.ts` (giới hạn ngày, trần Haiku), `history.ts` (lưu hash + excerpt đã che số + `result` chỉ gồm code/label, không lưu evidence).
 - Guardrail LLM: nội dung người dùng bọc trong `<content>`; khối "findings" chỉ chứa signal code; signal của model phải có evidence nằm trong nội dung gốc (tối thiểu 4 ký tự), nếu không thì bị loại; điểm tất định là mức sàn; không có signal nào của model được xác minh thì giữ nguyên điểm và recommendation tất định; recommendation của model chỉ dùng khi cùng level; circuit breaker 3 lần lỗi thì nghỉ 60 giây; timeout 5 giây.
 - Heuristic: OTP chỉ tính khi là yêu cầu (động từ gửi/cung cấp/đọc... gần "OTP"), không tính tin nhắn thông báo OTP hay lời cảnh báo "không chia sẻ". Prompt injection tự nó đủ lên `caution` (40). Bỏ ký tự zero-width trước khi so khớp. Quét tối đa 20 URL.

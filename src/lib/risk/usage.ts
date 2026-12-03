@@ -2,7 +2,7 @@ import type { UsageKind } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 
-export const SCAN_DAILY_LIMIT = 30;
+export const SCAN_DAILY_LIMIT = 50;
 export const CHAT_DAILY_LIMIT = 100;
 /** Max model categorization batches per user per day. */
 export const CATEGORIZE_DAILY_BATCHES = 10;
