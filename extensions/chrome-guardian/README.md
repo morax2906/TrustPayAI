@@ -7,8 +7,8 @@ Tiện ích trình duyệt giúp đưa tin nhắn thật vào **Hộp thư bảo
 
 ## Cách cài đặt & cập nhật
 
-1. Mở ứng dụng TrustPay AI (mặc định `http://localhost:3000`), đăng nhập và vào **Hộp thư bảo vệ** (`/inbox`) -> tab **Hộp thư thật**.
+1. Mở ứng dụng TrustPay AI (mặc định `https://trust-pay-ai-rust.vercel.app`), đăng nhập và vào **Hộp thư bảo vệ** (`/inbox`) -> tab **Hộp thư thật**.
 2. Trong mục **Kênh thu thập tin nhắn thật**, tạo một kênh mới loại `Chrome Extension` và sao chép token `tp_live_...`.
 3. Mở Chrome hoặc Edge, truy cập `chrome://extensions` (hoặc `edge://extensions`), bật **Developer mode** (Chế độ dành cho nhà phát triển).
 4. Bấm **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục `extensions/chrome-guardian` (nếu vừa cập nhật code extension, hãy bấm nút **Reload ↻** trên thẻ extension).
-5. Bấm vào biểu tượng TrustPay trên thanh công cụ -> nhập URL máy chủ (`http://localhost:3000` hoặc URL Vercel), dán token -> bấm **Lưu cài đặt** -> bấm **Thử kết nối** hoặc **Quét các tab Zalo / Gmail / Messenger đang mở**.
+5. Bấm vào biểu tượng TrustPay trên thanh công cụ -> kiểm tra URL máy chủ (mặc định `https://trust-pay-ai-rust.vercel.app`, hoặc đổi sang `http://localhost:3000` khi chạy local), dán token -> bấm **Lưu cài đặt** -> mở sẵn 3 tab `https://www.facebook.com/messages`, `https://chat.zalo.me/` và `https://mail.google.com/` rồi bấm **Thử kết nối** hoặc **Quét các tab Zalo / Gmail / Messenger đang mở**.

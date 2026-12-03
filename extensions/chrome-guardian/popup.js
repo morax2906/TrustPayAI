@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE = "http://localhost:3000";
+const DEFAULT_API_BASE = "https://trust-pay-ai-rust.vercel.app";
 
 const form = document.getElementById("settings-form");
 const apiUrlInput = document.getElementById("api-url");

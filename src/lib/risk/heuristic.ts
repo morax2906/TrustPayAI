@@ -14,47 +14,63 @@ const TEXT_RULES: Rule[] = [
     label: "Yêu cầu cung cấp mã OTP / mã xác thực",
     weight: 35,
     pattern:
-      /(?<!\bkhong )(?<!\bdung )\b(cung cap|gui|nhap|doc|cho|chia se|xac nhan|ib|inbox)\b[^.\n]{0,25}\b(otp|0tp|o\.t\.p|ma xac thuc|ma xac nhan|ma bao mat)\b|\b(otp|0tp|ma xac thuc|ma xac nhan|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho chung toi|cho nhan vien|cho admin|vao (link|duong dan|website))\b/,
+      /(?<!\bkhong )(?<!\bdung )(?<!\bkhong duoc )(?<!\btuyet doi khong )\b(cung cap|gui|nhap|doc|cho|xin|chia se|xac nhan|chuyen tiep|ib|inbox)\b[^.\n]{0,25}\b(otp|0tp|o\.t\.p|ma xac thuc|ma xac nhan|ma xac minh|ma bao mat|ma code)\b|\b(otp|0tp|o\.t\.p|ma xac thuc|ma xac nhan|ma xac minh|ma bao mat)\b[^.\n]{0,20}\b(cho toi|cho minh|cho em|cho chung toi|cho nhan vien|cho admin|vao (link|duong dan|website))\b/,
   },
   {
     code: "credential_request",
     label: "Yêu cầu mật khẩu, mã PIN hoặc thông tin thẻ",
     weight: 30,
     pattern:
-      /\b(mat khau|ma pin|cvv|so the|thong tin the|dang nhap lai|xac minh tai khoan|xac thuc tai khoan|cap nhat thong tin (tai khoan|the|ngan hang)|(gui|chup|cung cap) (anh |hinh )?(cccd|can cuoc|cmnd))\b/,
+      /\b(mat khau|ma pin|cvv|so the|thong tin the|chup[^.\n]{0,15}\b(the|cccd|can cuoc|cmnd)|dang nhap lai|xac minh tai khoan|xac thuc tai khoan|cap nhat (lai )?(sinh trac hoc|thong tin (tai khoan|the|ngan hang|dinh danh|vneid))|(gui|chup|cung cap|bo sung) (anh |hinh )?(cccd|can cuoc|cmnd|dinh danh)|sinh trac hoc|seed phrase|private key|cum tu khoi phuc|ma khoi phuc vi)\b/,
   },
   {
     code: "urgency",
     label: "Tạo áp lực phải hành động gấp",
     weight: 20,
     pattern:
-      /\b(khan cap|ngay lap tuc|trong vong \d+ ?(gio|h|phut)|bi khoa|bj khoa|bi kh0a|tam khoa|se bi khoa|khoa vinh vien|het han|cang som cang tot|urgent|immediately)\b/,
+      /\b(khan cap|ngay lap tuc|trong vong \d+ ?(gio|h|phut)|trong \d+ (gio|h) (toi|nua)|chi con \d+ (phut|gio|suat)|co hoi cuoi|sap het han|bi khoa|bj khoa|bi kh0a|tam khoa|se bi khoa|khoa vinh vien|bi han che|tam ngung|dinh chi|het han|cang som cang tot|khoi to|cuong che|truy to|lenh truy na|urgent|immediately)\b/,
   },
   {
     code: "prize_bait",
     label: "Dụ nhận thưởng / quà tặng",
     weight: 25,
-    pattern: /\b(trung thuong|nhan qua|qua tang mien phi|hoan tien|nhan ngay \d+|voucher mien phi)\b/,
+    pattern:
+      /\b(trung thuong|co hoi trung|trung (giai|qua|iphone|ipad|macbook|samsung|vang|xe may|xe sh|tien mat)|mo thuong|quay thuong|boc tham trung|vong quay may man|nhan qua|qua tang mien phi|tang mien phi|nhan thuong|hoan tien|voucher mien phi|tri an khach hang)\b|\b(nhan ngay|nhan (len )?den) (?:\$\s*\d+|\d+(?:[.,]\d+)?\s*(?:k|m|tr|trieu|cu|usd|d|qua)?\b)/,
+  },
+  {
+    code: "micro_payment_bait",
+    label: "Mồi bỏ số tiền nhỏ / mời bạn bè để nhận thưởng lớn",
+    weight: 20,
+    pattern:
+      /(?:^|[\s\W])(?:\$|usd\s*|usdt\s*)0*[1-9]\d*(?:[.,]\d+)?[^.\n]{0,35}\b(trung|co hoi|mo thuong|nhan (?:ngay|den|thuong|qua)|so huu|iphone|samsung|macbook)\b|\b(?:chi|chi voi|tu)\s+(?:\d+(?:[.,]\d+)?\s*(?:k|nghin|ngan|d|vnd|usd)|0\s*d)\b[^.\n]{0,35}\b(trung|co hoi trung|mo thuong|nhan (?:ngay|thuong)|so huu|iphone|macbook)\b|\b(moi ban be|gioi thieu ban|tuyen ref|tuyen f1|chia se link)[^.\n]{0,30}\b(nhan|thuong|hoa hong|tien)\b/,
+  },
+  {
+    code: "crypto_gambling_scam",
+    label: "Mời chào sàn dự đoán, cá cược hoặc mở thưởng on-chain / crypto",
+    weight: 35,
+    pattern:
+      /\b(san du doan|du doan phi tap trung|prediction market|(?:mo thuong|quay thuong|ket qua|ty le)[^.\n]{0,20}\bon-?chain|tai xiu|no hu|ban ca doi thuong|game bai doi thuong|xoc dia|ca do|ca cuoc|nha cai uy tin|keo (?:thom|vip|chac thang)|san (?:coin|crypto|tien ao|nhi phan|forex)[^.\n]{0,25}\b(?:tang truong|loi nhuan|bao lai|uy tin)|claim (?:token|reward|usdt|airdrop)|airdrop[^.\n]{0,25}\b(?:nhan|claim|ket noi vi|mien phi)|ket noi vi|connect wallet|duyet hop dong)\b/,
   },
   {
     code: "authority_impersonation",
     label: "Mạo danh cơ quan chức năng hoặc ngân hàng",
     weight: 25,
-    pattern: /\b(cong an (?!luong|viec|ty)|vien kiem sat|toa an|co quan dieu tra|bo cong an|lenh bat|nhan vien ngan hang|phat nguoi)\b/,
+    pattern:
+      /\b(cong an (?!luong|viec|ty)|canh sat|vien kiem sat|toa an|co quan dieu tra|bo cong an|cuc (?:thue|hai quan|an ninh mang|canh sat)|lenh bat|trieu tap|nhan vien ngan hang|tong dai (?:ngan hang|vien thong|bao hiem)|phat nguoi)\b/,
   },
   {
     code: "delivery_scam",
     label: "Giả danh giao hàng / bưu phẩm để thu phí",
     weight: 25,
     pattern:
-      /\b(giao hang (khong thanh cong|that bai)|buu (kien|pham)[^.\n]{0,30}\b(bi giu|tam giu|hai quan)|phi (ship|giao hang|van chuyen|luu kho|thong quan)\b[^.\n]{0,10}\b(bo sung|phat sinh)|cap nhat (lai )?dia chi)\b/,
+      /\b(giao hang (khong thanh cong|that bai)|(?:don hang|buu (?:kien|pham))[^.\n]{0,30}\b(bi giu|tam giu|hai quan|cho xu ly)|phi (ship|giao hang|van chuyen|luu kho|thong quan|boi thuong)\b[^.\n]{0,15}\b(bo sung|phat sinh|truoc)|cap nhat (lai )?dia chi)\b/,
   },
   {
     code: "job_scam",
     label: "Mời làm việc online / làm nhiệm vụ kiếm tiền",
     weight: 35,
     pattern:
-      /\b(viec nhe luong cao|lam nhiem vu|nhan nhiem vu|don hang ao|tha tim[^.\n]{0,30}\b(nhan|kiem) tien|like (video|san pham|bai)[^.\n]{0,30}\b(nhan|kiem) tien|nap tien[^.\n]{0,20}\bnhiem vu)\b/,
+      /\b(viec nhe luong cao|tuyen (?:ctv|cong tac vien)[^.\n]{0,25}\b(?:online|tai nha|chot don|shopee|lazada|tiktok|tiki)|chot don (?:ao )?(?:nhan|kiem|huong) (?:tien|hoa hong)|lam nhiem vu|nhan nhiem vu|don hang ao|tang tuong tac[^.\n]{0,20}\b(?:kiem|nhan) tien|tha tim[^.\n]{0,30}\b(nhan|kiem) tien|like (video|san pham|bai)[^.\n]{0,30}\b(nhan|kiem) tien|nap tien[^.\n]{0,20}\bnhiem vu)\b/,
   },
   {
     code: "wrong_transfer",
@@ -62,14 +78,21 @@ const TEXT_RULES: Rule[] = [
     weight: 35,
     pattern:
       // Only the request form ("chuyển lại giúp em"), not a report that money was returned.
-      /\b(chuyen khoan|chuyen|ck) nham\b[^.\n]{0,60}\b(chuyen lai|tra lai|hoan lai|gui lai|ck lai)\b[^.\n]{0,20}\b(giup|gium|dum|voi|vao so|vao tai khoan|vao stk)\b/,
+      /\b(chuyen khoan|chuyen|ck) nham\b[^.\n]{0,60}\b(chuyen lai|tra lai|hoan lai|gui lai|ck lai)\b[^.\n]{0,25}\b(giup|gium|dum|voi|cho (?:em|anh|chi|toi|minh)|vao so|vao tai khoan|vao stk)\b/,
   },
   {
     code: "investment_scam",
     label: "Hứa hẹn lợi nhuận đầu tư bất thường",
     weight: 35,
     pattern:
-      /\b(cam ket loi nhuan|bao lai|nhan (doi|gap doi|x2|x3) so tien)\b|\b(loi nhuan|lai|lai suat) (len den |toi )?\d+([.,]\d+)? ?% ?(\/ ?|moi |mot |1 )(ngay|tuan)\b/,
+      /\b(cam ket (?:loi nhuan|sinh loi|khong rui ro|hoan von)|bao (?:lai|loi|von)|nhan (doi|gap doi|x2|x3) so tien|x\d+ tai khoan|nhom (?:keo|doc lenh|phim hang)|thay doc lenh|von (?:nho|it)[^.\n]{0,15}\b(?:lai|loi nhuan) cao)\b|\b(loi nhuan|lai|lai suat) (len den |toi )?\d+([.,]\d+)? ?% ?(\/ ?|moi |mot |1 )(ngay|tuan)\b/,
+  },
+  {
+    code: "remote_control_scam",
+    label: "Dụ cài file APK lạ hoặc cấp quyền điều khiển từ xa",
+    weight: 40,
+    pattern:
+      /\b(tai|cai dat|cai)\b[^.\n]{0,25}\b(?:file |ung dung |app )?(?:\.apk|apk|vneid gia|ngoai (?:ch play|app store))\b|\b(teamviewer|ultraview|anydesk|cap quyen tro nang|accessibility|chia se man hinh)\b[^.\n]{0,30}\b(ho tro|xac minh|mo khoa|kiem tra)\b|\b[a-z0-9_-]+\.apk\b/,
   },
   {
     code: "transfer_request",

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TrustPay AI Guardian",
-  "version": "0.1.9",
+  "version": "0.1.15",
   "description": "Cảnh báo tin nhắn và đường dẫn lừa đảo theo thời gian thực trên Zalo Web, Facebook Messages, Gmail và trình duyệt.",
   "permissions": ["storage", "contextMenus", "notifications", "activeTab", "scripting"],
   "host_permissions": [

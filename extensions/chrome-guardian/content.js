@@ -17,7 +17,10 @@
   const FALLBACK_POLL_MS = 120000;
   const DEDUP_WINDOW_MS = 15000;
   const MAX_CHAT_THREADS = 3;
-  const MAX_GMAIL_EMAILS = 10;
+  const MAX_GMAIL_EMAILS = 3;
+  const GMAIL_AUTO_MAX_AGE_MS = 15 * 60 * 1000;
+  const GMAIL_FORCE_MAX_AGE_MS = 30 * 60 * 1000;
+  const GMAIL_FUTURE_SKEW_MS = 5 * 60 * 1000;
 
   const processedNodeText = new WeakMap();
   const seenHashes = new Set();
@@ -26,6 +29,7 @@
   const convLastPreview = new Map();
   const messengerLastPreview = new Map();
   const gmailLastRow = new Map();
+  const seenGmailViews = new Set();
   let sidebarInitialized = false;
   let openChatInitialized = false;
   let lastUrl = location.href;
@@ -334,7 +338,14 @@
 
   function injectBadge(container, analysis) {
     if (!container || analysis.score < ALERT_SCORE_THRESHOLD) return;
-    if (container.querySelector(".trustpay-guardian-pill")) return;
+    if (container.closest(".trustpay-guardian-pill")) return;
+    const bubbleRoot =
+      container.closest(
+        "[role='row'], [data-testid='message-container'], [data-id^='div_Message'], .card, .msg-item, .conv-item, tr.zA"
+      ) || container;
+    if (container.querySelector(".trustpay-guardian-pill") || bubbleRoot.querySelector(".trustpay-guardian-pill")) {
+      return;
+    }
     const pill = document.createElement("button");
     pill.type = "button";
     const levelClass =
@@ -602,7 +613,13 @@
       /unread|chưa đọc/i.test(aria) ||
       Boolean(row.querySelector("[aria-label*='unread' i], [aria-label*='chưa đọc' i], [data-testid='unread_badge']"));
 
-    return { convKey: convKey || foldSimple(sender) || row.getAttribute("id") || "", sender, preview, hasUnread, hasDraftMarker };
+    return {
+      convKey: convKey || foldSimple(sender) || row.getAttribute("id") || "",
+      sender,
+      preview,
+      hasUnread,
+      hasDraftMarker,
+    };
   }
 
   function scanMessengerConversations(force, queue) {
@@ -698,10 +715,258 @@
     return scanned;
   }
 
-  function extractGmailRowInfo(row) {
-    const senderEl = row.querySelector(".zF, .yP, [email]");
+  const GMAIL_MONTH_MAP = {
+    jan: 1,
+    january: 1,
+    feb: 2,
+    february: 2,
+    mar: 3,
+    march: 3,
+    apr: 4,
+    april: 4,
+    may: 5,
+    jun: 6,
+    june: 6,
+    jul: 7,
+    july: 7,
+    aug: 8,
+    august: 8,
+    sep: 9,
+    sept: 9,
+    september: 9,
+    oct: 10,
+    october: 10,
+    nov: 11,
+    november: 11,
+    dec: 12,
+    december: 12,
+  };
+
+  function isElementVisible(el) {
+    if (!el || !el.isConnected) return false;
+    if (el.closest("[hidden], [aria-hidden='true']")) return false;
+    if (typeof el.getClientRects === "function" && el.getClientRects().length === 0) return false;
+    return true;
+  }
+
+  function isGmailIncomingView() {
+    const hash = (location.hash || "").split("?")[0].toLowerCase();
+    if (!hash || hash === "#") return true;
+    if (/^#(?:sent|drafts|outbox|scheduled|trash|bin|chats|spam|all|imp|snoozed|starred)(?:\/|$)/i.test(hash)) {
+      return false;
+    }
+    if (/\/p[2-9]\d*(?:\/|$)/i.test(hash)) return false;
+    if (/^#(?:search|label|advsearch)(?:\/|$)/i.test(hash)) return false;
+    return true;
+  }
+
+  function getGmailViewKey() {
+    const hash = (location.hash || "#inbox").split("?")[0].toLowerCase();
+    const activeTab = document.querySelector("[role='main'] [role='tab'][aria-selected='true']");
+    const tabLabel = activeTab ? foldSimple(activeTab.textContent || "") : "";
+    return hash + (tabLabel ? "::" + tabLabel : "");
+  }
+
+  function parseGmailClockMatch(folded) {
+    const m = /\b(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(am|pm|sa|ch))?\b/i.exec(folded);
+    if (!m) return null;
+    let hour = Number(m[1]);
+    const minute = Number(m[2]);
+    const meridiem = (m[3] || "").toLowerCase();
+    if (minute > 59) return null;
+    if (meridiem) {
+      if (hour < 1 || hour > 12) return null;
+      if ((meridiem === "pm" || meridiem === "ch") && hour < 12) hour += 12;
+      if ((meridiem === "am" || meridiem === "sa") && hour === 12) hour = 0;
+    } else if (hour > 23) {
+      return null;
+    }
+    return { hour, minute };
+  }
+
+  function parseGmailFullDateTime(raw, nowMs) {
+    if (!raw) return null;
+    const folded = foldSimple(raw);
+    if (!folded) return null;
+
+    const nowDate = new Date(nowMs);
+    let year = nowDate.getFullYear();
+    let month = 0;
+    let day = 0;
+    let hasExplicitYear = false;
+
+    const viDate = /(\d{1,2})\s*(?:thg|thang)\s*(\d{1,2})(?:[\s,]+(?:nam\s*)?(\d{4}))?/i.exec(folded);
+    if (viDate) {
+      day = Number(viDate[1]);
+      month = Number(viDate[2]);
+      if (viDate[3]) {
+        year = Number(viDate[3]);
+        hasExplicitYear = true;
+      }
+    } else {
+      const enMonthFirst =
+        /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?\s+(\d{1,2})(?:[\s,]+(\d{4}))?/i.exec(
+          folded
+        );
+      if (enMonthFirst) {
+        month = GMAIL_MONTH_MAP[enMonthFirst[1]] || 0;
+        day = Number(enMonthFirst[2]);
+        if (enMonthFirst[3]) {
+          year = Number(enMonthFirst[3]);
+          hasExplicitYear = true;
+        }
+      } else {
+        const enDayFirst =
+          /\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?(?:[\s,]+(\d{4}))?/i.exec(
+            folded
+          );
+        if (enDayFirst) {
+          day = Number(enDayFirst[1]);
+          month = GMAIL_MONTH_MAP[enDayFirst[2]] || 0;
+          if (enDayFirst[3]) {
+            year = Number(enDayFirst[3]);
+            hasExplicitYear = true;
+          }
+        } else {
+          const numDate = /(?:^|[\s,(])(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?(?=$|[\s,)])/.exec(folded);
+          if (numDate) {
+            const p1 = Number(numDate[1]);
+            const p2 = Number(numDate[2]);
+            if (p1 > 12) {
+              day = p1;
+              month = p2;
+            } else if (p2 > 12) {
+              month = p1;
+              day = p2;
+            } else {
+              const useMonthFirst =
+                /^en-us\b/i.test(navigator.language || "") || /\b(am|pm)\b/i.test(folded);
+              month = useMonthFirst ? p1 : p2;
+              day = useMonthFirst ? p2 : p1;
+            }
+            if (numDate[3]) {
+              year = numDate[3].length === 2 ? 2000 + Number(numDate[3]) : Number(numDate[3]);
+              hasExplicitYear = true;
+            }
+          }
+        }
+      }
+    }
+
+    if (!hasExplicitYear) {
+      const yearMatch = /\b(19\d{2}|20\d{2})\b/.exec(folded);
+      if (yearMatch) {
+        year = Number(yearMatch[1]);
+        hasExplicitYear = true;
+      }
+    }
+
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const clock = parseGmailClockMatch(folded);
+    if (!clock) {
+      // Gmail only displays date-without-clock for emails older than today.
+      return { known: true, ms: 0, hasClock: false };
+    }
+
+    const dt = new Date(year, month - 1, day, clock.hour, clock.minute, 0, 0);
+    if (dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+    if (!hasExplicitYear && dt.getTime() - nowMs > 86400000) {
+      dt.setFullYear(year - 1);
+    }
+    return { known: true, ms: dt.getTime(), hasClock: true };
+  }
+
+  function parseGmailRelativeMs(folded, nowMs) {
+    if (!folded) return null;
+    if (/\b(vai giay|vua xong|just now|a few seconds|seconds ago)\b/i.test(folded)) {
+      return { known: true, ms: nowMs };
+    }
+    const secMatch = /\b(\d+)\s*(?:giay|sec|secs|second|seconds)\b/i.exec(folded);
+    if (secMatch) {
+      return { known: true, ms: nowMs - Number(secMatch[1]) * 1000 };
+    }
+    const minMatch = /\b(\d+)\s*(?:phut|min|mins|minute|minutes)\b/i.exec(folded);
+    if (minMatch) {
+      return { known: true, ms: nowMs - Number(minMatch[1]) * 60 * 1000 };
+    }
+    if (/\b(hom qua|yesterday)\b/i.test(folded)) {
+      return { known: true, ms: nowMs - 86400000 };
+    }
+    const hrMatch = /\b(\d+)\s*(?:gio|hr|hrs|hour|hours)\b/i.exec(folded);
+    if (hrMatch) {
+      return { known: true, ms: nowMs - Number(hrMatch[1]) * 3600 * 1000 };
+    }
+    if (/\b\d+\s*(?:ngay|day|days|tuan|week|weeks|thang|month|months|nam|year|years)\b/i.test(folded)) {
+      return { known: true, ms: 0 };
+    }
+    return null;
+  }
+
+  function parseGmailTimestamp(container, nowMs = Date.now(), isOpenCard = false) {
+    const timeEl = isOpenCard
+      ? container?.querySelector("span.g3, .gH .gK span[title], .gK span[title]")
+      : container?.querySelector("td.xW, .xW");
+    if (!timeEl) return { known: false, ms: 0 };
+
+    const titleStr =
+      timeEl.getAttribute("title") ||
+      timeEl.querySelector("[title]")?.getAttribute("title") ||
+      "";
+    const ariaStr =
+      timeEl.getAttribute("aria-label") ||
+      timeEl.querySelector("[aria-label]")?.getAttribute("aria-label") ||
+      "";
+    const cellText = (timeEl.textContent || "").trim();
+
+    const fullTitle = parseGmailFullDateTime(titleStr, nowMs);
+    if (fullTitle?.hasClock) return fullTitle;
+
+    const fullAria = parseGmailFullDateTime(ariaStr, nowMs);
+    if (fullAria?.hasClock) return fullAria;
+
+    const relCell = parseGmailRelativeMs(foldSimple(cellText), nowMs);
+    if (relCell) return relCell;
+
+    const relTitle = parseGmailRelativeMs(foldSimple(titleStr), nowMs);
+    if (relTitle) return relTitle;
+
+    const fullCell = parseGmailFullDateTime(cellText, nowMs);
+    if (fullCell) return fullCell;
+
+    const clockOnly = parseGmailClockMatch(foldSimple(cellText));
+    if (clockOnly) {
+      const d = new Date(nowMs);
+      let ms = new Date(d.getFullYear(), d.getMonth(), d.getDate(), clockOnly.hour, clockOnly.minute, 0, 0).getTime();
+      if (ms - nowMs > 6 * 3600 * 1000) {
+        ms -= 86400000;
+      }
+      return { known: true, ms };
+    }
+
+    if (cellText || titleStr) {
+      return { known: true, ms: 0 };
+    }
+    return { known: false, ms: 0 };
+  }
+
+  function isGmailTimestampRecent(ts, maxAgeMs, nowMs = Date.now()) {
+    if (!ts || !ts.known) return false;
+    if (ts.ms - nowMs > GMAIL_FUTURE_SKEW_MS) return false;
+    return nowMs - ts.ms <= maxAgeMs;
+  }
+
+  function extractGmailRowInfo(row, nowMs) {
+    const senderCandidates = Array.from(row.querySelectorAll(".zF, .yP, [email]"));
+    const nonSelfUnread = senderCandidates.find(
+      (el) => el.classList.contains("zF") && !/^(?:me|toi)$/.test(foldSimple(el.textContent || ""))
+    );
+    const nonSelfAny = senderCandidates.find(
+      (el) => !/^(?:me|toi)$/.test(foldSimple(el.textContent || ""))
+    );
+    const senderEl = nonSelfUnread || nonSelfAny || senderCandidates[0] || null;
     const name = senderEl?.textContent?.trim() || "";
     const email = senderEl?.getAttribute("email")?.trim() || "";
+    const senderIsSelf = Boolean(senderEl) && !email && /^(?:me|toi)$/.test(foldSimple(name));
     const sender = name && email && name !== email ? name + " <" + email + ">" : name || email || "Gmail";
 
     const subjectEl = row.querySelector(".bqe, .bog, .y6 span");
@@ -711,44 +976,89 @@
     const content = [subject, snippet].filter(Boolean).join(" — ").trim();
 
     const isUnread = row.classList.contains("zE") || Boolean(row.querySelector(".zF"));
+    const timestamp = parseGmailTimestamp(row, nowMs, false);
     const rowKey =
       row.getAttribute("data-legacy-thread-id") ||
       row.querySelector("[data-thread-id]")?.getAttribute("data-thread-id") ||
       row.getAttribute("id") ||
       (sender + "|" + subject).slice(0, 120);
 
-    return { rowKey, sender, content, isUnread, badgeTarget: row.querySelector(".a4W, .xY.a4W") || row };
+    return {
+      rowKey,
+      sender,
+      content,
+      isUnread,
+      senderIsSelf,
+      timestamp,
+      badgeTarget: row.querySelector(".a4W, .xY.a4W") || row,
+    };
   }
 
   function scanGmailInbox(force, queue) {
-    const rows = Array.from(document.querySelectorAll("tr.zA, [role='main'] tr[role='row']"));
+    if (!isGmailIncomingView()) return 0;
+
+    const allRows = Array.from(document.querySelectorAll("tr.zA, [role='main'] tr[role='row']"));
+    const visibleRows = allRows.filter((row) => isElementVisible(row));
+    const tableHasTimestamps = visibleRows.some((row) => Boolean(row.querySelector("td.xW, .xW")));
+    const viewKey = getGmailViewKey();
+    const isBaselineScan = !sidebarInitialized || !seenGmailViews.has(viewKey);
+    const nowMs = Date.now();
+    const maxAgeMs = force ? GMAIL_FORCE_MAX_AGE_MS : GMAIL_AUTO_MAX_AGE_MS;
+
     let scanned = 0;
     const candidates = [];
     const seenKeyCounts = new Map();
 
-    for (const row of rows) {
-      const info = extractGmailRowInfo(row);
-      const { sender, content, isUnread, badgeTarget } = info;
+    for (const row of visibleRows) {
+      const info = extractGmailRowInfo(row, nowMs);
+      const { sender, content, isUnread, senderIsSelf, timestamp, badgeTarget } = info;
       const baseKey = info.rowKey;
+      if (senderIsSelf) continue;
       if (!baseKey || !content || content.length < MIN_TEXT_LEN || content.length > MAX_TEXT_LEN) continue;
       if (isUiChromeText(content)) continue;
+
       const dupCount = seenKeyCounts.get(baseKey) || 0;
       seenKeyCounts.set(baseKey, dupCount + 1);
       const rowKey = dupCount === 0 ? baseKey : baseKey + "#" + dupCount;
       const rowIndex = scanned++;
 
       const prevContent = gmailLastRow.get(rowKey);
+      const isRecent = timestamp.known
+        ? isGmailTimestampRecent(timestamp, maxAgeMs, nowMs)
+        : !tableHasTimestamps;
 
-      if (!sidebarInitialized || force) {
+      if (!isRecent) {
+        gmailLastRow.set(rowKey, content);
+        continue;
+      }
+
+      if (force) {
         gmailLastRow.set(rowKey, content);
         candidates.push({
           rowKey,
           sender,
           content,
           badgeTarget,
+          timestampMs: timestamp.known ? timestamp.ms : 0,
           priority: isUnread ? 0 : 1,
           order: candidates.length,
         });
+        continue;
+      }
+
+      if (isBaselineScan) {
+        gmailLastRow.set(rowKey, content);
+        if (isUnread) {
+          candidates.push({
+            rowKey,
+            sender,
+            content,
+            badgeTarget,
+            timestampMs: timestamp.known ? timestamp.ms : 0,
+            priority: 0,
+            order: candidates.length,
+          });
+        }
         continue;
       }
 
@@ -760,6 +1070,7 @@
             sender,
             content,
             badgeTarget,
+            timestampMs: timestamp.known ? timestamp.ms : 0,
             priority: 0,
             order: candidates.length,
           });
@@ -777,8 +1088,12 @@
       }
     }
 
+    seenGmailViews.add(viewKey);
+
     if (candidates.length > 0) {
-      candidates.sort((a, b) => a.priority - b.priority || a.order - b.order);
+      candidates.sort(
+        (a, b) => a.priority - b.priority || b.timestampMs - a.timestampMs || a.order - b.order
+      );
       for (const item of candidates.slice(0, MAX_GMAIL_EMAILS)) {
         const local = window.TrustPayHeuristic.analyze(item.content);
         if (local.score >= ALERT_SCORE_THRESHOLD) injectBadge(item.badgeTarget, local);
@@ -789,14 +1104,35 @@
     return scanned;
   }
 
+  function extractCleanNodeText(node) {
+    if (!node) return "";
+    if (!node.querySelector?.(".trustpay-guardian-pill")) {
+      return (node.innerText || node.textContent || "").trim();
+    }
+    const clone = node.cloneNode(true);
+    for (const pill of clone.querySelectorAll(".trustpay-guardian-pill")) {
+      pill.remove();
+    }
+    return (clone.textContent || "").trim();
+  }
+
   function scanOpenChatNodes(platform, force, queue) {
     const selector = selectorForPlatform(platform);
     if (!selector) return 0;
     const targetPlatform =
       platform === "web" && location.hostname.toLowerCase().includes("facebook") ? "messenger" : platform;
+    if (targetPlatform === "gmail" && !isGmailIncomingView()) return 0;
 
-    const nodes = Array.from(document.querySelectorAll(selector));
+    const rawNodes = Array.from(document.querySelectorAll(selector));
+    const nodes = rawNodes.filter(
+      (el) =>
+        isElementVisible(el) &&
+        !el.closest(".trustpay-guardian-pill") &&
+        !rawNodes.some((other) => other !== el && other.contains(el))
+    );
     let scanned = 0;
+    const nowMs = Date.now();
+    const gmailOpenMaxAgeMs = force ? GMAIL_FORCE_MAX_AGE_MS : GMAIL_AUTO_MAX_AGE_MS;
 
     // On initial mount, seed all visible nodes. Afterwards, only process nodes strictly after
     // the bottom-most known bubble (or nodes whose text changed in place), so scrolling up never sends old history.
@@ -819,9 +1155,9 @@
     }
 
     for (const node of ordered) {
-      if (node.closest("[contenteditable='true'], textarea, input")) continue;
+      if (node.closest("[contenteditable='true'], textarea, input, .trustpay-guardian-pill")) continue;
 
-      const text = (node.innerText || node.textContent || "").trim();
+      const text = extractCleanNodeText(node);
       if (text.length < MIN_TEXT_LEN || text.length > MAX_TEXT_LEN || isUiChromeText(text)) continue;
 
       const prevNodeText = processedNodeText.get(node);
@@ -829,6 +1165,38 @@
       processedNodeText.set(node, text);
 
       if (isOutgoingBubble(node, targetPlatform)) continue;
+
+      if (targetPlatform === "gmail") {
+        const msgCard = node.closest(".adn, .gs, [data-message-id]") || node.parentElement;
+        const senderEl = msgCard?.querySelector(".gD");
+        const senderText = foldSimple(senderEl?.textContent || "");
+        const senderEmail = senderEl?.getAttribute("email")?.trim();
+        if (senderEl && !senderEmail && (senderText === "me" || senderText === "toi")) {
+          continue;
+        }
+        scanned++;
+        const local = window.TrustPayHeuristic.analyze(text);
+        if (local.score >= ALERT_SCORE_THRESHOLD) {
+          injectBadge(node.parentElement || node, local);
+        }
+        const sender = detectSender(node, targetPlatform);
+        const cardTs = msgCard ? parseGmailTimestamp(msgCard, nowMs, true) : { known: false, ms: 0 };
+        if (cardTs.known && !isGmailTimestampRecent(cardTs, gmailOpenMaxAgeMs, nowMs)) {
+          seenHashes.add(targetPlatform + ":" + simpleHash(sender + "|" + text));
+          continue;
+        }
+        if (!openChatInitialized && !force && local.score < ALERT_SCORE_THRESHOLD) {
+          seenHashes.add(targetPlatform + ":" + simpleHash(sender + "|" + text));
+          continue;
+        }
+        queueIngest(queue, targetPlatform, sender, text, local, {
+          force,
+          origin: "openChat",
+          isLiveUpdate: false,
+        });
+        continue;
+      }
+
       scanned++;
 
       const local = window.TrustPayHeuristic.analyze(text);

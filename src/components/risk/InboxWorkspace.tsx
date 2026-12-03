@@ -3,19 +3,24 @@
 import * as React from "react";
 import {
   AlertCircle,
+  BookOpen,
+  Check,
+  Copy,
   Cpu,
+  Download,
   KeyRound,
   Loader2,
   MessageSquare,
+  Puzzle,
   RefreshCw,
   ScanSearch,
-  ShieldCheck,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { ChannelManager } from "@/components/risk/ChannelManager";
 import { ExplainableReport } from "@/components/risk/ExplainableReport";
@@ -52,6 +57,27 @@ export function InboxWorkspace({
   const [pasteContent, setPasteContent] = React.useState("");
   const [liveAiResults, setLiveAiResults] = React.useState<Record<string, AnalyzeResponse>>({});
   const [liveAiLoading, setLiveAiLoading] = React.useState(false);
+  const [showGuideModal, setShowGuideModal] = React.useState(false);
+  const [copiedExtUrl, setCopiedExtUrl] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!showGuideModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowGuideModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showGuideModal]);
+
+  async function handleCopyExtensionsUrl() {
+    try {
+      await navigator.clipboard.writeText("chrome://extensions");
+      setCopiedExtUrl(true);
+      window.setTimeout(() => setCopiedExtUrl(false), 2000);
+    } catch {
+      // Clipboard unavailable; user can open chrome://extensions manually.
+    }
+  }
 
   const refreshLiveInbox = React.useCallback(async (silent = false) => {
     if (!silent) setRefreshing(true);
@@ -181,6 +207,18 @@ export function InboxWorkspace({
             <KeyRound aria-hidden="true" className="size-4" />
             {showChannels ? "Ẩn kết nối" : `Kênh kết nối (${channels.length})`}
           </Button>
+          <a
+            href="/api/extension/download"
+            download="trustpay-ai-guardian-extension.zip"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Download aria-hidden="true" className="size-4" />
+            Cài Extension
+          </a>
+          <Button type="button" variant="outline" size="sm" onClick={() => setShowGuideModal(true)}>
+            <BookOpen aria-hidden="true" className="size-4" />
+            Hướng dẫn cài đặt
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -194,19 +232,10 @@ export function InboxWorkspace({
         </div>
       </div>
 
-      <Alert variant="info">
-        <ShieldCheck aria-hidden="true" className="size-4" />
-        <AlertTitle>Lưu trữ tối thiểu theo Nghị định 13/2023 (Phương án A)</AlertTitle>
-        <AlertDescription>
-          Hệ thống không lưu toàn văn tin nhắn thật vào cơ sở dữ liệu — chỉ giữ mã băm SHA-256 và đoạn trích đã che dãy số nhạy cảm (OTP, STK).
-        </AlertDescription>
-      </Alert>
-
       {showChannels && (
         <ChannelManager
           channels={channels}
           onChannelsChange={setChannels}
-          onIngested={() => void refreshLiveInbox(false)}
         />
       )}
 
@@ -422,6 +451,107 @@ export function InboxWorkspace({
           )}
         </div>
       </div>
+
+      {showGuideModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowGuideModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ext-install-guide-title"
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 shadow-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Puzzle aria-hidden="true" className="size-5 text-primary" />
+                  <h3 id="ext-install-guide-title" className="text-base font-bold text-navy">
+                    Hướng dẫn cài Chrome / Edge Extension
+                  </h3>
+                  <Badge variant="outline" className="text-[11px]">
+                    v0.1.15
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Gói extension đã cấu hình sẵn máy chủ <code>https://trust-pay-ai-rust.vercel.app</code> và bộ lọc Zalo Web / Messenger / Gmail.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                onClick={() => setShowGuideModal(false)}
+                aria-label="Đóng hướng dẫn"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            </div>
+
+            <ol className="space-y-2.5 rounded-xl border border-border bg-muted/30 p-4 text-xs text-foreground list-decimal list-inside">
+              <li>
+                Bấm <strong>Tải gói Extension (.zip)</strong> bên dưới rồi giải nén ra một thư mục trên máy.
+              </li>
+              <li>
+                Mở tab mới, truy cập <code>chrome://extensions</code> (hoặc <code>edge://extensions</code>) và bật{" "}
+                <strong>Developer mode</strong> ở góc trên bên phải.
+              </li>
+              <li>
+                Bấm <strong>Load unpacked</strong> rồi chọn thư mục vừa giải nén.
+              </li>
+              <li>
+                Bấm <strong>Kênh kết nối</strong> tạo token (<code>tp_live_...</code>), mở biểu tượng <strong>TrustPay AI Guardian</strong> trên thanh công cụ trình duyệt → dán token → bấm <strong>Lưu cài đặt</strong>.
+              </li>
+              <li>
+                <span>Yêu cầu mở sẵn 3 tab sau trên trình duyệt để extension tự động quét tin nhắn đến:</span>
+                <ul className="mt-1.5 ml-4 space-y-1 list-disc text-primary">
+                  <li>
+                    <a href="https://www.facebook.com/messages" target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80">
+                      https://www.facebook.com/messages
+                    </a>{" "}
+                    <span className="text-muted-foreground">(Facebook Messages)</span>
+                  </li>
+                  <li>
+                    <a href="https://chat.zalo.me/" target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80">
+                      https://chat.zalo.me/
+                    </a>{" "}
+                    <span className="text-muted-foreground">(Zalo Web)</span>
+                  </li>
+                  <li>
+                    <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80">
+                      https://mail.google.com/
+                    </a>{" "}
+                    <span className="text-muted-foreground">(Gmail)</span>
+                  </li>
+                </ul>
+              </li>
+            </ol>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href="/api/extension/download"
+                  download="trustpay-ai-guardian-extension.zip"
+                  className={buttonVariants({ variant: "navy", size: "sm" })}
+                >
+                  <Download aria-hidden="true" className="size-4" />
+                  Tải gói Extension (.zip)
+                </a>
+                <Button type="button" variant="outline" size="sm" onClick={() => void handleCopyExtensionsUrl()}>
+                  {copiedExtUrl ? <Check aria-hidden="true" className="size-3.5" /> : <Copy aria-hidden="true" className="size-3.5" />}
+                  {copiedExtUrl ? "Đã chép link" : "Copy chrome://extensions"}
+                </Button>
+              </div>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setShowGuideModal(false)}>
+                Đóng
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
