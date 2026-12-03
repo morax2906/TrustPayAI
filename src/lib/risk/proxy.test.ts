@@ -397,7 +397,7 @@ test("the model identifier is nova or heuristic, never haiku", () => {
 });
 
 test("quota limits are unchanged and the daily cap keeps its old setting name as a fallback", () => {
-  assert.equal(SCAN_DAILY_LIMIT, 30);
+  assert.equal(SCAN_DAILY_LIMIT, 50);
   assert.equal(CHAT_DAILY_LIMIT, 100);
   assert.equal(CATEGORIZE_DAILY_BATCHES, 10);
   assert.equal(dailyAiCap({}), 300);

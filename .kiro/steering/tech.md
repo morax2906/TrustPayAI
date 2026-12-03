@@ -48,7 +48,7 @@ Do not change this contract without telling Quyen (frontend) and updating the RE
 
 ## Cost discipline ($20 AWS budget)
 - Nova Lite only for AI calls. No larger model for routine requests.
-- Rate limit: about 30 scans/day and 100 chat/day for the demo account, enforced server-side in Postgres (a counter table per user per day). In-memory counters do not work on Vercel serverless. The chat limit applies to single-turn questions about a scan result only, not a free-form financial assistant.
+- Rate limit: about 50 scans/day and 100 chat/day for the demo account, enforced server-side in Postgres (a counter table per user per day). In-memory counters do not work on Vercel serverless. The chat limit applies to single-turn questions about a scan result only, not a free-form financial assistant.
 - AWS Budget Alarm at $15. SES deferred (in-app alerts only).
 - Avoid long agent loops in Kiro. Use cheaper models for boilerplate.
 

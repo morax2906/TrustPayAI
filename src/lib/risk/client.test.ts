@@ -19,7 +19,7 @@ test("getLevelPresentation never claims absolute safety for safe level", () => {
 
 test("mapAnalyzeError returns localized 429 daily limit message", () => {
   const msg429 = mapAnalyzeError(429, "rate_limited");
-  assert.match(msg429, /30 lượt quét/);
+  assert.match(msg429, /50 lượt quét/);
   assert.match(msg429, /giờ Việt Nam/);
 
   const msg401 = mapAnalyzeError(401, "unauthorized");
@@ -44,7 +44,7 @@ test("requestRiskAnalysis posts the payload and maps API errors", async () => {
   try {
     await assert.rejects(
       requestRiskAnalysis(request, "network error"),
-      /30 lượt quét trong ngày hôm nay/
+      /50 lượt quét trong ngày hôm nay/
     );
     assert.equal(postedUrl, "/api/analyze");
     assert.deepEqual(JSON.parse(postedBody), request);

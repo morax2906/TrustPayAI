@@ -1,6 +1,6 @@
 # TrustPay AI Guardian (Chrome / Edge Extension)
 
-Tiện ích trình duyệt giúp biến **Hộp thư mô phỏng** thành **Hộp thư bảo vệ thật** trên máy tính:
+Tiện ích trình duyệt giúp đưa tin nhắn thật vào **Hộp thư bảo vệ** trên máy tính:
 - Tự động theo dõi danh sách hội thoại chưa đọc và khung chat đang mở trên **Zalo Web** (`chat.zalo.me`, `*.zalo.me`, `*.zalo.vn`), **Facebook Messages** (`facebook.com/messages`, kèm bong bóng chat trên Facebook; `messenger.com` cũ đã chuyển về đây) và **Gmail** (`mail.google.com`).
 - Hỗ trợ đồng bộ cả tin nhắn bình thường lẫn tin đáng ngờ lên mục **Hộp thư thật** (`/inbox`), đồng thời hiện badge cảnh báo ngay tại tin nhắn khi phát hiện dấu hiệu lừa đảo (`score >= 25`).
 - Chuột phải vào bất kỳ đoạn văn bản hoặc đường dẫn nào trên web -> chọn **Kiểm tra lừa đảo bằng TrustPay AI**.

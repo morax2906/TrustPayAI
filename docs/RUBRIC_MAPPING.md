@@ -36,7 +36,7 @@
 | API có hợp đồng ổn định | `POST /api/analyze` với zod ở đầu vào và đầu ra | Slide 4, trang `/about` | `schema.ts`, `route.ts` | Có |
 | Độ bền khi lỗi | Timeout 6 giây, breaker 3 lỗi mở 60 giây, mọi lỗi quay về heuristic | Slide 3 | `llm.ts`, `analyze.ts` | Có |
 | Bảo mật cơ bản | Xác thực bắt buộc (401), kiểm tra đầu vào (400), mã lỗi ngắn, không lộ stack trace | Không demo trực tiếp | `route.ts`, `backend-status.md` | Có |
-| Giới hạn sử dụng phía server | 30 lượt quét/ngày/tài khoản, đếm trong Postgres | Không demo trực tiếp | `usage.ts` | Có |
+| Giới hạn sử dụng phía server | 50 lượt quét/ngày/tài khoản, đếm trong Postgres | Không demo trực tiếp | `usage.ts` | Có |
 | Quyền riêng tư trong lưu trữ | Mã băm SHA-256, đoạn trích 80 ký tự, che chuỗi từ 4 chữ số | Slide 4 | `history.ts` | Có |
 | Kiểm thử | Test đơn vị cho heuristic, LLM (mock), CSV, dedup, kịch bản MoMo, cổng hồi quy eval | Hiển thị kết quả lần chạy `npm test` gần nhất nếu được hỏi | `heuristic.test.ts`, `llm.test.ts`, `transactions.test.ts`, `momo-sim.test.ts`, `eval.test.ts` | Có |
 | Nhập CSV, phân loại, bảng tổng quan | Phần Manage My Money | Không nằm trong demo 5 phút | `src/lib/transactions/`; phân loại và dashboard chưa có | Một phần |
@@ -80,7 +80,7 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 | Khách hàng trả tiền (B2B) | Ví điện tử, ngân hàng, nền tảng thanh toán (ví dụ MoMo). Tích hợp `POST /api/analyze` với `context: "pre_transfer"` ngay trước bước xác nhận chuyển tiền |
 | Cách tính phí | Theo lượt gọi API (per-call). Có thể thêm bậc theo khối lượng. **Chưa định giá**: chi phí thật mỗi lượt chưa đo, giá Haiku chưa biết (`backend-status.md`) |
 | Người dùng cuối (C) | Được bảo vệ ngay trong ứng dụng ví. Gói cơ bản miễn phí |
-| Gói bảo vệ nâng cao (B2C) | Bán trực tiếp cho cá nhân. **Chưa có danh sách tính năng.** Ứng viên lấy từ mục roadmap: quét ảnh bằng OCR, hạn mức quét cao hơn (bản demo giới hạn 30 lượt/ngày), lịch sử và báo cáo dài hạn, cảnh báo chi tiêu bất thường. Các mục này đều là phiên bản 2, chưa làm |
+| Gói bảo vệ nâng cao (B2C) | Bán trực tiếp cho cá nhân. **Chưa có danh sách tính năng.** Ứng viên lấy từ mục roadmap: quét ảnh bằng OCR, hạn mức quét cao hơn (bản demo giới hạn 50 lượt/ngày), lịch sử và báo cáo dài hạn, cảnh báo chi tiêu bất thường. Các mục này đều là phiên bản 2, chưa làm |
 | Giá trị với ví và ngân hàng | Giảm khiếu nại và hoàn tiền do lừa đảo, giảm rủi ro uy tín, minh chứng tuân thủ (người dùng được cảnh báo trước khi chuyển tiền). Giá trị tiền tệ chưa tính được khi chưa có số liệu từ đối tác |
 | Nguyên tắc bắt buộc | AI không tự chuyển tiền và không giữ tiền. Đối tác là bên quyết định có chặn hay không |
 
@@ -90,7 +90,7 @@ Tra cứu ngày 27/11/2026. Nội dung đã được diễn đạt lại. Mở l
 |---|---|---|
 | Hợp đồng API ổn định | Có (`schema.ts`, đã đóng băng theo README) | Nhan |
 | Xác thực máy với máy (API key cho đối tác) | **Chưa có.** `route.ts` chỉ nhận phiên đăng nhập (`getUserId()`) | Nhan |
-| Đếm lượt gọi theo khách hàng để tính phí | **Chưa có.** `usage.ts` đếm theo người dùng, giới hạn cứng 30 lượt/ngày | Nhan |
+| Đếm lượt gọi theo khách hàng để tính phí | **Chưa có.** `usage.ts` đếm theo người dùng, giới hạn cứng 50 lượt/ngày | Nhan |
 | Độ trễ và dự phòng | Có phần: timeout Haiku 6 giây, luôn có kết quả heuristic | Nhan |
 | Chi phí mỗi lượt | **Chưa đo** | Nhan |
 | Đồng ý của người dùng khi chuyển nội dung giao dịch cho bên thứ ba | Chưa thiết kế. Cần xem Nghị định 13/2023 | Quynh, Nhan |

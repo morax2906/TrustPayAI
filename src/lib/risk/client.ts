@@ -93,7 +93,7 @@ export function getLevelPresentation(level: Level): {
 
 export function mapAnalyzeError(status: number, errorCode?: string): string {
   if (status === 429 || errorCode === "rate_limited") {
-    return "Bạn đã dùng hết 30 lượt quét trong ngày hôm nay. Vui lòng quay lại vào ngày mai (theo giờ Việt Nam).";
+    return "Bạn đã dùng hết 50 lượt quét trong ngày hôm nay. Vui lòng quay lại vào ngày mai (theo giờ Việt Nam).";
   }
   if (status === 401 || errorCode === "unauthorized") {
     return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";

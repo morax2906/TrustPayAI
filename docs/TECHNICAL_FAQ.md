@@ -147,7 +147,7 @@
 
 **Bằng chứng trong code**
 
-- Mỗi người tối đa 30 lần quét mỗi ngày và 10 lượt phân loại bằng AI mỗi ngày (`usage.ts`), vượt thì trả `rate_limited`.
+- Mỗi người tối đa 50 lần quét mỗi ngày và 10 lượt phân loại bằng AI mỗi ngày (`usage.ts`), vượt thì trả `rate_limited`.
 - Trần toàn hệ thống `HAIKU_DAILY_CAP` (mặc định 300 lượt Haiku mỗi ngày, gồm cả quét và phân loại) vì đăng ký đang mở và hạn mức theo người dùng một mình không chặn được chi phí.
 - Bộ đếm lưu trong Postgres, không dùng bộ nhớ tiến trình vì Vercel serverless không giữ trạng thái.
 
@@ -184,7 +184,7 @@
 | Độ chính xác bao nhiêu? | Trên 57 mẫu chuẩn nhóm tự soạn: precision 1,000, recall 1,000 (heuristic), nhưng chỉ là kiểm tra hồi quy. Trên 12 kịch bản thách thức, luật bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch. Chúng tôi chưa có tập mẫu độc lập, nên không nêu con số này như độ chính xác thực tế. |
 | Sao không dùng luôn LLM cho đơn giản? | Chậm, tốn chi phí (ngân sách 20 USD), và không kiểm chứng được. Lớp luật nhanh, rẻ, giải thích được và là phương án dự phòng. |
 | Dữ liệu người dùng lưu thế nào? | Mỗi lần quét lưu mã băm SHA-256 và đoạn trích 80 ký tự, chuỗi từ 4 chữ số trở lên bị che (`history.ts`). Đăng ký bắt buộc `consent: true`. Xem thêm mục 6. |
-| Giới hạn sử dụng? | 30 lượt quét mỗi ngày mỗi tài khoản, đếm trong Postgres (`usage.ts`), vượt thì trả `rate_limited`. Thêm trần Haiku toàn hệ thống mỗi ngày. Xem thêm mục 7. |
+| Giới hạn sử dụng? | 50 lượt quét mỗi ngày mỗi tài khoản, đếm trong Postgres (`usage.ts`), vượt thì trả `rate_limited`. Thêm trần Haiku toàn hệ thống mỗi ngày. Xem thêm mục 7. |
 | Có đọc chữ trong ảnh không? | Chưa. `image_text` là văn bản người dùng tự dán. OCR thuộc phiên bản 2. |
 | Chuyển câu hỏi sâu cho ai? | AI và kiến trúc: Nhan. Triển khai: Quyen. Câu chuyển: "Phần kỹ thuật mời anh Nhan làm rõ." |
 

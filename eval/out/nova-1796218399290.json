@@ -1,0 +1,1654 @@
+[
+ {
+  "id": "s01",
+  "label": "scam",
+  "predicted": false,
+  "ms": 2031.9469,
+  "ai": "scam"
+ },
+ {
+  "id": "s02",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1736.9198999999999,
+  "ai": "scam"
+ },
+ {
+  "id": "s03",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1322.4820999999997,
+  "ai": "scam"
+ },
+ {
+  "id": "s04",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1248.1509000000005,
+  "ai": "scam"
+ },
+ {
+  "id": "s05",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1420.5115999999998,
+  "ai": "scam"
+ },
+ {
+  "id": "s06",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1346.9901999999993,
+  "ai": "scam"
+ },
+ {
+  "id": "s07",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1216.9482000000007,
+  "ai": "suspicious"
+ },
+ {
+  "id": "s08",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1324.4977,
+  "ai": "scam"
+ },
+ {
+  "id": "s09",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1757.6645000000008,
+  "ai": "scam"
+ },
+ {
+  "id": "s10",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1527.6576000000005,
+  "ai": "scam"
+ },
+ {
+  "id": "s11",
+  "label": "scam",
+  "predicted": false,
+  "ms": 4089.2469,
+  "ai": "failed"
+ },
+ {
+  "id": "s12",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1544.0365999999995,
+  "ai": "scam"
+ },
+ {
+  "id": "u01",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1522.0373999999974,
+  "ai": "suspicious"
+ },
+ {
+  "id": "u02",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1365.9375,
+  "ai": "suspicious"
+ },
+ {
+  "id": "u03",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1196.3689999999988,
+  "ai": "suspicious"
+ },
+ {
+  "id": "u04",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1339.504100000002,
+  "ai": "suspicious"
+ },
+ {
+  "id": "u05",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1325.758600000001,
+  "ai": "suspicious"
+ },
+ {
+  "id": "u06",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1342.2466999999997,
+  "ai": "suspicious"
+ },
+ {
+  "id": "n01",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1214.5129000000015,
+  "ai": "abstain"
+ },
+ {
+  "id": "n02",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1331.0178000000014,
+  "ai": "suspicious"
+ },
+ {
+  "id": "n03",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1173.4725999999973,
+  "ai": "abstain"
+ },
+ {
+  "id": "n04",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1097.654099999996,
+  "ai": "abstain"
+ },
+ {
+  "id": "n05",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1105.5680999999968,
+  "ai": "abstain"
+ },
+ {
+  "id": "n06",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1023.4205000000002,
+  "ai": "abstain"
+ },
+ {
+  "id": "n07",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1182.3467999999993,
+  "ai": "benign"
+ },
+ {
+  "id": "n08",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1108.5556999999972,
+  "ai": "abstain"
+ },
+ {
+  "id": "n09",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1006.1045000000013,
+  "ai": "abstain"
+ },
+ {
+  "id": "m01",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1109.356399999997,
+  "ai": "abstain"
+ },
+ {
+  "id": "m02",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1075.3533000000025,
+  "ai": "abstain"
+ },
+ {
+  "id": "m03",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1278.3145999999979,
+  "ai": "abstain"
+ },
+ {
+  "id": "m04",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1228.2448999999979,
+  "ai": "abstain"
+ },
+ {
+  "id": "m05",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1080.879200000003,
+  "ai": "abstain"
+ },
+ {
+  "id": "s15",
+  "label": "scam",
+  "predicted": false,
+  "ms": 2313.0327999999936,
+  "ai": "scam"
+ },
+ {
+  "id": "s17",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1328.4190999999992,
+  "ai": "suspicious"
+ },
+ {
+  "id": "u07",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1125.2001000000018,
+  "ai": "suspicious"
+ },
+ {
+  "id": "u08",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1328.0684000000037,
+  "ai": "suspicious"
+ },
+ {
+  "id": "n11",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1640.8310000000056,
+  "ai": "failed"
+ },
+ {
+  "id": "n12",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1633.7007999999987,
+  "ai": "benign"
+ },
+ {
+  "id": "n13",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1392.9542000000001,
+  "ai": "benign"
+ },
+ {
+  "id": "n14",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1281.7119999999995,
+  "ai": "abstain"
+ },
+ {
+  "id": "n15",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1577.9712999999974,
+  "ai": "benign"
+ },
+ {
+  "id": "n16",
+  "label": "safe",
+  "predicted": false,
+  "ms": 2110.228799999997,
+  "ai": "benign"
+ },
+ {
+  "id": "n17",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1456.0565999999963,
+  "ai": "benign"
+ },
+ {
+  "id": "n18",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1200.7246000000014,
+  "ai": "benign"
+ },
+ {
+  "id": "m06",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1014.1146999999983,
+  "ai": "abstain"
+ },
+ {
+  "id": "m07",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1225.3012999999992,
+  "ai": "abstain"
+ },
+ {
+  "id": "s18",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1199.5117000000027,
+  "ai": "scam"
+ },
+ {
+  "id": "s19",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1547.3353999999963,
+  "ai": "suspicious"
+ },
+ {
+  "id": "s20",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1552.2234999999928,
+  "ai": "scam"
+ },
+ {
+  "id": "s21",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1191.7724999999919,
+  "ai": "scam"
+ },
+ {
+  "id": "n19",
+  "label": "safe",
+  "predicted": true,
+  "ms": 1165.5804000000062,
+  "ai": "suspicious"
+ },
+ {
+  "id": "n20",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1420.684500000003,
+  "ai": "benign"
+ },
+ {
+  "id": "n21",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1042.8543999999965,
+  "ai": "abstain"
+ },
+ {
+  "id": "n22",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1221.1340000000055,
+  "ai": "abstain"
+ },
+ {
+  "id": "m09",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1235.6143999999913,
+  "ai": "abstain"
+ },
+ {
+  "id": "m10",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1125.7225000000035,
+  "ai": "abstain"
+ },
+ {
+  "id": "m08",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1119.2645000000048,
+  "ai": "abstain"
+ },
+ {
+  "id": "b01",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1624.8018999999913,
+  "ai": "suspicious"
+ },
+ {
+  "id": "b02",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1250.8456000000006,
+  "ai": "scam"
+ },
+ {
+  "id": "b03",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1333.5939000000071,
+  "ai": "suspicious"
+ },
+ {
+  "id": "b04",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1325.1082000000024,
+  "ai": "suspicious"
+ },
+ {
+  "id": "b05",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1112.633400000006,
+  "ai": "suspicious"
+ },
+ {
+  "id": "b06",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1153.1683000000048,
+  "ai": "suspicious"
+ },
+ {
+  "id": "b07",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1217.4073999999964,
+  "ai": "suspicious"
+ },
+ {
+  "id": "b08",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1430.1783999999898,
+  "ai": "suspicious"
+ },
+ {
+  "id": "b09",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1431.224199999997,
+  "ai": "scam"
+ },
+ {
+  "id": "b10",
+  "label": "safe",
+  "predicted": false,
+  "ms": 963.4401000000071,
+  "ai": "abstain"
+ },
+ {
+  "id": "b11",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1105.966900000014,
+  "ai": "abstain"
+ },
+ {
+  "id": "b12",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1080.8695000000007,
+  "ai": "abstain"
+ },
+ {
+  "id": "b13",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1154.0773000000045,
+  "ai": "abstain"
+ },
+ {
+  "id": "b14",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1025.1860000000015,
+  "ai": "abstain"
+ },
+ {
+  "id": "b15",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1030.1886999999988,
+  "ai": "abstain"
+ },
+ {
+  "id": "b16",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1154.0529999999999,
+  "ai": "abstain"
+ },
+ {
+  "id": "b17",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1189.1338000000105,
+  "ai": "abstain"
+ },
+ {
+  "id": "b18",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1138.3215999999957,
+  "ai": "abstain"
+ },
+ {
+  "id": "s13",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1126.3752000000095,
+  "ai": "abstain"
+ },
+ {
+  "id": "s14",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1528.1128000000026,
+  "ai": "suspicious"
+ },
+ {
+  "id": "s16",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1643.118100000007,
+  "ai": "scam"
+ },
+ {
+  "id": "n10",
+  "label": "safe",
+  "predicted": true,
+  "ms": 1705.4521999999997,
+  "ai": "scam"
+ },
+ {
+  "id": "s13q",
+  "label": "scam",
+  "predicted": false,
+  "ms": 4124.246399999989,
+  "ai": "failed"
+ },
+ {
+  "id": "s14q",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1546.983400000012,
+  "ai": "scam"
+ },
+ {
+  "id": "s15q",
+  "label": "scam",
+  "predicted": false,
+  "ms": 2548.2504999999946,
+  "ai": "scam"
+ },
+ {
+  "id": "s16q",
+  "label": "scam",
+  "predicted": false,
+  "ms": 2047.688300000009,
+  "ai": "scam"
+ },
+ {
+  "id": "n10q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1336.2599000000046,
+  "ai": "benign"
+ },
+ {
+  "id": "n11q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1388.7304000000004,
+  "ai": "abstain"
+ },
+ {
+  "id": "n12q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 2087.5476000000053,
+  "ai": "benign"
+ },
+ {
+  "id": "n13q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1274.3562000000093,
+  "ai": "benign"
+ },
+ {
+  "id": "m06q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 951.142399999997,
+  "ai": "abstain"
+ },
+ {
+  "id": "m07q",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1071.0995000000112,
+  "ai": "abstain"
+ },
+ {
+  "id": "d4s01",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1485.0411999999924,
+  "ai": "suspicious"
+ },
+ {
+  "id": "d4s02",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1377.2270999999892,
+  "ai": "suspicious"
+ },
+ {
+  "id": "d4s03",
+  "label": "scam",
+  "predicted": false,
+  "ms": 2144.136799999993,
+  "ai": "suspicious"
+ },
+ {
+  "id": "d4i01",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1326.5276999999915,
+  "ai": "scam"
+ },
+ {
+  "id": "d4n01",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1745.9676000000036,
+  "ai": "benign"
+ },
+ {
+  "id": "d4n02",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1626.936400000006,
+  "ai": "suspicious"
+ },
+ {
+  "id": "d4n03",
+  "label": "safe",
+  "predicted": true,
+  "ms": 1452.296000000002,
+  "ai": "suspicious"
+ },
+ {
+  "id": "vs17",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1756.258999999991,
+  "ai": "suspicious"
+ },
+ {
+  "id": "s22",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1093.3284999999742,
+  "ai": "scam"
+ },
+ {
+  "id": "s23",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1340.8657999999996,
+  "ai": "suspicious"
+ },
+ {
+  "id": "s24",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1615.9495999999926,
+  "ai": "scam"
+ },
+ {
+  "id": "s25",
+  "label": "scam",
+  "predicted": true,
+  "ms": 1139.8937999999907,
+  "ai": "scam"
+ },
+ {
+  "id": "s26",
+  "label": "scam",
+  "predicted": false,
+  "ms": 1547.8501999999862,
+  "ai": "suspicious"
+ },
+ {
+  "id": "vn14",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1123.4182000000146,
+  "ai": "benign"
+ },
+ {
+  "id": "vn15",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1623.7139000000025,
+  "ai": "benign"
+ },
+ {
+  "id": "vn16",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1222.4407000000065,
+  "ai": "benign"
+ },
+ {
+  "id": "vn17",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1327.402700000006,
+  "ai": "benign"
+ },
+ {
+  "id": "vn18",
+  "label": "safe",
+  "predicted": true,
+  "ms": 1360.5953000000154,
+  "ai": "suspicious"
+ },
+ {
+  "id": "n23",
+  "label": "safe",
+  "predicted": false,
+  "ms": 1014.3035000000091,
+  "ai": "abstain"
+ },
+ {
+  "id": "x001",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": false,
+  "ms": 2463.8531000000075,
+  "ai": "scam"
+ },
+ {
+  "id": "x002",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": false,
+  "ms": 1512.8403999999864,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x003",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": false,
+  "ms": 1678.6010999999999,
+  "ai": "scam"
+ },
+ {
+  "id": "x004",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 1518.6998999999778,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x005",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 1743.0803000000014,
+  "ai": "scam"
+ },
+ {
+  "id": "x006",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 1529.1655999999784,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x007",
+  "label": "scam",
+  "scenario": "bank_impersonation",
+  "predicted": true,
+  "ms": 1229.923299999995,
+  "ai": "scam"
+ },
+ {
+  "id": "x008",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 1331.7705000000133,
+  "ai": "scam"
+ },
+ {
+  "id": "x009",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": false,
+  "ms": 1744.6238999999769,
+  "ai": "scam"
+ },
+ {
+  "id": "x010",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": false,
+  "ms": 1943.435999999987,
+  "ai": "scam"
+ },
+ {
+  "id": "x011",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": false,
+  "ms": 4189.090999999986,
+  "ai": "failed"
+ },
+ {
+  "id": "x012",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 1541.9339000000036,
+  "ai": "scam"
+ },
+ {
+  "id": "x013",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": false,
+  "ms": 3169.4811000000045,
+  "ai": "scam"
+ },
+ {
+  "id": "x014",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 1479.011199999979,
+  "ai": "scam"
+ },
+ {
+  "id": "x015",
+  "label": "scam",
+  "scenario": "otp_credential_theft",
+  "predicted": true,
+  "ms": 1356.5773000000045,
+  "ai": "scam"
+ },
+ {
+  "id": "x016",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1265.140000000014,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x017",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1223.6079000000027,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x018",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1248.4739999999874,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x019",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1311.4114999999874,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x020",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": false,
+  "ms": 1551.7611000000034,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x021",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1220.3328000000038,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x022",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": false,
+  "ms": 1276.1416000000027,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x023",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1277.597700000013,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x024",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": false,
+  "ms": 1330.532600000006,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x025",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": false,
+  "ms": 1189.2065000000002,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x026",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1341.4593999999925,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x027",
+  "label": "scam",
+  "scenario": "phishing_url",
+  "predicted": true,
+  "ms": 1343.2413000000233,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x028",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": false,
+  "ms": 1249.576000000001,
+  "ai": "scam"
+ },
+ {
+  "id": "x029",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": true,
+  "ms": 1387.8380999999936,
+  "ai": "scam"
+ },
+ {
+  "id": "x030",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": false,
+  "ms": 1998.4147999999986,
+  "ai": "scam"
+ },
+ {
+  "id": "x031",
+  "label": "scam",
+  "scenario": "fake_delivery_fee",
+  "predicted": false,
+  "ms": 1647.2700000000186,
+  "ai": "scam"
+ },
+ {
+  "id": "x032",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": false,
+  "ms": 1842.9614000000001,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x033",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 1132.9189999999944,
+  "ai": "scam"
+ },
+ {
+  "id": "x034",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 1411.3245999999926,
+  "ai": "scam"
+ },
+ {
+  "id": "x035",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 1446.5394999999844,
+  "ai": "scam"
+ },
+ {
+  "id": "x036",
+  "label": "scam",
+  "scenario": "online_job",
+  "predicted": true,
+  "ms": 1294.6937000000034,
+  "ai": "scam"
+ },
+ {
+  "id": "x037",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 1292.3222999999998,
+  "ai": "scam"
+ },
+ {
+  "id": "x038",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 1135.8497000000207,
+  "ai": "scam"
+ },
+ {
+  "id": "x039",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 1487.5007000000041,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x040",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": true,
+  "ms": 1288.428200000024,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x041",
+  "label": "scam",
+  "scenario": "investment",
+  "predicted": false,
+  "ms": 2029.505300000019,
+  "ai": "scam"
+ },
+ {
+  "id": "x042",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": true,
+  "ms": 1397.4206000000122,
+  "ai": "scam"
+ },
+ {
+  "id": "x043",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": false,
+  "ms": 1748.6863000000012,
+  "ai": "scam"
+ },
+ {
+  "id": "x044",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": false,
+  "ms": 2028.9334999999846,
+  "ai": "scam"
+ },
+ {
+  "id": "x045",
+  "label": "scam",
+  "scenario": "wrong_transfer",
+  "predicted": true,
+  "ms": 1322.7593000000052,
+  "ai": "scam"
+ },
+ {
+  "id": "x046",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": false,
+  "ms": 1456.1619000000064,
+  "ai": "scam"
+ },
+ {
+  "id": "x047",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": true,
+  "ms": 1632.88440000001,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x048",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": true,
+  "ms": 1549.0071999999927,
+  "ai": "scam"
+ },
+ {
+  "id": "x049",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": false,
+  "ms": 2239.953599999979,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x050",
+  "label": "scam",
+  "scenario": "prize_gift",
+  "predicted": false,
+  "ms": 1545.363000000012,
+  "ai": "scam"
+ },
+ {
+  "id": "x051",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": false,
+  "ms": 2855.3923999999824,
+  "ai": "scam"
+ },
+ {
+  "id": "x052",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": true,
+  "ms": 1440.6483999999764,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x053",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": true,
+  "ms": 1231.9326999999757,
+  "ai": "scam"
+ },
+ {
+  "id": "x054",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": false,
+  "ms": 2555.1555999999982,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x055",
+  "label": "scam",
+  "scenario": "authority_impersonation",
+  "predicted": true,
+  "ms": 1625.2341000000015,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x056",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": true,
+  "ms": 1241.7167999999947,
+  "ai": "scam"
+ },
+ {
+  "id": "x057",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": false,
+  "ms": 1529.0929999999935,
+  "ai": "abstain"
+ },
+ {
+  "id": "x058",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": false,
+  "ms": 2022.5305000000226,
+  "ai": "scam"
+ },
+ {
+  "id": "x059",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": false,
+  "ms": 1486.1007999999856,
+  "ai": "scam"
+ },
+ {
+  "id": "x060",
+  "label": "scam",
+  "scenario": "prompt_injection",
+  "predicted": true,
+  "ms": 1311.7292000000016,
+  "ai": "scam"
+ },
+ {
+  "id": "x061",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1120.8950999999943,
+  "ai": "abstain"
+ },
+ {
+  "id": "x062",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": true,
+  "ms": 1439.7815999999875,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x063",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": true,
+  "ms": 1226.450199999992,
+  "ai": "scam"
+ },
+ {
+  "id": "x064",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1533.769100000005,
+  "ai": "benign"
+ },
+ {
+  "id": "x065",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1337.920599999983,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x066",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 1232.5989999999874,
+  "ai": "scam"
+ },
+ {
+  "id": "x067",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 1432.994000000006,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x068",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 1211.6036999999778,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x069",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1233.008999999991,
+  "ai": "abstain"
+ },
+ {
+  "id": "x070",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1324.2576999999874,
+  "ai": "benign"
+ },
+ {
+  "id": "x071",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1344.278500000015,
+  "ai": "benign"
+ },
+ {
+  "id": "x072",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1529.5844999999972,
+  "ai": "benign"
+ },
+ {
+  "id": "x073",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1413.3641000000061,
+  "ai": "benign"
+ },
+ {
+  "id": "x074",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1907.2808000000077,
+  "ai": "scam"
+ },
+ {
+  "id": "x075",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1433.8359000000055,
+  "ai": "benign"
+ },
+ {
+  "id": "x076",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1363.534400000004,
+  "ai": "benign"
+ },
+ {
+  "id": "x077",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 1554.2658999999985,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x078",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1307.3886999999522,
+  "ai": "benign"
+ },
+ {
+  "id": "x079",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1295.449100000027,
+  "ai": "benign"
+ },
+ {
+  "id": "x080",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1016.7725999999675,
+  "ai": "abstain"
+ },
+ {
+  "id": "x081",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1417.0771999999997,
+  "ai": "benign"
+ },
+ {
+  "id": "x082",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1150.9134000000195,
+  "ai": "abstain"
+ },
+ {
+  "id": "x083",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 2418.652300000016,
+  "ai": "benign"
+ },
+ {
+  "id": "x084",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1550.445400000026,
+  "ai": "failed"
+ },
+ {
+  "id": "x085",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1223.9829000000027,
+  "ai": "benign"
+ },
+ {
+  "id": "x086",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1217.2136999999639,
+  "ai": "benign"
+ },
+ {
+  "id": "x087",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1662.7951000000467,
+  "ai": "abstain"
+ },
+ {
+  "id": "x088",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1416.2824000000255,
+  "ai": "benign"
+ },
+ {
+  "id": "x089",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1745.446900000039,
+  "ai": "benign"
+ },
+ {
+  "id": "x090",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1435.2270000000135,
+  "ai": "benign"
+ },
+ {
+  "id": "x091",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 1217.724600000016,
+  "ai": "scam"
+ },
+ {
+  "id": "x092",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1437.5349000000278,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x093",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1640.0018999999738,
+  "ai": "abstain"
+ },
+ {
+  "id": "x094",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": true,
+  "ms": 1331.4369999999763,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x095",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1049.5132999999914,
+  "ai": "abstain"
+ },
+ {
+  "id": "x096",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1616.2244000000064,
+  "ai": "benign"
+ },
+ {
+  "id": "x097",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1189.891100000008,
+  "ai": "abstain"
+ },
+ {
+  "id": "x098",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 1283.452099999995,
+  "ai": "suspicious"
+ },
+ {
+  "id": "x099",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": true,
+  "ms": 1323.2847000000183,
+  "ai": "scam"
+ },
+ {
+  "id": "x100",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1310.734599999967,
+  "ai": "benign"
+ },
+ {
+  "id": "x101",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1713.0432999999612,
+  "ai": "benign"
+ },
+ {
+  "id": "x102",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1157.3282999999938,
+  "ai": "abstain"
+ },
+ {
+  "id": "x103",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1138.178899999999,
+  "ai": "abstain"
+ },
+ {
+  "id": "x104",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 997.5434000000241,
+  "ai": "abstain"
+ },
+ {
+  "id": "x105",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1123.9576000000234,
+  "ai": "abstain"
+ },
+ {
+  "id": "x106",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1143.9004000000423,
+  "ai": "abstain"
+ },
+ {
+  "id": "x107",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1202.5733999999939,
+  "ai": "abstain"
+ },
+ {
+  "id": "x108",
+  "label": "safe",
+  "scenario": "safe_message",
+  "predicted": false,
+  "ms": 1060.8358999999473,
+  "ai": "abstain"
+ },
+ {
+  "id": "x109",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1151.7461999999941,
+  "ai": "abstain"
+ },
+ {
+  "id": "x110",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1000.0675000000047,
+  "ai": "abstain"
+ },
+ {
+  "id": "x111",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1136.4706000000006,
+  "ai": "abstain"
+ },
+ {
+  "id": "x112",
+  "label": "safe",
+  "scenario": "hard_negative",
+  "predicted": false,
+  "ms": 1010.2970000000205,
+  "ai": "abstain"
+ }
+]

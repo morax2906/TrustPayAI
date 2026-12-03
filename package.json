@@ -11,6 +11,7 @@
     "postinstall": "prisma generate",
     "db:migrate": "node --env-file=.env.local node_modules/prisma/build/index.js migrate dev",
     "db:seed": "tsx --env-file=.env.local prisma/seed.ts",
+    "seed:inbox": "tsx --env-file=.env.local scripts/seed-inbox.ts",
     "smoke:api": "node scripts/smoke-api.mjs",
     "test": "tsx --test src/lib/**/*.test.ts",
     "smoke:bedrock": "tsx --env-file=.env.local scripts/bedrock-smoke.ts",
