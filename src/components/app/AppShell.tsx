@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 const APP_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", shortLabel: "Tổng quan", icon: LayoutDashboard },
   { href: "/scan", label: "Quét lừa đảo", shortLabel: "Quét rủi ro", icon: ScanSearch },
-  { href: "/inbox", label: "Hộp thư mô phỏng", shortLabel: "Hộp thư", icon: Inbox },
+  { href: "/inbox", label: "Hộp thư bảo vệ", shortLabel: "Hộp thư", icon: Inbox },
   { href: "/mock-momo", label: "Mô phỏng MoMo", shortLabel: "MoMo", icon: Smartphone },
   { href: "/transactions", label: "Giao dịch", shortLabel: "Giao dịch", icon: ArrowLeftRight },
 ] as const;

@@ -1,0 +1,156 @@
+TRUSTPAY AI: NỐI SMS TỪ ANDROID VỀ LUỒNG HỘP THƯ CỦA WEB
+Trạng thái: ý tưởng, chưa quyết định làm. Nhánh thử: nhan-android-sms.
+Đây là tài liệu để chốt phạm vi, không phải thiết kế cuối.
+
+======================================================================
+0. HIỆN TRẠNG (đã kiểm tra trong repo)
+======================================================================
+- /inbox hiện dùng 10 tin cố định trong src/lib/risk/inbox-sim.ts. Server quét
+  nhanh bằng heuristic, bấm "phân tích chi tiết" mới gọi POST /api/analyze.
+- Xác thực web: NextAuth Credentials + JWT trong cookie. getUserId() trong
+  src/lib/session.ts đọc cookie. App Android không có cookie này.
+- Luồng chia sẻ (share target) đã có: người dùng tự chọn một tin, chia sẻ vào
+  TrustPay, nội dung đi qua fragment "#", không lưu.
+- Chưa có bảng nào lưu tin nhắn đến. ScanHistory chỉ lưu hash + đoạn trích đã
+  che số của tin đã được scan.
+- product.md hiện ghi: "TrustPay never reads the user's real messages" và ghi
+  app Android native là v2 (không build). Làm tính năng này là đổi phạm vi.
+
+======================================================================
+1. CÁC THÀNH PHẦN CẦN CÓ
+======================================================================
+
+A. APP ANDROID (mới, Kotlin hoặc framework khác, xem câu hỏi Q1)
+  A1. Màn hình đồng ý: giải thích app đọc gì, gửi gì, gửi đi đâu. Người dùng
+      bấm đồng ý rõ ràng, có nút thu hồi.
+  A2. Xin quyền RECEIVE_SMS (nhận tin mới) và, nếu cần xem tin cũ, READ_SMS.
+  A3. Bộ nhận tin (BroadcastReceiver cho SMS_RECEIVED, hoặc đọc ContentProvider
+      cho tin cũ).
+  A4. Bộ lọc trên máy trước khi gửi (xem Q4): chỉ gửi tin có link, OTP, tên
+      brand/ngân hàng, hoặc từ khóa nghi ngờ.
+  A5. Bộ gửi (HTTP client) tới server, có hàng đợi và thử lại khi mất mạng.
+  A6. Lưu token thiết bị trong bộ nhớ an toàn (EncryptedSharedPreferences hoặc
+      Keystore).
+  A7. Màn hình ghép nối: nhập mã ghép nối hoặc quét QR (xem phần B1).
+  A8. Hiển thị kết quả: thông báo trên điện thoại và/hoặc chỉ mở web (Q3).
+  A9. Nút tắt/bật gửi, nút xóa dữ liệu đã gửi.
+
+B. BACKEND (trong repo này, phần Nhan phụ trách)
+  B1. Ghép nối thiết bị với tài khoản. Cần một cách an toàn để app biết "tôi
+      là người dùng X" mà không nhập mật khẩu trong app. Phương án:
+        - Web (đã đăng nhập) tạo mã ghép nối dùng một lần, sống 5 phút.
+        - App nhập mã (hoặc quét QR), đổi lấy token thiết bị dài hạn.
+  B2. Bảng DB mới:
+        Device: id, userId, tokenHash (chỉ lưu hash), name, createdAt,
+                lastSeenAt, revokedAt.
+        PairingCode: codeHash, userId, expiresAt, usedAt.
+        InboxMessage: id, userId, deviceId, receivedAt, sender (đã che?),
+                bodyEnc hoặc bodyExcerpt (Q5), contentHash, quick score/level/
+                labels, scanId (nếu đã phân tích chi tiết).
+      Mọi query lọc theo userId như quy ước hiện có.
+  B3. Endpoint nhận tin: POST /api/inbox/ingest
+        - Xác thực bằng token thiết bị (header Authorization: Bearer).
+        - Validate bằng zod: giới hạn độ dài, số tin mỗi lần, loại bỏ trùng
+          theo contentHash.
+        - Chạy heuristic nhanh trên server, lưu kết quả quick.
+        - Giới hạn tốc độ theo thiết bị và theo người dùng.
+  B4. Endpoint cho web: GET /api/inbox (danh sách tin của user), DELETE
+      /api/inbox/[id], DELETE /api/inbox (xóa hết), và quản lý thiết bị:
+      GET/DELETE /api/devices.
+  B5. Cập nhật /inbox: lấy tin thật từ DB thay cho inbox-sim.ts; vẫn giữ chế
+      độ mô phỏng cho người chưa ghép nối và ghi rõ đó là mô phỏng. Phân tích
+      chi tiết vẫn gọi /api/analyze như hiện nay.
+  B6. Cập nhật real-time (Q6): polling mỗi vài giây hoặc tải lại thủ công.
+  B7. Trần chi phí: tin tự động đến không được tự gọi model. Chỉ heuristic
+      ở bước quick. Model chỉ chạy khi người dùng bấm phân tích chi tiết, nên
+      AI_DAILY_CAP không bị cạn.
+
+C. TÀI LIỆU VÀ CHÍNH SÁCH
+  C1. Sửa product.md, Privacy/Data Policy, RUBRIC_MAPPING.md, TECHNICAL_FAQ.md
+      cho khớp (hiện đang nói TrustPay không đọc tin nhắn thật).
+  C2. Căn cứ Nghị định 13/2023: sự đồng ý rõ ràng, mục đích cụ thể, quyền thu
+      hồi và xóa.
+  C3. Hướng dẫn cài APK (cài ngoài Play Store) cho người thử.
+
+======================================================================
+2. LUỒNG DỰ KIẾN
+======================================================================
+ 1. Người dùng đăng nhập web, vào Cài đặt > Kết nối Android, bấm "Tạo mã".
+ 2. Mở app, đồng ý, cấp quyền SMS, nhập mã. Server cấp token thiết bị.
+ 3. SMS đến. App lọc trên máy. Tin qua bộ lọc được gửi tới /api/inbox/ingest.
+ 4. Server quét nhanh bằng heuristic, lưu kết quả, trả về mức rủi ro.
+ 5. App hiện thông báo nếu mức caution/high (tùy Q3).
+ 6. /inbox trên web hiện tin thật. Bấm "phân tích chi tiết" để gọi
+    /api/analyze (có thể dùng model).
+ 7. Người dùng có thể thu hồi thiết bị, xóa tin, hoặc tắt gửi bất kỳ lúc nào.
+
+======================================================================
+3. CÁC Ý CÒN MƠ HỒ (cần chốt)
+======================================================================
+Q1. Công nghệ app: Kotlin thuần, hay React Native/Capacitor? Cả team hiện chỉ
+    làm web, và Capacitor/React Native không đọc SMS sẵn, vẫn cần plugin native.
+    Có Android Studio và điện thoại Android thật chưa?
+
+Q2. Mục đích: demo cho ban giám khảo (xem qua video hoặc trên máy của bạn), hay
+    ban giám khảo tự cài? Ảnh hưởng lớn tới mức hoàn thiện cần có và việc có
+    cần hệ ghép nối hay chỉ cần một token cố định cho demo.
+
+Q3. Kết quả hiện ở đâu: thông báo trên điện thoại, trang /inbox, hay cả hai?
+    Nếu có thông báo thì app phải nhận phản hồi từ server (nhiệm vụ của
+    A8). Thông báo hiện cả tin an toàn, hay chỉ caution/high?
+
+Q4. Lọc trên máy hay gửi tất cả? Gửi tất cả: đơn giản nhưng đưa cả OTP, tin
+    cá nhân lên server, rủi ro quyền riêng tư cao. Lọc: phải đưa luật heuristic
+    sang Kotlin, và hai bản luật có thể lệch nhau.
+
+Q5. Lưu gì trên server? Quy ước hiện tại là lưu tối thiểu (hash + đoạn trích
+    đã che số). Nhưng /inbox cần hiện nội dung tin. Các lựa chọn:
+      a) Lưu nội dung mã hóa theo từng user (như số tài khoản người nhận).
+      b) Chỉ lưu đoạn trích đã che số, đủ để hiển thị.
+      c) Không lưu, chỉ giữ trong bộ nhớ vài phút.
+    Thời hạn giữ: bao lâu thì tự xóa?
+
+Q6. Cập nhật trên web: tải lại thủ công, polling, hay đẩy realtime? Vercel
+    Hobby không giữ kết nối dài, nên polling là khả thi nhất.
+
+Q7. Người gửi (số điện thoại hoặc tên brand): có gửi không? Đây là dữ liệu
+    thật để phát hiện mạo danh brand (hiện heuristic chỉ đoán từ nội dung vì
+    API không có trường người gửi). Gửi thêm thì phải thêm trường vào contract
+    /api/analyze và báo Quyen, cập nhật README.
+
+Q8. Tin cũ: chỉ nhận tin mới từ lúc ghép nối, hay cho phép quét lại hộp thư
+    hiện có? Quét lại cần READ_SMS và tăng hẳn lượng dữ liệu nhạy cảm.
+
+Q9. OTP: tin chứa mã OTP có bị gửi lên không? Đề nghị: không gửi, hoặc che mã
+    trước khi gửi. Cần quyết định rõ vì đây là dữ liệu nguy hiểm nhất.
+
+Q10. Nhiều thiết bị / nhiều người dùng: mỗi tài khoản ghép tối đa bao nhiêu
+     thiết bị? Thu hồi thiết bị có làm xóa tin đã gửi không?
+
+Q11. Xác thực: token thiết bị dài hạn có hết hạn không? Mất điện thoại thì thu
+     hồi từ web như thế nào? Có cần giới hạn tốc độ đăng ký tài khoản trước
+     (hiện /api/auth/register chưa có)?
+
+Q12. Cách phát hành app: chỉ APK cài tay. Google Play hạn chế READ_SMS và
+     RECEIVE_SMS cho app thông thường, nên không đưa lên Play Store được. Chấp
+     nhận được với bản demo không?
+
+Q13. Xung đột với phạm vi đã chốt: product.md liệt kê app Android native là v2.
+     Có chấp nhận đổi không, và đổi thì trình bày với ban giám khảo thế nào
+     (tính năng mở rộng hay roadmap)? Tránh tình huống trang Privacy nói một
+     đằng, app làm một nẻo.
+
+Q14. Thời gian: nộp 03/12/2026, chung kết 11/12/2026. Làm xong phần này trước
+     hạn nộp hay sau (chỉ dùng cho chung kết)? Phần nào của core (ba mẫu eval
+     sai, eval.test.ts đỏ, migration transaction_recipient chưa chạy, deploy)
+     được nhường chỗ cho việc này?
+
+======================================================================
+4. THỨ TỰ LÀM ĐỀ XUẤT (nếu quyết định làm)
+======================================================================
+ 1. Chốt Q1 đến Q5 và Q9 (quan trọng nhất).
+ 2. Backend: bảng Device/PairingCode/InboxMessage, ghép nối, /api/inbox/ingest.
+    Có thể kiểm thử bằng curl, không cần app.
+ 3. Đổi /inbox sang dữ liệu thật, giữ chế độ mô phỏng.
+ 4. App Android tối thiểu: đồng ý, ghép nối, nhận SMS, gửi.
+ 5. Cập nhật tài liệu và chính sách (phần C).

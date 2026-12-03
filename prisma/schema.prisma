@@ -21,6 +21,14 @@ enum UsageKind {
   categorize
 }
 
+enum ChannelSource {
+  chrome_extension
+  pwa_share
+  email_inbound
+  telegram_bot
+  manual_webhook
+}
+
 model User {
   id           String    @id @default(cuid())
   email        String    @unique
@@ -34,6 +42,8 @@ model User {
   transactions Transaction[]
   scans        ScanHistory[]
   usage        ApiUsage[]
+  channels     IngestChannel[]
+  inboxEvents  InboxEvent[]
 }
 
 model Category {
@@ -100,4 +110,48 @@ model ApiUsage {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, day, kind])
+}
+
+// Connected real-world ingestion channels (Chrome extension, PWA share, webhook, etc.).
+model IngestChannel {
+  id         String        @id @default(cuid())
+  userId     String
+  name       String
+  source     ChannelSource
+  tokenHash  String        @unique
+  lastFour   String
+  active     Boolean       @default(true)
+  autoAi     Boolean       @default(false)
+  lastSeenAt DateTime?
+  createdAt  DateTime      @default(now())
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events InboxEvent[]
+
+  @@index([userId, active])
+}
+
+// Privacy-preserving live inbox events (masked excerpt + hash + signals, never full text).
+model InboxEvent {
+  id           String        @id @default(cuid())
+  userId       String
+  channelId    String?
+  source       ChannelSource
+  platform     String
+  senderLabel  String
+  excerpt      String
+  contentHash  String
+  quickScore   Int
+  quickLevel   String
+  quickSignals Json
+  aiSummary    Json?
+  scanId       String?
+  receivedAt   DateTime      @default(now())
+  readAt       DateTime?
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel IngestChannel? @relation(fields: [channelId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, contentHash, senderLabel])
+  @@index([userId, receivedAt])
 }

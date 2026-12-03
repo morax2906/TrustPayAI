@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "TrustPay AI Guardian",
+  "version": "0.1.9",
+  "description": "Cảnh báo tin nhắn và đường dẫn lừa đảo theo thời gian thực trên Zalo Web, Facebook Messages, Gmail và trình duyệt.",
+  "permissions": ["storage", "contextMenus", "notifications", "activeTab", "scripting"],
+  "host_permissions": [
+    "http://localhost:*/*",
+    "http://127.0.0.1:*/*",
+    "https://*/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TrustPay AI Guardian"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.zalo.me/*",
+        "https://*.zalo.me/*",
+        "https://*.zalo.vn/*",
+        "https://*.facebook.com/*",
+        "https://*.messenger.com/*",
+        "https://mail.google.com/*"
+      ],
+      "js": ["heuristic-lite.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

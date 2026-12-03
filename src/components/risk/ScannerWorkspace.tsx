@@ -70,6 +70,8 @@ export function ScannerWorkspace() {
   const [selectedHistoryIds, setSelectedHistoryIds] = React.useState<Set<string>>(new Set());
   const [confirmClearHistory, setConfirmClearHistory] = React.useState(false);
   const [fromShare, setFromShare] = React.useState(false);
+  const [savingToInbox, setSavingToInbox] = React.useState(false);
+  const [savedToInbox, setSavedToInbox] = React.useState(false);
   const sharedHandled = React.useRef(false);
 
   React.useEffect(() => {
@@ -203,6 +205,29 @@ export function ScannerWorkspace() {
     }
   }
 
+  async function handleSaveShareToInbox() {
+    if (savingToInbox || savedToInbox || !content.trim()) return;
+    setSavingToInbox(true);
+    try {
+      const res = await fetch("/api/inbox/ingest", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          platform: activeType === "url" ? "web" : "sms",
+          source: "pwa_share",
+          sender: "Chia sẻ từ thiết bị",
+          content: content.trim(),
+          runAi: true,
+        }),
+      });
+      if (res.ok) setSavedToInbox(true);
+    } catch {
+      // Best-effort save; scanner still works normally.
+    } finally {
+      setSavingToInbox(false);
+    }
+  }
+
   const presets = SCAN_PRESETS.filter((p) => p.type === activeType);
 
   return (
@@ -218,8 +243,23 @@ export function ScannerWorkspace() {
         <Alert variant="info">
           <Share2 aria-hidden="true" className="size-4" />
           <AlertTitle>Đã nhận nội dung bạn chia sẻ</AlertTitle>
-          <AlertDescription>
-            TrustPay chỉ quét nội dung bạn chủ động chia sẻ, không tự đọc tin nhắn trên máy của bạn.
+          <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              TrustPay chỉ quét nội dung bạn chủ động chia sẻ, không tự đọc tin nhắn trên máy của bạn.
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={savingToInbox || savedToInbox}
+              onClick={() => void handleSaveShareToInbox()}
+            >
+              {savingToInbox
+                ? "Đang lưu..."
+                : savedToInbox
+                  ? "Đã lưu vào Hộp thư bảo vệ"
+                  : "Lưu vào Hộp thư bảo vệ"}
+            </Button>
           </AlertDescription>
         </Alert>
       ) : (

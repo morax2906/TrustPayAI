@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrustPay AI Guardian</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div>
+          <h1>TrustPay AI Guardian</h1>
+          <p class="subtitle">Zalo Web, Facebook Messages &amp; Gmail</p>
+        </div>
+        <a id="open-inbox" href="#" class="link-btn">Mở Hộp thư</a>
+      </header>
+
+      <form id="settings-form" class="card">
+        <label class="field">
+          <span>URL máy chủ TrustPay</span>
+          <input id="api-url" type="url" placeholder="http://localhost:3000" required />
+        </label>
+
+        <label class="field">
+          <span>Token kênh kết nối (tp_live_...)</span>
+          <input id="channel-token" type="password" placeholder="Dán token từ trang /inbox" />
+        </label>
+
+        <label class="checkbox-row">
+          <input id="auto-scan" type="checkbox" checked />
+          <span>Tự động quét tin nhắn đến trên Zalo/Messenger/Gmail</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="sync-all" type="checkbox" checked />
+          <span>Đồng bộ tất cả tin nhắn đến (gồm cả tin an toàn)</span>
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+          <button type="button" id="test-btn" class="btn btn-secondary">Thử kết nối</button>
+        </div>
+        <button type="button" id="scan-tab-btn" class="btn btn-outline">Quét các tab Zalo / Gmail / Messenger đang mở</button>
+        <p id="status" class="status" role="status"></p>
+        <p id="sync-status" class="sync-status"></p>
+      </form>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Tin đã đồng bộ gần đây</h2>
+          <button type="button" id="clear-log" class="text-btn">Xóa log</button>
+        </div>
+        <ul id="alert-list" class="alert-list"></ul>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
