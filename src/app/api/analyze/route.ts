@@ -28,7 +28,10 @@ export async function POST(req: Request) {
     // If the budget check itself fails, stay on heuristics rather than risk uncapped spend.
     const allowLlm = await llmAllowed().catch(() => false);
     return NextResponse.json(await runScan(userId, parsed.data, { allowLlm }));
-  } catch {
+  } catch (err) {
+    // Fixed codes only: never log user content or secrets.
+    const e = err as { name?: string; code?: string };
+    console.error("analyze_failed", e.name ?? "unknown", e.code ?? "");
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
 }

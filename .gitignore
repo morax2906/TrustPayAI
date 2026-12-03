@@ -50,6 +50,8 @@ questions.txt
 
 phase_0_audit.txt
 phase1.2.txt
+phase_1-2-1.txt
+phase1-4.txt
 
 # Lambda proxy build output and dependencies
 /lambda/node_modules

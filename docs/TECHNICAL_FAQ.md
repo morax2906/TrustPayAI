@@ -2,7 +2,7 @@
 
 > Người soạn: Quynh (5 câu chi tiết, mục 1 đến 5) và Nhan (mục 6 đến 8, phần bổ sung và giới hạn đã biết), dựa trên code tại `src/lib/risk/`, `src/lib/transactions/`, `src/app/api/analyze/route.ts` và các file test. **Nhan duyệt** trước khi dùng để trả lời giám khảo.
 > Cách dùng: đọc phần **Trả lời ngắn** (khoảng 20–30 giây). Cần đào sâu thì dùng **Bằng chứng trong code**. Phần **Điểm yếu thừa nhận** để tự tin nói thật khi bị hỏi dồn.
-> Trạng thái: lớp Haiku **chưa thử với AWS thật** (xem `.kiro/steering/backend-status.md`). Đã có unit test dùng bộ gửi giả (mock). Đừng nói Haiku đã chạy thật nếu `npm run smoke:bedrock` chưa thành công.
+> Trạng thái: lớp mô hình (Nova Lite qua proxy Lambda, xem `lambda/README.md`) đã có unit test dùng bộ gửi giả (mock), nhưng **chưa được chứng minh end-to-end trên web đã deploy**. Chỉ nói Nova đã chạy thật khi `POST /api/analyze` trên web trả `model: "nova"`. Khi `model: "heuristic"` thì kết quả chỉ do luật chấm.
 > Mỗi câu trả lời bám theo code hiện tại. Chỗ nào chưa kiểm chứng thì ghi rõ, đừng nói quá lúc trả lời.
 
 ---
@@ -15,15 +15,15 @@
 
 **Bằng chứng trong code**
 
-- `analyze.ts`: `analyzeHeuristic(req)` chạy trước, kết quả `base` được parse bằng zod. Mô hình chỉ được gọi khi `isBedrockConfigured()` và breaker đang đóng.
+- `analyze.ts`: `analyzeHeuristic(req)` chạy trước, kết quả `base` được parse bằng zod. Mô hình chỉ được gọi khi `isAiProxyConfigured()` và breaker đang đóng.
 - `llm.ts`: `score = Math.max(base.score, llm.score)`. Mức độ tính lại bằng `levelFromScore(score)`, không lấy `level` do mô hình tự khai.
 - `heuristic.ts`: các luật tất định gồm OTP, yêu cầu mật khẩu, áp lực thời gian, mạo danh (công an, ngân hàng), dụ trúng thưởng, yêu cầu đặt cọc hoặc chuyển khoản, và về URL gồm punycode, IP, `@` đánh lạc hướng, đuôi tên miền xấu, giả thương hiệu (Levenshtein), thiếu HTTPS.
-- Trường `model: "haiku" | "heuristic"` trong response cho biết lớp nào tạo ra kết quả.
+- Trường `model: "nova" | "heuristic"` trong response cho biết lớp nào tạo ra kết quả.
 - Kết quả luôn gồm `score`, `level`, `signals`, `recommendation`, `confidence`, nên giao diện hiển thị được lý do cụ thể thay vì chỉ một con số.
 
 **Điểm yếu thừa nhận**
 
-- Luật hiện có chưa phủ hết. Bộ mẫu chuẩn `eval/samples.json` (57 mẫu) đạt precision và recall 1,000, nhưng đó là kiểm tra hồi quy: mẫu do nhóm soạn cùng lúc với luật. Tập `eval/real_scam_samples.json` (12 mẫu, viết theo giọng Zalo/SMS thật) bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch (cảnh báo OTP hợp lệ của ngân hàng). Đây là danh sách việc cho phiên bản sau.
+- Luật hiện có chưa phủ hết. Bộ mẫu chuẩn `eval/samples.json` (108 mẫu, chạy bằng `npm run eval`) đạt precision 0,981 và recall 0,981 (1 mẫu bỏ sót `s16q`, 1 mẫu báo nhầm `n10q`), nhưng đó là kiểm tra hồi quy: mẫu do nhóm soạn cùng lúc với luật. Tập `eval/real_scam_samples.json` (12 mẫu, viết theo giọng Zalo/SMS thật) bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch (cảnh báo OTP hợp lệ của ngân hàng). Đây là danh sách việc cho phiên bản sau.
 - RDAP và Google Safe Browsing đã có kiểm tra tùy chọn trong lớp network; Safe Browsing cần API key.
 
 ---
@@ -59,7 +59,7 @@
 
 **Bằng chứng trong code**
 
-- Các route hiện có: `analyze`, `auth/*`, `health`, `import`, `transactions`. Không có route thanh toán hay chuyển khoản. `/api/import` chỉ nhập CSV (dữ liệu lịch sử), `/api/transactions` chỉ đọc và quản lý giao dịch đã nhập.
+- Các route hiện có: `analyze`, `chat`, `auth/*`, `health`, `import`, `transactions`. Không có route thanh toán hay chuyển khoản. `/api/import` chỉ nhập CSV (dữ liệu lịch sử), `/api/transactions` chỉ đọc và quản lý giao dịch đã nhập.
 - `POST /api/analyze` chỉ trả `{score, level, signals, recommendation, confidence, model}`. Khi `context: "pre_transfer"`, chỉ khuyến nghị đổi giọng ("Tạm dừng chuyển tiền và xác minh..."), cộng 10 điểm nếu đã có tín hiệu đáng ngờ.
 - Quy tắc sản phẩm trong `product.md`: màn hình mock MoMo phải hiển thị "Đây là mô phỏng tích hợp; TrustPay không giữ tiền, không tự chuyển khoản."
 - Kết quả luôn nói rõ giới hạn: khuyến nghị cho mức an toàn ghi "công cụ này không thể đảm bảo an toàn tuyệt đối".
@@ -95,15 +95,15 @@
 
 ---
 
-## 5. Bedrock lỗi thì hệ thống xử lý thế nào (fallback)?
+## 5. Mô hình hoặc proxy lỗi thì hệ thống xử lý thế nào (fallback)?
 
 **Trả lời ngắn**
 
-> Không ảnh hưởng người dùng. Lớp luật cục bộ luôn chạy trước và đã có sẵn kết quả. Bất kỳ lỗi nào của Bedrock, gồm hết giờ sau 5 giây, đầu ra sai định dạng hay lỗi mạng, đều trả về kết quả đó, với nhãn `model: "heuristic"`. Sau 3 lỗi liên tiếp, một bộ ngắt mạch bỏ qua Bedrock trong 60 giây để các yêu cầu sau vẫn nhanh.
+> Không ảnh hưởng người dùng. Lớp luật cục bộ luôn chạy trước và đã có sẵn kết quả. Bất kỳ lỗi nào của mô hình hay proxy (API Gateway, Lambda, Bedrock), gồm hết giờ sau 5 giây, đầu ra sai định dạng hay lỗi mạng, đều trả về kết quả đó, với nhãn `model: "heuristic"`. Sau 3 lỗi liên tiếp, một bộ ngắt mạch bỏ qua mô hình trong 60 giây để các yêu cầu sau vẫn nhanh.
 
 **Bằng chứng trong code**
 
-- `analyze.ts`: `try { analyzeWithHaiku(...) } catch { recordResult(false); return base; }`. Thiếu cấu hình AWS (`isBedrockConfigured()` sai) cũng trả `base` ngay.
+- `analyze.ts`: `try { analyzeWithLlm(...) } catch { recordResult(false); return base; }`. Thiếu `TRUSTPAY_AI_PROXY_URL` hoặc `TRUSTPAY_AI_PROXY_SECRET` (`isAiProxyConfigured()` sai) cũng trả `base` ngay.
 - `llm.ts`: `TIMEOUT_MS = 5000` với `AbortController`, phù hợp giới hạn khoảng 10 giây của Vercel Hobby. Breaker: 3 lỗi liên tiếp mở trong 60 giây (`breakerOpen`, `recordResult`).
 - `route.ts`: lưu lịch sử là "best effort": `saveScan(...).catch(() => undefined)`, lỗi ghi DB không làm mất kết quả. Mọi lỗi khác trả mã ngắn (`server_error`), không lộ stack trace.
 - Test: `llm.test.ts` có ca "off-schema output, thrown error and timeout fall back to heuristic" và "circuit breaker opens after 3 failures".
@@ -113,7 +113,7 @@
 
 - Breaker lưu trong bộ nhớ của từng instance serverless, nên có thể reset khi instance khởi động lại. Tác hại chỉ là thêm vài lần thử chậm, không mất kết quả.
 - Khi dùng fallback, chất lượng giải thích kém hơn (không có lớp mô hình), nhưng điểm và bằng chứng vẫn có.
-- Chưa kiểm chứng với Bedrock thật. Cần chạy `npm run smoke:bedrock` trước khi nói "đã chạy thật".
+- Chưa kiểm chứng trên web đã deploy. Cần gọi `POST /api/analyze` trên web và thấy `model: "nova"` trước khi nói "đã chạy thật".
 
 ---
 
@@ -135,7 +135,7 @@
 
 - Chưa có endpoint xóa dữ liệu người dùng (còn nằm trong danh sách việc mở).
 - Mã băm SHA-256 không salt, nên có thể đối chiếu ngược với nội dung đoán được.
-- Khi dùng Haiku, nội dung quét và mô tả giao dịch chưa phân loại được gửi tới AWS Bedrock. Trang Privacy nên ghi rõ điều này.
+- Khi dùng Nova Lite, nội dung quét và mô tả giao dịch chưa phân loại được gửi qua proxy tới AWS Bedrock. Trang Privacy nên ghi rõ điều này.
 
 ---
 
@@ -143,17 +143,18 @@
 
 **Trả lời ngắn**
 
-> Chỉ dùng Haiku, có hạn mức theo người dùng và một trần toàn hệ thống, đếm trong Postgres. Nếu vượt trần hoặc lỗi thì hệ thống dùng lớp luật, vẫn có kết quả.
+> Chỉ dùng Nova Lite, có hạn mức theo người dùng và một trần toàn hệ thống, đếm trong Postgres. Nếu vượt trần hoặc lỗi thì hệ thống dùng lớp luật, vẫn có kết quả.
 
 **Bằng chứng trong code**
 
 - Mỗi người tối đa 50 lần quét mỗi ngày và 10 lượt phân loại bằng AI mỗi ngày (`usage.ts`), vượt thì trả `rate_limited`.
 - Trần toàn hệ thống `HAIKU_DAILY_CAP` (mặc định 300 lượt Haiku mỗi ngày, gồm cả quét và phân loại) vì đăng ký đang mở và hạn mức theo người dùng một mình không chặn được chi phí.
+
 - Bộ đếm lưu trong Postgres, không dùng bộ nhớ tiến trình vì Vercel serverless không giữ trạng thái.
 
 **Điểm yếu thừa nhận**
 
-- Chưa biết đơn giá Haiku thật nên con số 300 cần chỉnh lại. Cần bật AWS Budget Alarm ở mức $15 (việc thủ công, chưa làm).
+- Chưa biết đơn giá Nova Lite thật nên con số 300 cần chỉnh lại. Cần bật AWS Budget Alarm ở mức $15 (việc thủ công, chưa làm).
 - Chưa chặn việc tạo hàng loạt tài khoản theo IP.
 
 ---
@@ -162,7 +163,7 @@
 
 **Trả lời ngắn**
 
-> Có, nhưng chỉ ở mức minh họa. Luật từ khóa tiếng Việt chạy trước (miễn phí, offline). Các giao dịch chi tiêu còn lại mới được gửi cho Haiku, và Haiku chỉ được chọn trong danh sách danh mục cố định.
+> Có, nhưng chỉ ở mức minh họa. Luật từ khóa tiếng Việt chạy trước (miễn phí, offline). Các giao dịch chi tiêu còn lại mới được gửi cho Nova Lite, và Nova Lite chỉ được chọn trong danh sách danh mục cố định.
 
 **Bằng chứng trong code**
 
@@ -172,7 +173,7 @@
 
 **Điểm yếu thừa nhận**
 
-- Phần phân loại bằng Haiku chưa chạy với AWS thật.
+- Phần phân loại bằng mô hình chưa chạy với AWS thật.
 - Luật từ khóa chưa kiểm tra trên mô tả giao dịch thật của ngân hàng Việt Nam.
 
 ---
@@ -181,10 +182,12 @@
 
 | Câu hỏi | Trả lời nhanh |
 |---|---|
-| Độ chính xác bao nhiêu? | Trên 57 mẫu chuẩn nhóm tự soạn: precision 1,000, recall 1,000 (heuristic), nhưng chỉ là kiểm tra hồi quy. Trên 12 kịch bản thách thức, luật bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch. Chúng tôi chưa có tập mẫu độc lập, nên không nêu con số này như độ chính xác thực tế. |
+| Độ chính xác bao nhiêu? | Trên 108 mẫu chuẩn nhóm tự soạn: precision 0,981, recall 0,981 (heuristic), nhưng chỉ là kiểm tra hồi quy. Trên 12 kịch bản thách thức, luật bắt đúng 4/11 kịch bản lừa đảo và báo nhầm 1/1 mẫu sạch. Chúng tôi chưa có tập mẫu độc lập, nên không nêu con số này như độ chính xác thực tế. |
 | Sao không dùng luôn LLM cho đơn giản? | Chậm, tốn chi phí (ngân sách 20 USD), và không kiểm chứng được. Lớp luật nhanh, rẻ, giải thích được và là phương án dự phòng. |
 | Dữ liệu người dùng lưu thế nào? | Mỗi lần quét lưu mã băm SHA-256 và đoạn trích 80 ký tự, chuỗi từ 4 chữ số trở lên bị che (`history.ts`). Đăng ký bắt buộc `consent: true`. Xem thêm mục 6. |
+
 | Giới hạn sử dụng? | 50 lượt quét mỗi ngày mỗi tài khoản, đếm trong Postgres (`usage.ts`), vượt thì trả `rate_limited`. Thêm trần Haiku toàn hệ thống mỗi ngày. Xem thêm mục 7. |
+
 | Có đọc chữ trong ảnh không? | Chưa. `image_text` là văn bản người dùng tự dán. OCR thuộc phiên bản 2. |
 | Chuyển câu hỏi sâu cho ai? | AI và kiến trúc: Nhan. Triển khai: Quyen. Câu chuyển: "Phần kỹ thuật mời anh Nhan làm rõ." |
 
@@ -192,7 +195,7 @@
 
 ## Giới hạn đã biết (nên nói thật nếu được hỏi)
 
-- Lớp Haiku (quét tin nhắn và phân loại giao dịch) mới được kiểm thử bằng client giả, chưa chạy với AWS thật.
+- Lớp mô hình (quét tin nhắn, phân loại giao dịch, chat) mới được kiểm thử bằng client giả và proxy chạy cùng tiến trình, chưa chứng minh end-to-end trên web đã deploy.
 - RDAP và Google Safe Browsing phụ thuộc vào mạng; Safe Browsing cần API key, còn RDAP không trả dữ liệu cho một số tên miền.
 - Luật từ khóa chưa xử lý tốt teencode hay viết tắt.
 - Chưa quét ảnh. Người dùng tự dán chữ từ ảnh chụp màn hình (OCR nằm trong roadmap v2).

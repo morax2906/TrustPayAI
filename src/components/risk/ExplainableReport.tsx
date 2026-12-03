@@ -34,9 +34,14 @@ export function ExplainableReport({
           <CardTitle className="text-lg font-bold text-navy">{title}</CardTitle>
           <Badge variant="outline" className="gap-1 font-normal text-muted-foreground">
             <Cpu aria-hidden="true" className="size-3.5" />
-            {result.model === "nova" ? "AI Nova + Rule" : "Bộ lọc nhanh Heuristic"}
+            {result.model === "nova" ? "Phân tích bởi Nova Lite + luật" : "Chế độ luật dự phòng"}
           </Badge>
         </div>
+        <p className="text-xs text-muted-foreground">
+          {result.model === "nova"
+            ? "Luật tất định chấm điểm nền. Mô hình Nova Lite chỉ giải thích và bổ sung tín hiệu có trích dẫn nguyên văn từ nội dung."
+            : "Kết quả này chỉ do luật tất định chấm, không có mô hình AI tham gia (AI chưa bật, đang quá tải hoặc vượt hạn mức)."}
+        </p>
 
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4">
           <div className="space-y-1.5">
@@ -52,7 +57,7 @@ export function ExplainableReport({
           </div>
 
           <div className="text-right">
-            <div className="font-mono text-3xl font-bold tracking-tight tabular-nums text-navy">
+            <div className="font-mono text-3xl font-bold tracking-tight text-navy">
               {result.score}
               <span className="text-base font-normal text-muted-foreground">/100</span>
             </div>
@@ -108,7 +113,7 @@ export function ExplainableReport({
                       {sig.code}
                     </span>
                   </div>
-                  <p className="mt-2 break-words border-l-2 border-primary/50 pl-2.5 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-2 border-l-2 border-primary/50 pl-2.5 font-mono text-xs text-muted-foreground">
                     &ldquo;{sig.evidence}&rdquo;
                   </p>
                 </li>
@@ -154,13 +159,13 @@ function SpendingComparison({ spending }: { spending: SpendingContext }) {
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-xs text-muted-foreground">Mức chi thường ngày (trung vị)</dt>
-            <dd className="font-mono font-semibold tabular-nums text-foreground">
+            <dd className="font-mono font-semibold text-foreground">
               {spending.medianExpense !== null ? formatVnd(spending.medianExpense) : "-"}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Số tiền lần này so với thường ngày</dt>
-            <dd className="font-semibold tabular-nums text-foreground">
+            <dd className="font-mono font-semibold text-foreground">
               {spending.ratio !== null ? `gấp ${spending.ratio} lần` : "-"}
             </dd>
           </div>

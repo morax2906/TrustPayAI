@@ -24,8 +24,8 @@ const STEPS: Step[] = [
         <Link href="/login" className={LINK_CLASS}>
           trang Đăng nhập
         </Link>{" "}
-        và bấm <strong>Đăng nhập nhanh tài khoản Demo</strong>. Không cần nhập mật khẩu. Tài khoản{" "}
-        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">demo@trustpay.ai</code> có sẵn 50
+        và đăng nhập bằng email{" "}
+        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">nguyenvana@gmail.com</code>, mật khẩu{" "}<code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">12345678</code>. Tài khoản có sẵn 50
         giao dịch mẫu.
       </>
     ),

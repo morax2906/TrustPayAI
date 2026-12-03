@@ -5,8 +5,8 @@ import { buildDedupHashes, type HashInput } from "../src/lib/transactions/dedup"
 
 const prisma = new PrismaClient();
 
-export const DEMO_EMAIL = "demo@trustpay.ai";
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "Demo@12345";
+export const DEMO_EMAIL = "nguyenvana@gmail.com";
+const DEMO_PASSWORD = "12345678";
 
 const CATEGORIES = [
   { slug: "food", name: "Ăn uống" },
@@ -78,7 +78,7 @@ async function main() {
   const user = await prisma.user.upsert({
     where: { email: DEMO_EMAIL },
     update: { passwordHash, isDemo: true },
-    create: { email: DEMO_EMAIL, name: "Tài khoản demo", passwordHash, isDemo: true, consentAt: new Date() },
+    create: { email: DEMO_EMAIL, name: "Nguyễn Văn A", passwordHash, isDemo: true, consentAt: new Date() },
   });
 
   const rows = buildDemoRows();
