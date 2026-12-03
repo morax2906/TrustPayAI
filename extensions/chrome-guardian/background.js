@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE = "http://localhost:3000";
+const DEFAULT_API_BASE = "https://trust-pay-ai-rust.vercel.app";
 const MENU_ID = "trustpay-scan-selection";
 const TARGET_URL_PATTERNS = [
   "https://*.zalo.me/*",
@@ -8,7 +8,18 @@ const TARGET_URL_PATTERNS = [
   "https://mail.google.com/*",
 ];
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  chrome.storage.local.get(["apiBaseUrl", "migratedDefaultApiUrl"], (res) => {
+    if (
+      details?.reason === "update" &&
+      !res.migratedDefaultApiUrl &&
+      (!res.apiBaseUrl || res.apiBaseUrl === "http://localhost:3000")
+    ) {
+      chrome.storage.local.set({ apiBaseUrl: DEFAULT_API_BASE, migratedDefaultApiUrl: true });
+    } else if (!res.apiBaseUrl) {
+      chrome.storage.local.set({ apiBaseUrl: DEFAULT_API_BASE });
+    }
+  });
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_ID,

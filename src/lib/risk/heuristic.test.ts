@@ -86,3 +86,30 @@ test("Vietnamese scam scripts and teencode are recognized", () => {
   assert.ok(codes(analyzeHeuristic({ type: "message", content: "Cam kết lợi nhuận 3%/ngày" })).includes("investment_scam"));
   assert.ok(codes(analyzeHeuristic({ type: "message", content: "Việc nhẹ lương cao, làm nhiệm vụ online" })).includes("job_scam"));
 });
+
+test("crypto/on-chain giveaway, micro-payment lure, and apk scams are caught", () => {
+  const shortLine = analyzeHeuristic({ type: "message", content: "Chỉ $1 – cơ hội trúng iPhone 18 DUO" });
+  assert.notEqual(shortLine.level, "safe");
+  assert.ok(codes(shortLine).includes("prize_bait"));
+  assert.ok(codes(shortLine).includes("micro_payment_bait"));
+
+  const fullGiveaway = analyzeHeuristic({
+    type: "message",
+    content: [
+      "📱 Chỉ $1 – cơ hội trúng iPhone 18 DUO",
+      "🔒 Tỷ lệ công khai. Mở thưởng on-chain. Chính chúng tôi cũng không sửa được.",
+      "🔥 Deepsage — sàn dự đoán phi tập trung tăng trưởng nhanh nhất",
+      "🎁 Nơi khác mở thưởng trong hậu trường. Chúng tôi mở thưởng on-chain.",
+      "💰 Mời bạn bè, nhận đến $888",
+    ].join("\n"),
+  });
+  assert.equal(fullGiveaway.level, "high");
+  assert.ok(codes(fullGiveaway).includes("crypto_gambling_scam"));
+  assert.ok(codes(fullGiveaway).includes("prize_bait"));
+  assert.ok(codes(fullGiveaway).includes("micro_payment_bait"));
+
+  const apkLure = analyzeHeuristic({ type: "message", content: "Anh tải file dichvucong.apk cài ngoài CH Play để cập nhật sinh trắc học nhé" });
+  assert.equal(apkLure.level, "high");
+  assert.ok(codes(apkLure).includes("remote_control_scam"));
+  assert.ok(codes(apkLure).includes("credential_request"));
+});

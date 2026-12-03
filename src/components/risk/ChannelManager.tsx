@@ -8,8 +8,6 @@ import {
   KeyRound,
   Loader2,
   Plus,
-  Send,
-  ShieldCheck,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -29,35 +27,17 @@ import {
 type ChannelManagerProps = {
   channels: IngestChannelDto[];
   onChannelsChange: (next: IngestChannelDto[]) => void;
-  onIngested: () => void;
 };
 
-const TEST_MESSAGES = [
-  {
-    platform: "zalo" as const,
-    sender: "MoMo-Uu-Dai",
-    content:
-      "[MoMo] Chúc mừng bạn trúng thưởng 5.000.000đ! Nhận quà trước 23h tại http://m0m0.vn.xyz/qua hoặc gửi OTP 482913.",
-  },
-  {
-    platform: "gmail" as const,
-    sender: "Vietcombank Support",
-    content:
-      "[Vietcombank] Tài khoản 19034567891234 sẽ bị khóa trong 24h do chưa cập nhật sinh trắc học. Xác minh tại http://vcb-xacthuc.top.",
-  },
-];
-
-export function ChannelManager({ channels, onChannelsChange, onIngested }: ChannelManagerProps) {
+export function ChannelManager({ channels, onChannelsChange }: ChannelManagerProps) {
   const [name, setName] = React.useState("Chrome - Zalo & Messenger");
   const [source, setSource] = React.useState<ChannelSourceValue>("chrome_extension");
   const [autoAi, setAutoAi] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
-  const [testing, setTesting] = React.useState(false);
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [newToken, setNewToken] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [testDone, setTestDone] = React.useState<string | null>(null);
 
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -138,54 +118,17 @@ export function ChannelManager({ channels, onChannelsChange, onIngested }: Chann
     }
   }
 
-  async function handleSendTestMessage() {
-    if (testing) return;
-    setTesting(true);
-    setError(null);
-    setTestDone(null);
-    const sample = TEST_MESSAGES[Math.floor(Math.random() * TEST_MESSAGES.length)];
-    try {
-      const res = await fetch("/api/inbox/ingest", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          platform: sample.platform,
-          sender: sample.sender,
-          content: sample.content,
-          source: "manual_webhook",
-          runAi: true,
-        }),
-      });
-      if (!res.ok) {
-        setError("Không thể gửi tin thử nghiệm vào Hộp thư thật.");
-        return;
-      }
-      setTestDone("Đã gửi 1 tin nhắn thử nghiệm (có chứa OTP/số tài khoản mẫu) vào Hộp thư thật.");
-      onIngested();
-    } catch {
-      setError("Lỗi kết nối khi gửi tin thử nghiệm.");
-    } finally {
-      setTesting(false);
-    }
-  }
-
   return (
     <Card className="border-border shadow-sm">
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-lg text-navy">
-              <KeyRound aria-hidden="true" className="size-5 text-primary" />
-              Kênh thu thập tin nhắn thật
-            </CardTitle>
-            <CardDescription className="mt-1">
-              Tạo token cho Chrome Extension (Zalo Web, Messenger, Gmail) hoặc Webhook để tự động đẩy tin nghi ngờ vào đây.
-            </CardDescription>
-          </div>
-          <Button type="button" variant="outline" size="sm" disabled={testing} onClick={() => void handleSendTestMessage()}>
-            {testing ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
-            Gửi tin thử nghiệm thật
-          </Button>
+        <div>
+          <CardTitle className="flex items-center gap-2 text-lg text-navy">
+            <KeyRound aria-hidden="true" className="size-5 text-primary" />
+            Kênh thu thập tin nhắn thật
+          </CardTitle>
+          <CardDescription className="mt-1">
+            Tạo token cho Chrome Extension (Zalo Web, Messenger, Gmail) hoặc Webhook để tự động đẩy tin nghi ngờ vào đây.
+          </CardDescription>
         </div>
       </CardHeader>
 
@@ -195,14 +138,6 @@ export function ChannelManager({ channels, onChannelsChange, onIngested }: Chann
             <AlertCircle aria-hidden="true" className="size-4" />
             <AlertTitle>Có lỗi xảy ra</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        {testDone && (
-          <Alert variant="info">
-            <ShieldCheck aria-hidden="true" className="size-4" />
-            <AlertTitle>Đã ghi nhận vào Hộp thư thật</AlertTitle>
-            <AlertDescription>{testDone}</AlertDescription>
           </Alert>
         )}
 
@@ -221,8 +156,8 @@ export function ChannelManager({ channels, onChannelsChange, onIngested }: Chann
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Mở Chrome Extension <strong>TrustPay AI Guardian</strong> (thư mục{" "}
-                <code>extensions/chrome-guardian</code>), dán token này vào phần Cài đặt để quét trực tiếp trên Zalo Web, Messenger và Gmail.
+                Mở Chrome Extension <strong>TrustPay AI Guardian</strong> (mặc định kết nối{" "}
+                <code>https://trust-pay-ai-rust.vercel.app</code>), dán token này vào phần Cài đặt để quét trực tiếp trên Zalo Web, Messenger và Gmail.
               </p>
             </AlertDescription>
           </Alert>
@@ -281,8 +216,7 @@ export function ChannelManager({ channels, onChannelsChange, onIngested }: Chann
 
         {channels.length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            Chưa có kênh kết nối nào. Tạo token ở trên để gắn Chrome Extension hoặc dùng nút{" "}
-            <strong>Gửi tin thử nghiệm thật</strong>.
+            Chưa có kênh kết nối nào. Tạo token ở trên rồi bấm <strong>Hướng dẫn cài đặt</strong> ở góc trên để gắn Chrome Extension.
           </p>
         ) : (
           <ul className="divide-y divide-border rounded-xl border border-border">
